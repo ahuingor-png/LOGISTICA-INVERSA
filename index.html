@@ -17158,59 +17158,61 @@
                 wi.pageSetup = { paperSize: 9, orientation: img.w > img.h ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0.1, footer: 0.1 } };
                 agregarDetalle();
             }
-            if (sp.dash) {
+            if (!img && sp.dash) {
                 const d = sp.dash;
                 _xlDashboard(wb, { titulo: sp.titulo, subtitulo: `Generado el ${_hoyISOReprog()} · ${sp.meta[0][0]}: ${sp.meta[0][1]}`, kpis: d.kpis, tms: d.tms, total: d.total, charts: d.charts });
                 const tablas = sp.pivot ? [{ titulo: 'Estados TMS', items: d.tms }, { titulo: 'Observaciones', items: d.obs }, { titulo: 'Status', items: d.status }, { titulo: 'Ubicaciones', items: d.ubis }, { titulo: 'Zona', items: d.zonas }]
                                         : [{ titulo: 'Extracción', items: d.extr }, { titulo: 'Estados TMS', items: d.tms }, { titulo: 'Fecha de Reprogramación', items: d.fechas }];
                 _xlResumen(wb, { pivot: sp.pivot ? d.pivot : null, total: d.total, fInvTxt: 'Según filtros de la tabla', tablas });
             }
-            const ws = wb.addWorksheet('Detalle agrupado', { views: [{ showGridLines: false }] });
-            ws.getColumn(1).width = 6;
-            sp.columnas.forEach((c, i) => {
-                let w = c.length + 6;
-                sp.grupos.forEach(g => g.filas.slice(0, 500).forEach(f => { const l = String(f[i] == null ? '' : f[i]).length + 3; if (l > w) w = l; }));
-                ws.getColumn(i + 2).width = Math.min(38, Math.max(14, w));
-            });
-            ws.mergeCells(1, 1, 2, nc); _rtbX(ws.getCell(1, 1), { v: sp.titulo.toUpperCase(), b: true, sz: 18, fc: 'FFFFFFFF', bg: 'FF0F172A', h: 'left', indent: 1 });
-            ws.mergeCells(3, 1, 3, nc); _rtbX(ws.getCell(3, 1), { v: sp.subtitulo, sz: 10, fc: 'FF64748B', h: 'left', indent: 1 });
-            let r = 5;
-            sp.meta.forEach(([l, v]) => {
-                ws.mergeCells(r, 1, r, 2); _rtbX(ws.getCell(r, 1), { v: l, b: true, sz: 10, bg: 'FFF1F5F9', fc: 'FF475569', indent: 1 });
-                ws.mergeCells(r, 3, r, nc); _rtbX(ws.getCell(r, 3), { v: v, sz: 11, wrap: true, indent: 1 });
-                r++;
-            });
-            r++;
-            const filaEnc = r;
-            ['#'].concat(sp.columnas).forEach((t, i) => _rtbX(ws.getCell(r, i + 1), { v: t, b: true, sz: 10, fc: 'FFFFFFFF', bg: 'FF0F172A', h: i === 0 ? 'center' : 'left' }));
-            ws.getRow(r).height = 22; r++;
-            let n = 0;
-            sp.grupos.forEach(g => {
-                ws.mergeCells(r, 1, r, nc);
-                _rtbX(ws.getCell(r, 1), { v: `${g.titulo} · ${g.filas.length} folio(s)`, b: true, bg: 'FFE2E8F0', indent: 1 }); r++;
-                g.filas.forEach(f => {
-                    n++;
-                    _rtbX(ws.getCell(r, 1), { v: n, h: 'center', fc: 'FF94A3B8', sz: 10, bb: true });
-                    f.forEach((c, i) => _rtbX(ws.getCell(r, i + 2), { v: c == null ? '' : String(c), sz: 10, bb: true, b: i === 0 }));
+            if (!img) {   // sin imagen (sin internet): hojas antiguas en celdas como respaldo
+                const ws = wb.addWorksheet('Detalle agrupado', { views: [{ showGridLines: false }] });
+                ws.getColumn(1).width = 6;
+                sp.columnas.forEach((c, i) => {
+                    let w = c.length + 6;
+                    sp.grupos.forEach(g => g.filas.slice(0, 500).forEach(f => { const l = String(f[i] == null ? '' : f[i]).length + 3; if (l > w) w = l; }));
+                    ws.getColumn(i + 2).width = Math.min(38, Math.max(14, w));
+                });
+                ws.mergeCells(1, 1, 2, nc); _rtbX(ws.getCell(1, 1), { v: sp.titulo.toUpperCase(), b: true, sz: 18, fc: 'FFFFFFFF', bg: 'FF0F172A', h: 'left', indent: 1 });
+                ws.mergeCells(3, 1, 3, nc); _rtbX(ws.getCell(3, 1), { v: sp.subtitulo, sz: 10, fc: 'FF64748B', h: 'left', indent: 1 });
+                let r = 5;
+                sp.meta.forEach(([l, v]) => {
+                    ws.mergeCells(r, 1, r, 2); _rtbX(ws.getCell(r, 1), { v: l, b: true, sz: 10, bg: 'FFF1F5F9', fc: 'FF475569', indent: 1 });
+                    ws.mergeCells(r, 3, r, nc); _rtbX(ws.getCell(r, 3), { v: v, sz: 11, wrap: true, indent: 1 });
                     r++;
                 });
-            });
-            ws.mergeCells(r, 1, r, nc); _rtbX(ws.getCell(r, 1), { v: `TOTAL GENERAL · ${sp.total} folio(s)`, b: true, fc: 'FFFFFFFF', bg: 'FF0F172A', indent: 1 }); r++;
-            if (sp.firmas) {
-                r += 3;
-                const mitad = Math.max(2, Math.floor(nc / 2));
-                const tramos = [[2, mitad - 1], [mitad + 1, nc]];
-                sp.firmas.forEach((t, i) => {
-                    const [a, b] = tramos[i] || tramos[1];
-                    if (b < a) return;
-                    ws.mergeCells(r, a, r, b); _rtbX(ws.getCell(r, a), { v: t, sz: 10, h: 'center', fc: 'FF475569', bt: true });
-                });
                 r++;
+                const filaEnc = r;
+                ['#'].concat(sp.columnas).forEach((t, i) => _rtbX(ws.getCell(r, i + 1), { v: t, b: true, sz: 10, fc: 'FFFFFFFF', bg: 'FF0F172A', h: i === 0 ? 'center' : 'left' }));
+                ws.getRow(r).height = 22; r++;
+                let n = 0;
+                sp.grupos.forEach(g => {
+                    ws.mergeCells(r, 1, r, nc);
+                    _rtbX(ws.getCell(r, 1), { v: `${g.titulo} · ${g.filas.length} folio(s)`, b: true, bg: 'FFE2E8F0', indent: 1 }); r++;
+                    g.filas.forEach(f => {
+                        n++;
+                        _rtbX(ws.getCell(r, 1), { v: n, h: 'center', fc: 'FF94A3B8', sz: 10, bb: true });
+                        f.forEach((c, i) => _rtbX(ws.getCell(r, i + 2), { v: c == null ? '' : String(c), sz: 10, bb: true, b: i === 0 }));
+                        r++;
+                    });
+                });
+                ws.mergeCells(r, 1, r, nc); _rtbX(ws.getCell(r, 1), { v: `TOTAL GENERAL · ${sp.total} folio(s)`, b: true, fc: 'FFFFFFFF', bg: 'FF0F172A', indent: 1 }); r++;
+                if (sp.firmas) {
+                    r += 3;
+                    const mitad = Math.max(2, Math.floor(nc / 2));
+                    const tramos = [[2, mitad - 1], [mitad + 1, nc]];
+                    sp.firmas.forEach((t, i) => {
+                        const [a, b] = tramos[i] || tramos[1];
+                        if (b < a) return;
+                        ws.mergeCells(r, a, r, b); _rtbX(ws.getCell(r, a), { v: t, sz: 10, h: 'center', fc: 'FF475569', bt: true });
+                    });
+                    r++;
+                }
+                r += 2;
+                ws.mergeCells(r, 1, r, nc); _rtbX(ws.getCell(r, 1), { v: sp.pie, sz: 9, fc: 'FF94A3B8', h: 'center' });
+                ws.pageSetup = { paperSize: 9, orientation: sp.landscape ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } };
+                ws.pageSetup.printTitlesRow = `${filaEnc}:${filaEnc}`;
             }
-            r += 2;
-            ws.mergeCells(r, 1, r, nc); _rtbX(ws.getCell(r, 1), { v: sp.pie, sz: 9, fc: 'FF94A3B8', h: 'center' });
-            ws.pageSetup = { paperSize: 9, orientation: sp.landscape ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } };
-            ws.pageSetup.printTitlesRow = `${filaEnc}:${filaEnc}`;
             if (!detalleListo) agregarDetalle();
             const buf = await wb.xlsx.writeBuffer();
             const a = document.createElement('a');

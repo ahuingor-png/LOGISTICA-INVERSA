@@ -17051,63 +17051,6 @@
         setTimeout(() => window.print(), 80);
     }
 
-    // ----- Imagen del reporte (idéntica a la vista del PDF) para pegarla en el Excel -----
-    function _rtbCargarHtml2Canvas() {
-        return new Promise((res, rej) => {
-            if (window.html2canvas) return res(window.html2canvas);
-            const sc = document.createElement('script');
-            sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.crossOrigin = 'anonymous';
-            sc.onload = () => window.html2canvas ? res(window.html2canvas) : rej(new Error('html2canvas no disponible'));
-            sc.onerror = () => rej(new Error('No se pudo cargar html2canvas'));
-            document.head.appendChild(sc);
-        });
-    }
-    // Devuelve { url, w, h } (PNG y su tamaño en px a 100 %) o null si no se pudo generar.
-    // La imagen lleva el reporte completo SIN la tabla de folios (esa va en la hoja "Detalle").
-    async function _rtbCapturarImagen() {
-        const chk = document.getElementById('chkRtbDetalle');
-        const habiaDetalle = !!(chk && chk.checked);
-        try {
-            const h2c = await _rtbCargarHtml2Canvas();
-            if (habiaDetalle) { chk.checked = false; _rtbMostrar(); }
-            const paper = document.getElementById('rtbPaper');
-            if (!paper) return null;
-            const sc = paper.closest('.rtb-scroll'); if (sc) sc.scrollTop = 0;
-            await new Promise(r => setTimeout(r, 150));
-            const ANCHO = 1000;   // ancho fijo del reporte: sale igual en celular y en PC
-            // Si el navegador no soporta un lienzo tan grande (p. ej. iPhone), se reintenta más chico
-            for (const esc of [2, 1.25, 1]) {
-                try {
-                    const cv = await h2c(paper, {
-                        scale: esc, backgroundColor: '#ffffff', useCORS: true, logging: false,
-                        windowWidth: ANCHO + 100,
-                        onclone: (doc) => {
-                            const m = doc.getElementById('modalReporteTabla'), p = doc.getElementById('rtbPaper');
-                            if (!m || !p) return;
-                            m.style.cssText = 'position:static;display:block;width:' + (ANCHO + 100) + 'px;height:auto;padding:0;background:#fff;overflow:visible;opacity:1;transform:none;';
-                            const wr = m.querySelector('.rtb-wrap'); if (wr) wr.style.cssText = 'display:block;width:' + (ANCHO + 100) + 'px;max-width:none;height:auto;';
-                            const sx = m.querySelector('.rtb-scroll'); if (sx) sx.style.cssText = 'display:block;overflow:visible;padding:0;';
-                            p.style.cssText = 'box-shadow:none;border-radius:0;margin:0;width:' + ANCHO + 'px;max-width:' + ANCHO + 'px;';
-                            // El SVG (dona) pierde los estilos de la hoja de estilos al convertirse en imagen: se ponen en línea
-                            doc.querySelectorAll('#rtbPaper svg text, #rtbPaper svg circle').forEach(el => {
-                                const cs = doc.defaultView.getComputedStyle(el);
-                                ['fill', 'stroke', 'strokeWidth', 'fontSize', 'fontWeight', 'fontFamily', 'letterSpacing'].forEach(k => { try { if (cs[k]) el.style[k] = cs[k]; } catch (e) {} });
-                            });
-                        }
-                    });
-                    const url = cv.toDataURL('image/png');
-                    if (url && url.length > 2000) return { url, w: Math.round(cv.width / esc), h: Math.round(cv.height / esc) };
-                } catch (e) { console.error(e); }
-            }
-            return null;
-        } catch (e) {
-            console.error(e);
-            return null;
-        } finally {
-            if (habiaDetalle && chk) { chk.checked = true; _rtbMostrar(); }
-        }
-    }
-
     // ----- Excel con formato de presentación (ExcelJS) -----
     function _rtbCargarExcelJS() {
         return new Promise((res, rej) => {
@@ -17135,29 +17078,6 @@
             const EJ = await _rtbCargarExcelJS();
             const wb = new EJ.Workbook(); wb.creator = 'INV IL';
             const nc = sp.columnas.length + 1;
-            // Hoja 1: el reporte tal como se ve en el PDF (como imagen). Hoja 2: detalle de la tabla.
-            const img = await _rtbCapturarImagen();
-            let detalleListo = false;
-            const agregarDetalle = () => {
-                detalleListo = true;
-                // Hoja "Detalle": todo lo que hay en la tabla (con filtros, para trabajar la información)
-                const wd = wb.addWorksheet('Detalle', { views: [{ state: 'frozen', ySplit: 1 }] });
-                sp.datos.columnas.forEach((c, i) => {
-                    let w = c.length + 4;
-                    for (let k = 0; k < sp.datos.filas.length && k < 1500; k++) { const l = String(sp.datos.filas[k][i] == null ? '' : sp.datos.filas[k][i]).length + 2; if (l > w) w = l; }
-                    wd.getColumn(i + 1).width = Math.min(42, w);
-                    _rtbX(wd.getCell(1, i + 1), { v: c, b: true, sz: 10, fc: 'FFFFFFFF', bg: 'FF0F172A' });
-                });
-                sp.datos.filas.forEach((f, ri) => f.forEach((v, ci) => _rtbX(wd.getCell(ri + 2, ci + 1), { v: v == null ? '' : v, sz: 10, bb: true })));
-                wd.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: sp.datos.columnas.length } };
-            };
-            if (img) {
-                const wi = wb.addWorksheet('Reporte', { views: [{ showGridLines: false }] });
-                const idImg = wb.addImage({ base64: img.url, extension: 'png' });
-                wi.addImage(idImg, { tl: { col: 0.15, row: 0.4 }, ext: { width: img.w, height: img.h } });
-                wi.pageSetup = { paperSize: 9, orientation: img.w > img.h ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0.1, footer: 0.1 } };
-                agregarDetalle();
-            }
             if (sp.dash) {
                 const d = sp.dash;
                 _xlDashboard(wb, { titulo: sp.titulo, subtitulo: `Generado el ${_hoyISOReprog()} · ${sp.meta[0][0]}: ${sp.meta[0][1]}`, kpis: d.kpis, tms: d.tms, total: d.total, charts: d.charts });
@@ -17165,7 +17085,7 @@
                                         : [{ titulo: 'Extracción', items: d.extr }, { titulo: 'Estados TMS', items: d.tms }, { titulo: 'Fecha de Reprogramación', items: d.fechas }];
                 _xlResumen(wb, { pivot: sp.pivot ? d.pivot : null, total: d.total, fInvTxt: 'Según filtros de la tabla', tablas });
             }
-            const ws = wb.addWorksheet('Detalle agrupado', { views: [{ showGridLines: false }] });
+            const ws = wb.addWorksheet('Reporte', { views: [{ showGridLines: false }] });
             ws.getColumn(1).width = 6;
             sp.columnas.forEach((c, i) => {
                 let w = c.length + 6;
@@ -17211,13 +17131,21 @@
             ws.mergeCells(r, 1, r, nc); _rtbX(ws.getCell(r, 1), { v: sp.pie, sz: 9, fc: 'FF94A3B8', h: 'center' });
             ws.pageSetup = { paperSize: 9, orientation: sp.landscape ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } };
             ws.pageSetup.printTitlesRow = `${filaEnc}:${filaEnc}`;
-            if (!detalleListo) agregarDetalle();
+            // Hoja de datos (para filtrar y trabajar la información)
+            const wd = wb.addWorksheet('Datos', { views: [{ state: 'frozen', ySplit: 1 }] });
+            sp.datos.columnas.forEach((c, i) => {
+                let w = c.length + 4;
+                for (let k = 0; k < sp.datos.filas.length && k < 1500; k++) { const l = String(sp.datos.filas[k][i] == null ? '' : sp.datos.filas[k][i]).length + 2; if (l > w) w = l; }
+                wd.getColumn(i + 1).width = Math.min(42, w);
+                _rtbX(wd.getCell(1, i + 1), { v: c, b: true, sz: 10, fc: 'FFFFFFFF', bg: 'FF0F172A' });
+            });
+            sp.datos.filas.forEach((f, ri) => f.forEach((v, ci) => _rtbX(wd.getCell(ri + 2, ci + 1), { v: v == null ? '' : v, sz: 10, bb: true })));
+            wd.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: sp.datos.columnas.length } };
             const buf = await wb.xlsx.writeBuffer();
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
             a.download = nombre; document.body.appendChild(a); a.click();
             setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-            if (!img) setTimeout(() => alert('El Excel se descargó, pero no se pudo insertar la imagen del reporte (revisa tu conexión a internet y vuelve a intentarlo). Incluye el Dashboard y el detalle en celdas.'), 600);
         } catch (err) {
             console.error(err);
             alert('No se pudo generar el Excel con formato (' + (err && err.message || err) + '). Se descargará una versión simple.');
@@ -17227,7 +17155,7 @@
             aoa.push([], ['TOTAL GENERAL', sp.total + ' folio(s)']);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Reporte');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([sp.datos.columnas].concat(sp.datos.filas)), 'Detalle');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([sp.datos.columnas].concat(sp.datos.filas)), 'Datos');
             XLSX.writeFile(wb, nombre);
         }
     }

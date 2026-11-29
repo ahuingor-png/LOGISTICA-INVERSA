@@ -3474,7 +3474,7 @@
                         <table class="vr-table" id="tablaHistorialRepros">
                             <thead>
                                 <tr>
-                                    <th>Fecha</th><th>Hora</th><th>Código</th><th>Resultado</th><th>Categoría / Ruta</th><th>Día</th><th>Sec</th><th>Zona</th><th>Ubicación</th><th>Usuario</th><th class="vr-th-acc"></th>
+                                    <th>Fecha</th><th>Hora</th><th>Código <button type="button" id="btnCopiarCodigosRepros" title="Copiar toda la columna Código (un código por línea, con coma al final)" onclick="copiarColumnaCodigosRepros(this)" style="margin-left:4px;padding:2px 7px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#334155;font-size:11px;font-weight:700;cursor:pointer;line-height:1.3;">📋 Copiar</button></th><th>Resultado</th><th>Categoría / Ruta</th><th>Día</th><th>Sec</th><th>Zona</th><th>Ubicación</th><th>Usuario</th><th class="vr-th-acc"></th>
                                 </tr>
                             </thead>
                             <tbody id="tbodyHistorialRepros"></tbody>
@@ -15792,6 +15792,34 @@
 
     function puedeEliminarReprosUI() {
         try { return !!puedeBorrarHistorial(); } catch (e) { return false; }
+    }
+
+    // Copia la columna Código del historial (solo lo visible, respetando filtros/búsqueda):
+    // un código por línea, cada uno terminado en coma.
+    function copiarColumnaCodigosRepros(btn) {
+        const filas = (typeof historialReprosFilasVisibles !== 'undefined' && historialReprosFilasVisibles) || [];
+        const codigos = filas.map(r => String(r.codigo == null ? '' : r.codigo).trim()).filter(Boolean);
+        const aviso = (txt) => {
+            if (!btn) return;
+            const orig = btn.getAttribute('data-orig') || btn.textContent;
+            btn.setAttribute('data-orig', orig);
+            btn.textContent = txt;
+            clearTimeout(btn._t);
+            btn._t = setTimeout(() => { btn.textContent = orig; }, 1800);
+        };
+        if (!codigos.length) { aviso('Sin códigos'); return; }
+        const texto = codigos.map(c => c + ',').join('\n');
+        const respaldo = () => {
+            const ta = document.createElement('textarea');
+            ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            aviso(ok ? '✓ ' + codigos.length + ' copiados' : 'No se pudo copiar');
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(texto).then(() => aviso('✓ ' + codigos.length + ' copiados'), respaldo);
+        } else respaldo();
     }
 
     function _escHtmlRepro(v) {

@@ -175,6 +175,62 @@
         #modalVistaRepros .vr-th-flex { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
         #modalVistaRepros .vr-colf { border: 1px solid #8a8a8a; background: #fff; color: #333; font-size: 9px; width: 18px; height: 18px; line-height: 1; cursor: pointer; padding: 0; flex-shrink: 0; }
         #modalVistaRepros .vr-colf.act { background: #fde68a; border-color: #b9852f; color: #7a4f00; }
+        /* Vista Resumen (Reprogramaciones / Crossdock) */
+        #modalVistaRepros .rs-top { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--border); }
+        #modalVistaRepros .rs-info { flex:1; min-width:180px; font-size:12px; color:var(--text-muted); font-weight:600; }
+        #modalVistaRepros .rs-cont { padding:14px; background:var(--bg); }
+        #modalVistaRepros .rs-cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+        #modalVistaRepros .rs-cols > div { display:flex; flex-direction:column; gap:14px; min-width:0; }
+        @media (max-width: 900px) { #modalVistaRepros .rs-cols { grid-template-columns:1fr; } }
+        #modalVistaRepros .rs-card { background:var(--card-bg); border:1px solid var(--border); border-radius:12px; overflow:hidden; color:var(--text-main); }
+        #modalVistaRepros .rs-h { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:14px 18px 12px; border-bottom:1px solid var(--border); }
+        #modalVistaRepros .rs-t { font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; }
+        #modalVistaRepros .rs-s { font-size:12px; color:var(--text-muted); margin-top:3px; }
+        #modalVistaRepros .rs-badge { background:#0f172a; color:#fff; font-size:11px; font-weight:800; padding:4px 11px; border-radius:99px; white-space:nowrap; }
+        #modalVistaRepros .rs-b { padding:14px 18px 16px; }
+        #modalVistaRepros .rs-pie { display:flex; justify-content:space-between; padding:10px 18px; font-size:12px; color:var(--text-muted); background:rgba(148,163,184,.1); border-top:1px solid var(--border); }
+        #modalVistaRepros .rs-pie b { color:var(--text-main); }
+        #modalVistaRepros .rs-fila { margin-bottom:13px; border-radius:8px; }
+        #modalVistaRepros .rs-fila:last-child { margin-bottom:0; }
+        #modalVistaRepros .rs-fila.crit { background:rgba(217,119,6,.12); border:1px solid rgba(217,119,6,.35); padding:9px 12px; }
+        #modalVistaRepros .rs-fila.dom { background:rgba(148,163,184,.14); padding:8px 10px; }
+        #modalVistaRepros .rs-fl { display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:13px; }
+        #modalVistaRepros .rs-dot { width:9px; height:9px; border-radius:2px; flex-shrink:0; }
+        #modalVistaRepros .rs-n { font-weight:700; overflow-wrap:anywhere; }
+        #modalVistaRepros .rs-tag { background:#d97706; color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:99px; }
+        #modalVistaRepros .rs-v { margin-left:auto; font-weight:800; font-size:15px; white-space:nowrap; }
+        #modalVistaRepros .rs-v small { font-size:11px; color:var(--text-muted); font-weight:600; margin-left:5px; }
+        #modalVistaRepros .rs-bar { height:6px; background:rgba(148,163,184,.25); border-radius:99px; overflow:hidden; }
+        #modalVistaRepros .rs-bar i { display:block; height:100%; border-radius:99px; }
+        #modalVistaRepros .rs-zona { margin-bottom:18px; }
+        #modalVistaRepros .rs-zona:last-child { margin-bottom:0; }
+        #modalVistaRepros .rs-zh { display:flex; justify-content:space-between; align-items:baseline; padding-bottom:7px; margin-bottom:12px; border-bottom:1px solid var(--border); text-transform:uppercase; }
+        #modalVistaRepros .rs-zh b { font-size:14px; font-weight:800; }
+        #modalVistaRepros .rs-zh span { font-weight:800; font-size:16px; }
+        #modalVistaRepros .rs-zh small { font-size:11px; color:var(--text-muted); font-weight:600; text-transform:none; }
+        #modalVistaRepros .rs-dwrap { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+        #modalVistaRepros .rs-dona { width:150px; height:150px; flex-shrink:0; }
+        #modalVistaRepros .rs-dc { font-size:26px; font-weight:800; fill:var(--text-main); }
+        #modalVistaRepros .rs-dl { font-size:8px; letter-spacing:1.5px; fill:var(--text-muted); font-weight:700; }
+        #modalVistaRepros .rs-dlist { flex:1; min-width:180px; }
+        #modalVistaRepros .rs-mm { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+        #modalVistaRepros .rs-mm > div { border:1px solid var(--border); border-radius:10px; padding:10px 14px; }
+        #modalVistaRepros .rs-mm small { display:block; font-size:10px; letter-spacing:.6px; color:var(--text-muted); font-weight:800; margin-bottom:4px; }
+        #modalVistaRepros .rs-mm b { font-size:13px; }
+        #modalVistaRepros .rs-dom { display:flex; justify-content:space-between; align-items:center; gap:12px; background:#0f172a; color:#fff; border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+        #modalVistaRepros .rs-dom small { display:block; font-size:10px; letter-spacing:.7px; color:#94a3b8; font-weight:800; margin-bottom:5px; }
+        #modalVistaRepros .rs-dom b { font-size:15px; }
+        #modalVistaRepros .rs-dp { text-align:right; font-size:28px; font-weight:800; line-height:1; }
+        #modalVistaRepros .rs-dp small { margin:4px 0 0; letter-spacing:0; font-size:10px; }
+        #modalVistaRepros .rs-mas { margin-top:10px; font-size:11px; color:var(--text-muted); }
+        #modalVistaRepros .rs-vacio { padding:34px 16px; text-align:center; color:var(--text-muted); font-size:13px; }
+        #modalVistaRepros .rs-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:14px; }
+        #modalVistaRepros .rs-kpis > div { background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:12px 16px; }
+        #modalVistaRepros .rs-kpis b { display:block; font-size:24px; font-weight:800; color:var(--text-main); }
+        #modalVistaRepros .rs-kpis b small { font-size:13px; color:var(--text-muted); }
+        #modalVistaRepros .rs-kpis span { font-size:11px; color:var(--text-muted); font-weight:700; }
+        #modalVistaRepros .rs-kpis .ok { border-color:rgba(22,163,74,.5); background:rgba(22,163,74,.1); }
+        #modalVistaRepros .rs-acc { margin-top:14px; }
         /* Buscador ancho */
         #modalVistaRepros .vr-search-wide { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 2px solid var(--text-main); border-radius: 6px; background: var(--card-bg); min-width: 260px; }
         #modalVistaRepros .vr-search-wide input { flex: 1; border: none; outline: none; background: transparent; padding: 10px 0; font-size: 13px; color: var(--text-main); font-family: inherit; }
@@ -228,6 +284,17 @@
         /* Ventana para agregar una línea manual */
         .vr-drop-on { outline: 3px dashed var(--primary); outline-offset: -3px; background: rgba(37,99,235,.06); }
         #modalKardexRepro { z-index: 9300; }
+        #modalCargasReprog { z-index: 9400; }
+        #modalCargasReprog .cgr-card { background: var(--card-bg); color: var(--text-main); width: min(760px, 96vw); max-height: 88vh; border-radius: 14px; display: flex; flex-direction: column; box-shadow: 0 20px 40px rgba(0,0,0,.3); overflow: hidden; }
+        #modalCargasReprog .cgr-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 800; }
+        #modalCargasReprog .cgr-body { overflow-y: auto; padding: 6px 18px 18px; }
+        #modalCargasReprog .cgr-sec { margin-top: 14px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); }
+        #modalCargasReprog .cgr-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; margin-top: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+        #modalCargasReprog .cgr-fila b { display: block; font-size: 13px; overflow-wrap: anywhere; }
+        #modalCargasReprog .cgr-fila small { display: block; font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+        #modalCargasReprog .cgr-del { flex-shrink: 0; border: 1px solid var(--danger, #b2453f); color: var(--danger, #b2453f); background: transparent; border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        #modalCargasReprog .cgr-del:hover { background: rgba(178,69,63,.12); }
+        #modalCargasReprog .cgr-vacio { margin-top: 8px; font-size: 12px; color: var(--text-muted); }
         #modalKardexRepro .kdx-card { background: var(--card-bg); color: var(--text-main); width: min(1200px, 97vw); height: min(92vh, 880px); border-radius: 14px; display: flex; flex-direction: column; box-shadow: 0 20px 40px rgba(0,0,0,.3); overflow: hidden; }
         #modalKardexRepro .kdx-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 800; }
         #modalKardexRepro .kdx-h small { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 2px; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3502,8 +3569,10 @@
                         <button type="button" id="vrBtnVistaHistorial" class="on" onclick="cambiarVistaHistorialRepros('historial')">Historial</button>
                         <button type="button" id="vrBtnVistaReprogramacion" onclick="cambiarVistaHistorialRepros('reprogramacion')">Tabla de reprogramación</button>
                         <button type="button" id="vrBtnVistaCrossdock" onclick="cambiarVistaHistorialRepros('crossdock')">Tabla Crossdock</button>
+                        <button type="button" id="vrBtnVistaResumen" onclick="cambiarVistaHistorialRepros('resumen')">📊 Resumen</button>
                     </div>
                     <button type="button" class="vr-btn vr-btn-primary" onclick="abrirElegirReporte()" title="Elegir el reporte: Reprogramaciones o Crossdock">📄 Reportes</button>
+                    <button type="button" class="vr-btn vr-btn-ghost" onclick="abrirModalRespaldosTablas()" title="Carpeta con los respaldos de las tablas de Reprogramaciones y Crossdock (se guardan solos al limpiar el historial)">📁 Respaldos de tablas</button>
                 </div>
                 <div class="vr-table-card" id="vrCardHistorial">
                     <div class="vr-table-toolbar">
@@ -3551,7 +3620,8 @@
                         <input type="file" id="inpArchivoTmsReprog" accept=".xlsx,.xls,.csv" style="display:none;" onchange="cargarArchivoTmsReprog(this)">
                         <button class="vr-btn vr-btn-ghost" onclick="document.getElementById('inpArchivoTmsReprog').click()" title="Carga el Excel del TMS y cruza por RASTREO / ORDER_NUMBER"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> Cargar TMS</button>
                         <button class="vr-btn vr-btn-ghost" onclick="document.getElementById('inpArchivoTmsReprog').click()" title="Sube el Excel Kardex de reprogramaciones: queda guardado en la nube para todos (con quién lo subió) y se hace el cruce. También puedes arrastrarlo sobre la tabla.">⬆ Subir Kardex</button>
-                        <button class="vr-btn vr-btn-primary" onclick="cruzarKardexGuardado()" title="Cruza el Kardex guardado en la nube con la tabla (folio + fecha del escaneo + 1 día) y abre el modal de coincidencias">📥 Cruzar Kardex</button>
+                        <button class="vr-btn vr-btn-primary" onclick="cruzarKardexGuardado()" title="Cruza todos los Kardex guardados en la nube con la tabla (folio + fecha del escaneo + 1 día) y abre el modal de coincidencias">📥 Cruzar Kardex</button>
+                        <button class="vr-btn vr-btn-ghost" onclick="abrirModalCargasReprog()" title="Ver las cargas de TMS y Kardex guardadas y eliminarlas por separado">📂 Ver cargas</button>
                         <button class="vr-btn vr-btn-primary" onclick="descargarTablaReprogramacion()" title="Descarga en Excel esta tabla"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> Descargar tabla</button>
                         <span class="vr-visible-count" style="width:100%;"><b id="lblReprogVisibles">0</b> de <b id="lblReprogTotal">0</b> folio(s) <span id="lblTmsReprog" style="font-weight:700; margin-left:8px;"></span> <span id="lblKardexNube" style="font-weight:700; margin-left:8px;"></span></span>
                     </div>
@@ -3561,6 +3631,17 @@
                             <tbody id="tbodyReprogramacionRepros"></tbody>
                         </table>
                     </div>
+                </div>
+
+                <!-- Resumen: tarjetas de la tabla de Reprogramaciones y de la tabla Crossdock -->
+                <div class="vr-table-card" id="vrCardResumen" style="display:none;">
+                    <div class="rs-top">
+                        <div class="vr-vista-switch"><button type="button" id="vrRsBtnRepro" class="on" onclick="cambiarSubResumen('repro')">Reprogramaciones</button><button type="button" id="vrRsBtnXd" onclick="cambiarSubResumen('crossdock')">Crossdock</button></div>
+                        <span class="rs-info" id="vrRsInfo"></span>
+                        <button class="vr-btn vr-btn-ghost" onclick="abrirModalCargasReprog()">📂 Ver cargas</button>
+                        <button class="vr-btn vr-btn-ghost" onclick="abrirElegirReporte()">📄 Reportes</button>
+                    </div>
+                    <div id="vrRsCont" class="rs-cont"></div>
                 </div>
 
                 <!-- Tabla Crossdock: solo los folios con Observación = ENTREGADO A CROSSDOCK de la tabla de reprogramación -->
@@ -4158,6 +4239,17 @@
     </div>
 </div>
 
+<!-- Cargas de TMS y Kardex guardadas en la nube (se suman entre sí; cada una se puede eliminar) -->
+<div id="modalCargasReprog" class="modal">
+    <div class="cgr-card">
+        <div class="cgr-h">
+            <div>📂 Cargas de TMS y Kardex</div>
+            <button type="button" onclick="cerrarModalCargasReprog()" style="background:var(--bg); border:1px solid var(--border); padding:4px 10px; border-radius:6px; font-size:14px; font-weight:800; cursor:pointer; color:var(--text-main);">&times;</button>
+        </div>
+        <div class="cgr-body" id="cgrBody"></div>
+    </div>
+</div>
+
 <!-- Responsable de la Tabla Crossdock (se aplica a toda la columna) -->
 <div id="modalResponsableXd" class="modal" style="z-index: 9100;">
     <div class="vr-pop-card">
@@ -4239,6 +4331,20 @@
             </div>
         </div>
         <div id="listaRespaldosRepros" style="padding:12px; overflow-y:auto; flex:1;"></div>
+    </div>
+</div>
+
+<!-- Carpeta de respaldos de las tablas Reprogramaciones + Crossdock (se llena sola al limpiar el historial de Repros) -->
+<div id="modalRespaldosTablas" class="modal" style="z-index: 9100;">
+    <div class="modal-content" style="max-width:520px; height: 90vh; display:flex; flex-direction:column;">
+        <div class="table-header">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h4 style="font-weight:900;">📁 RESPALDOS: REPROGRAMACIONES + CROSSDOCK</h4>
+                <button onclick="cerrarModalRespaldosTablas()" style="background:var(--bg); border:1px solid var(--border); padding:4px 10px; border-radius:4px; font-size:12px; font-weight:700;">&times;</button>
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">Cada vez que se limpia el historial de Repros se guarda aquí, automáticamente, una copia de ambas tablas. Puedes verla, descargarla en Excel o restaurarla (vuelve a guardarse en el historial).</div>
+        </div>
+        <div id="listaRespaldosTablas" style="padding:12px; overflow-y:auto; flex:1;"></div>
     </div>
 </div>
 
@@ -16054,10 +16160,16 @@
     }
     function _valCeldaKardex(v) { return v instanceof Date ? _fechaTmsATexto(v) : (v == null ? '' : String(v)); }
 
-    // ===== Kardex en la nube: lo sube un usuario y cualquiera puede hacer el cruce cuando lo necesite =====
-    const KARDEX_REPROG_NODO = 'kardex_reprog';
-    let kardexNube = null;      // { archivo, hoja, cols, filas:[{col:valor}], subidoPor, subido }
+    // ===== Kardex en la nube: cada carga se guarda aparte y todas se suman al cruzar =====
+    const KARDEX_REPROG_NODO = 'kardex_reprog';             // antiguo: una sola carga (se sigue leyendo)
+    const KARDEX_CARGAS_NODO = 'kardex_reprog_cargas';      // nuevo: una entrada por carga
+    let kardexNube = null;      // unión de todas las cargas { archivo, hoja, cols, filas, subidoPor, subido }
+    let kardexCargas = [];      // [{ id, archivo, hoja, cols, filas, subidoPor, subido }] (más reciente primero)
+    let kardexCargasNube = {};  // id -> carga
+    let kardexCargaLegacy = null;
     let tmsReprogMeta = {};     // { archivo, subidoPor, subido } del TMS vigente
+    let tmsCargasNube = {};     // id -> { fecha, archivo, total, subido, subidoPor, mapa }
+    let tmsCargaLegacy = null;
 
     function _quienCuando(m) {
         if (!m || (!m.subidoPor && !m.subido)) return '';
@@ -16065,41 +16177,83 @@
         try { cuando = m.subido ? new Date(m.subido).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : ''; } catch (e) {}
         return 'subido por ' + (m.subidoPor || '—') + (cuando ? ' · ' + cuando : '');
     }
+    function _nCargasTms() { return Object.keys(tmsCargasNube).length + (tmsCargaLegacy ? 1 : 0); }
     function _pintarEtiquetasNube() {
         const el = document.getElementById('lblKardexNube');
         if (!el) return;
-        el.textContent = kardexNube ? `· Kardex: ${kardexNube.archivo} (${kardexNube.filas.length} filas) — ${_quienCuando(kardexNube)}` : '· Sin Kardex en la nube';
+        const n = kardexCargas.length;
+        el.textContent = n === 1 ? `· Kardex: ${kardexNube.archivo} (${kardexNube.filas.length} filas) — ${_quienCuando(kardexNube)}`
+            : (n > 1 ? `· Kardex: ${n} cargas (${kardexNube.filas.length} filas)` : '· Sin Kardex en la nube');
     }
-    function _guardarKardexNube(d) {
+
+    // Une todas las cargas en un solo "Kardex" (la más reciente primero, así gana ante duplicados)
+    function _unirKardex(lista) {
+        if (!lista.length) return null;
+        const cols = [];
+        lista.forEach(c => c.cols.forEach(k => { if (!cols.includes(k)) cols.push(k); }));
+        const varias = lista.length > 1;
+        if (varias) cols.push('Carga (archivo)');
+        const filas = [];
+        lista.forEach(c => c.filas.forEach(f => {
+            const o = {}; cols.forEach(k => { o[k] = f[k] == null ? '' : f[k]; });
+            if (varias) o['Carga (archivo)'] = c.archivo;
+            filas.push(o);
+        }));
+        return {
+            archivo: varias ? `${lista.length} cargas` : lista[0].archivo,
+            hoja: varias ? '' : lista[0].hoja, cols, filas,
+            subidoPor: varias ? '' : lista[0].subidoPor, subido: lista[0].subido
+        };
+    }
+    function _recalcularKardex() {
+        const lista = Object.keys(kardexCargasNube).map(id => Object.assign({ id }, kardexCargasNube[id]));
+        if (kardexCargaLegacy) lista.push(Object.assign({ id: '__legacy' }, kardexCargaLegacy));
+        lista.sort((a, b) => (b.subido || 0) - (a.subido || 0));
+        kardexCargas = lista;
+        kardexNube = _unirKardex(lista);
+        _pintarEtiquetasNube();
+        _pintarModalCargas();
+        _resumenRefrescar();
+    }
+    function _decodificarKardex(d) {
+        if (!d || !d.chunks) return null;
+        try {
+            const cols = JSON.parse(d.cols);
+            const filas = [];
+            Object.keys(d.chunks).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1))).forEach(ck => {
+                JSON.parse(d.chunks[ck]).forEach(arr => { const o = {}; cols.forEach((c, i) => { o[c] = arr[i] == null ? '' : arr[i]; }); filas.push(o); });
+            });
+            return { archivo: d.archivo || '', hoja: d.hoja || '', cols, filas, subidoPor: d.subidoPor || '', subido: d.subido || 0 };
+        } catch (e) { console.error('Kardex nube inválido', e); return null; }
+    }
+    function _guardarKardexNube(id, d) {
         const chunks = {};
         for (let i = 0, n = 0; i < d.filas.length; i += 2000, n++) {
             chunks['c' + n] = JSON.stringify(d.filas.slice(i, i + 2000).map(f => d.cols.map(c => f[c])));
         }
-        return rtdb.ref(KARDEX_REPROG_NODO).set({
+        return rtdb.ref(KARDEX_CARGAS_NODO).child(id).set({
             archivo: d.archivo, hoja: d.hoja, cols: JSON.stringify(d.cols), total: d.filas.length,
             subidoPor: d.subidoPor || '', subido: d.subido, chunks: chunks
         });
     }
     function _escucharKardexNube() {
         try {
+            rtdb.ref(KARDEX_CARGAS_NODO).on('value', (snap) => {
+                const v = snap.val() || {};
+                const nuevo = {};
+                Object.keys(v).forEach(id => { const c = _decodificarKardex(v[id]); if (c) nuevo[id] = c; });
+                kardexCargasNube = nuevo;
+                _recalcularKardex();
+            });
             rtdb.ref(KARDEX_REPROG_NODO).on('value', (snap) => {
-                const d = snap.val();
-                if (!d || !d.chunks) { kardexNube = null; _pintarEtiquetasNube(); return; }
-                try {
-                    const cols = JSON.parse(d.cols);
-                    let filas = [];
-                    Object.keys(d.chunks).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1))).forEach(ck => {
-                        JSON.parse(d.chunks[ck]).forEach(arr => { const o = {}; cols.forEach((c, i) => { o[c] = arr[i] == null ? '' : arr[i]; }); filas.push(o); });
-                    });
-                    kardexNube = { archivo: d.archivo || '', hoja: d.hoja || '', cols, filas, subidoPor: d.subidoPor || '', subido: d.subido || 0 };
-                } catch (e) { console.error('Kardex nube inválido', e); return; }
-                _pintarEtiquetasNube();
+                kardexCargaLegacy = _decodificarKardex(snap.val());
+                _recalcularKardex();
             });
         } catch (e) { console.error(e); }
     }
     _escucharKardexNube();
 
-    // Botón "Cruzar Kardex": usa el Kardex que ya está en la nube (lo haya subido quien sea)
+    // Botón "Cruzar Kardex": usa todos los Kardex que ya están en la nube (los haya subido quien sea)
     function cruzarKardexGuardado() {
         if (!kardexNube) {
             alert('Todavía no hay un Kardex en la nube. Súbelo con "⬆ Subir Kardex" (o arrástralo a la tabla) y se guardará para todos.');
@@ -16108,7 +16262,7 @@
         ejecutarCruceKardex(kardexNube);
     }
 
-    // Archivo recién cargado: se guarda en la nube (con quién lo subió) y se hace el cruce
+    // Archivo recién cargado: se SUMA a los anteriores, se guarda en la nube (con quién lo subió) y se hace el cruce
     function cruzarKardexReprog(wb, file) {
         const hoja = _hojaKardexReprog(wb);
         const filasRaw = XLSX.utils.sheet_to_json(wb.Sheets[hoja], { defval: '' });
@@ -16116,15 +16270,45 @@
         const cols = Object.keys(filasRaw[0]);
         const filas = filasRaw.map(f => { const o = {}; cols.forEach(c => { o[c] = _valCeldaKardex(f[c]); }); return o; });
         const datos = { archivo: file.name, hoja, cols, filas, subidoPor: usuarioActivo || '', subido: Date.now() };
-        kardexNube = datos;
-        _pintarEtiquetasNube();
-        ejecutarCruceKardex(datos);
-        _guardarKardexNube(datos).then(() => {
+        const id = 'k' + Date.now();
+        kardexCargasNube[id] = datos;
+        _recalcularKardex();
+        ejecutarCruceKardex(kardexNube);
+        _guardarKardexNube(id, datos).then(() => {
             const e = document.getElementById('kdxSub'); if (e) e.textContent += ' · ☁️ guardado en la nube';
         }).catch(err => {
             console.error(err);
             const e = document.getElementById('kdxSub'); if (e) e.textContent += ' · ⚠️ no se pudo guardar en la nube (solo en este equipo)';
         });
+    }
+
+    // ===== Modal "Cargas": ver y eliminar cada carga por separado =====
+    function abrirModalCargasReprog() { _pintarModalCargas(); document.getElementById('modalCargasReprog').style.display = 'flex'; }
+    function cerrarModalCargasReprog() { document.getElementById('modalCargasReprog').style.display = 'none'; }
+    function _pintarModalCargas() {
+        const body = document.getElementById('cgrBody');
+        if (!body) return;
+        const tms = Object.keys(tmsCargasNube).map(id => Object.assign({ id }, tmsCargasNube[id]));
+        if (tmsCargaLegacy) tms.push(Object.assign({ id: '__legacy' }, tmsCargaLegacy));
+        tms.sort((a, b) => (b.subido || 0) - (a.subido || 0));
+        const fila = (tipo, c, detalle) =>
+            `<div class="cgr-fila"><div><b>📄 ${_escHtmlRepro(c.archivo || '(sin nombre)')}</b><small>${_escHtmlRepro(detalle)} · ${_escHtmlRepro(_quienCuando(c) || 'sin datos de quién la subió')}</small></div>` +
+            `<button type="button" class="cgr-del" onclick="eliminarCargaReprog('${tipo}','${_escHtmlRepro(c.id)}')">🗑 Eliminar</button></div>`;
+        body.innerHTML =
+            `<div class="cgr-sec">TMS (${tms.length})</div>` +
+            (tms.length ? tms.map(c => fila('tms', c, `${Object.keys(c.mapa || {}).length} códigos · fecha de carga ${c.fecha || '—'}`)).join('') : '<div class="cgr-vacio">No hay cargas de TMS.</div>') +
+            `<div class="cgr-sec">Kardex (${kardexCargas.length})</div>` +
+            (kardexCargas.length ? kardexCargas.map(c => fila('kardex', c, `${c.filas.length} filas`)).join('') : '<div class="cgr-vacio">No hay cargas de Kardex.</div>');
+    }
+    function eliminarCargaReprog(tipo, id) {
+        const c = tipo === 'tms' ? (id === '__legacy' ? tmsCargaLegacy : tmsCargasNube[id]) : kardexCargas.find(x => x.id === id);
+        if (!c) return;
+        if (!confirm(`¿Eliminar la carga de ${tipo === 'tms' ? 'TMS' : 'Kardex'} "${c.archivo || id}"?\nSe borra para todos los usuarios y no se puede deshacer.`)) return;
+        const nodo = tipo === 'tms' ? (id === '__legacy' ? TMS_REPROG_NODO : TMS_CARGAS_NODO) : (id === '__legacy' ? KARDEX_REPROG_NODO : KARDEX_CARGAS_NODO);
+        const ref = id === '__legacy' ? rtdb.ref(nodo) : rtdb.ref(nodo).child(id);
+        if (tipo === 'tms') { if (id === '__legacy') tmsCargaLegacy = null; else delete tmsCargasNube[id]; _recalcularTms(); }
+        else { if (id === '__legacy') kardexCargaLegacy = null; else delete kardexCargasNube[id]; _recalcularKardex(); }
+        ref.remove().catch(err => { console.error(err); alert('⚠️ No se pudo eliminar de la nube. Revisa tu conexión o permisos e inténtalo de nuevo.'); });
     }
 
     function ejecutarCruceKardex(datos) {
@@ -16144,6 +16328,19 @@
         const base = obtenerFilasReprogBase();
         if (!base.length) return alert('La tabla de reprogramación está vacía: no hay folios para cruzar.');
         const vistos = new Set(), res = [], fechasTabla = {};
+        // Agrega una coincidencia (fila del Kardex x) para la fila r de la tabla; extra = columnas adicionales
+        const agregar = (r, jor, x, extra) => {
+            const id = limpiarTexto(r.codigo) + '|' + x.fecha;
+            if (vistos.has(id)) return;
+            vistos.add(id);
+            // Ubicación y zona tal como se ven en la tabla (incluye ediciones manuales); la fila más reciente del historial manda
+            let vt = {};
+            try { vt = _reprogConstruirV(r).v || {}; } catch (e) {}
+            const o = { 'Jornada escaneo (tabla)': jor.iso, 'Turno': jor.turno || '—', 'Hora escaneo': r.hora || '', 'Ubicación': vt.ubi || r.ubi || '', 'Zona': vt.zona || r.zona || '' };
+            if (extra) Object.assign(o, extra);
+            cols.forEach(c => { o[c] = x.fila[c]; });
+            res.push(o);
+        };
         base.forEach(r => {
             const jor = _jornadaEscaneo(r);
             if (!jor) return;
@@ -16152,26 +16349,33 @@
             const objetivo = _sumarDiasISO(fe, 1);
             (porFolio[limpiarTexto(r.codigo)] || []).forEach(x => {
                 if (x.fecha !== objetivo) return;
-                const id = limpiarTexto(r.codigo) + '|' + x.fecha;
-                if (vistos.has(id)) return;
-                vistos.add(id);
-                // Ubicación y zona tal como se ven en la tabla (incluye ediciones manuales); la fila más reciente del historial manda
-                let vt = {};
-                try { vt = _reprogConstruirV(r).v || {}; } catch (e) {}
-                const o = { 'Jornada escaneo (tabla)': fe, 'Turno': jor.turno || '—', 'Hora escaneo': r.hora || '', 'Ubicación': vt.ubi || r.ubi || '', 'Zona': vt.zona || r.zona || '' };
-                cols.forEach(c => { o[c] = x.fila[c]; });
-                res.push(o);
+                agregar(r, jor, x, null);
             });
         });
+        // Si ningún folio coincidió en la fecha buscada (jornada + 1), se muestra solo la fecha POSTERIOR
+        // más cercana que traiga el mismo Excel para cada folio de la tabla.
+        let porPosterior = false;
+        if (!res.length) {
+            base.forEach(r => {
+                const jor = _jornadaEscaneo(r);
+                if (!jor) return;
+                const objetivo = _sumarDiasISO(jor.iso, 1);
+                const cand = (porFolio[limpiarTexto(r.codigo)] || []).filter(x => x.fecha && x.fecha > objetivo);
+                if (!cand.length) return;
+                const menor = cand.reduce((a, b) => (b.fecha < a.fecha ? b : a)).fecha;
+                cand.filter(x => x.fecha === menor).forEach(x => agregar(r, jor, x, { 'Fecha buscada (+1)': objetivo }));
+            });
+            porPosterior = res.length > 0;
+        }
         kardexResultado = {
             archivo: datos.archivo, hoja: datos.hoja, subidoPor: datos.subidoPor, subido: datos.subido,
             totalArchivo: filas.length, totalTabla: base.length,
-            fechasArchivo, fechasTabla, filas: res,
+            fechasArchivo, fechasTabla, filas: res, porPosterior,
             colFolio: kFolio,
             kEstado: cols.find(c => _normHdr(c) === 'ESTADOTMS') || '',
             kResp: cols.find(c => _normHdr(c).includes('RESPONSABLE')) || '',
             filtro: { q: '', Turno: '', 'Ubicación': '', Zona: '', estado: '', resp: '' },
-            cols: [kFolio, 'Ubicación', 'Zona', 'Turno', 'Hora escaneo', 'Jornada escaneo (tabla)'].concat(cols.filter(c => c !== kFolio))
+            cols: [kFolio, 'Ubicación', 'Zona', 'Turno', 'Hora escaneo', 'Jornada escaneo (tabla)'].concat(porPosterior ? ['Fecha buscada (+1)'] : [], cols.filter(c => c !== kFolio))
         };
         _kdxArmar();
         document.getElementById('modalKardexRepro').style.display = 'flex';
@@ -16184,15 +16388,15 @@
         const k = kardexResultado; if (!k) return;
         const lista = o => Object.keys(o).sort().map(f => `${f} (${o[f]})`).join(' · ') || '—';
         const objetivos = {}; Object.keys(k.fechasTabla).forEach(f => { objetivos[_sumarDiasISO(f, 1)] = k.fechasTabla[f]; });
-        document.getElementById('kdxSub').textContent = `${k.archivo} · hoja "${k.hoja}"` + (_quienCuando(k) ? ' · ' + _quienCuando(k) : '');
+        document.getElementById('kdxSub').textContent = `${k.archivo}` + (k.hoja ? ` · hoja "${k.hoja}"` : '') + (_quienCuando(k) ? ' · ' + _quienCuando(k) : '');
         document.getElementById('kdxKpis').innerHTML =
-            `<div class="kdx-kpi main"><b>${k.filas.length}</b><span>Coincidencias</span></div>` +
+            `<div class="kdx-kpi main"><b>${k.filas.length}</b><span>${k.porPosterior ? 'Fecha posterior (sin coincidencia en la fecha buscada)' : 'Coincidencias'}</span></div>` +
             `<div class="kdx-kpi"><b>${k.totalArchivo}</b><span>Folios en el Kardex</span></div>` +
             `<div class="kdx-kpi"><b>${k.totalTabla}</b><span>Folios en la tabla</span></div>` +
             `<div class="kdx-kpi"><b>${Object.keys(k.fechasTabla).sort().map(f => f.slice(5)).join(', ') || '—'}</b><span>Jornada tabla → busca ${Object.keys(objetivos).sort().map(f => f.slice(5)).join(', ') || '—'}</span></div>`;
         document.getElementById('kdxDetalle').innerHTML =
             `Jornadas de escaneo en la tabla (DIA 08:00–22:00 / NOCHE 22:00–08:00): ${_escHtmlRepro(lista(k.fechasTabla))}<br>` +
-            `Fecha buscada en el archivo (+1 día): ${_escHtmlRepro(lista(objetivos))}<br>` +
+            `Fecha buscada en el archivo (+1 día): ${_escHtmlRepro(lista(objetivos))}` + (k.porPosterior ? ' — <b>no hubo coincidencias; se muestra la fecha posterior más cercana del mismo Excel por folio</b>' : '') + '<br>' +
             `Fechas que trae el archivo: ${_escHtmlRepro(lista(k.fechasArchivo))}`;
 
         // Filtros
@@ -16376,16 +16580,20 @@
     function cambiarVistaHistorialRepros(vista) {
         const rep = vista === 'reprogramacion';
         const xd = vista === 'crossdock';
-        const tabla = rep || xd;
+        const rs = vista === 'resumen';
+        const tabla = rep || xd || rs;
         document.getElementById('vrCardHistorial').style.display = tabla ? 'none' : '';
         document.getElementById('vrCardReprogramacion').style.display = rep ? '' : 'none';
         document.getElementById('vrCardCrossdock').style.display = xd ? '' : 'none';
+        document.getElementById('vrCardResumen').style.display = rs ? '' : 'none';
         document.getElementById('vrBtnVistaHistorial').classList.toggle('on', !tabla);
         document.getElementById('vrBtnVistaReprogramacion').classList.toggle('on', rep);
         document.getElementById('vrBtnVistaCrossdock').classList.toggle('on', xd);
+        document.getElementById('vrBtnVistaResumen').classList.toggle('on', rs);
         document.getElementById('modalVistaRepros').classList.toggle('vr-modo-tabla', tabla);
         const t = document.getElementById('vrTituloSeccion');
-        if (t) t.textContent = rep ? 'Tabla de reprogramación' : (xd ? 'Tabla Crossdock' : 'Historial de escaneos');
+        if (t) t.textContent = rs ? 'Resumen de reprogramaciones' : (rep ? 'Tabla de reprogramación' : (xd ? 'Tabla Crossdock' : 'Historial de escaneos'));
+        if (rs) pintarTablaReprogramacion();
         if (rep) pintarTablaReprogramacion();
         if (xd) {
             pintarTablaCrossdock();
@@ -16405,41 +16613,66 @@
         if (g && g.mapa) { tmsReprogMapa = g.mapa; tmsReprogFechaCarga = g.fecha || ''; }
     } catch (e) {}
 
-    // ===== TMS en la nube (Firebase): lo que sube un usuario lo ven todos =====
-    // Nodo "tms_reprog": { fecha, archivo, total, subido, chunks:{c0:"{...json...}", c1:...} }
+    // ===== TMS en la nube (Firebase): cada carga se guarda aparte, todas se suman y las ven todos =====
+    // Nodo "tms_reprog_cargas/<id>": { fecha, archivo, total, subido, subidoPor, chunks:{c0:"{...json...}", c1:...} }
+    // (el nodo antiguo "tms_reprog", con una sola carga, se sigue leyendo y se puede eliminar desde "Ver cargas").
     // Se parte en bloques para no pasar el límite de tamaño por valor de Firebase.
     const TMS_REPROG_NODO = 'tms_reprog';
+    const TMS_CARGAS_NODO = 'tms_reprog_cargas';
     const TMS_REPROG_BLOQUE = 15000;
 
-    function _guardarTmsReprogNube(mapa, fecha, archivo) {
-        const claves = Object.keys(mapa);
+    function _guardarTmsReprogNube(id, c) {
+        const claves = Object.keys(c.mapa);
         const chunks = {};
         for (let i = 0, n = 0; i < claves.length; i += TMS_REPROG_BLOQUE, n++) {
             const parte = {};
-            claves.slice(i, i + TMS_REPROG_BLOQUE).forEach(k => { parte[k] = [mapa[k].estado || '', mapa[k].fRep || '']; });
+            claves.slice(i, i + TMS_REPROG_BLOQUE).forEach(k => { parte[k] = [c.mapa[k].estado || '', c.mapa[k].fRep || '']; });
             chunks['c' + n] = JSON.stringify(parte);
         }
-        return rtdb.ref(TMS_REPROG_NODO).set({ fecha: fecha, archivo: archivo || '', total: claves.length, subido: Date.now(), subidoPor: (typeof usuarioActivo !== 'undefined' && usuarioActivo) || '', chunks: chunks });
+        return rtdb.ref(TMS_CARGAS_NODO).child(id).set({ fecha: c.fecha, archivo: c.archivo || '', total: claves.length, subido: c.subido, subidoPor: c.subidoPor || '', chunks: chunks });
+    }
+
+    function _decodificarTms(d) {
+        if (!d || !d.chunks) return null;
+        const mapa = {};
+        try {
+            Object.keys(d.chunks).forEach(ck => {
+                const parte = JSON.parse(d.chunks[ck]);
+                Object.keys(parte).forEach(k => { mapa[k] = { estado: parte[k][0] || '', fRep: parte[k][1] || '' }; });
+            });
+        } catch (e) { console.error('TMS nube inválido', e); return null; }
+        return { fecha: d.fecha || '', archivo: d.archivo || '', total: d.total || 0, subido: d.subido || 0, subidoPor: d.subidoPor || '', mapa };
+    }
+
+    // Suma todas las cargas: la más reciente manda si un código está en varias; Fecha Inventario = día de SU carga
+    function _recalcularTms() {
+        const lista = Object.keys(tmsCargasNube).map(id => tmsCargasNube[id]);
+        if (tmsCargaLegacy) lista.push(tmsCargaLegacy);
+        lista.sort((a, b) => (a.subido || 0) - (b.subido || 0));
+        const mapa = {};
+        lista.forEach(c => Object.keys(c.mapa).forEach(k => { mapa[k] = { estado: c.mapa[k].estado, fRep: c.mapa[k].fRep, fInv: c.fecha }; }));
+        const ult = lista[lista.length - 1];
+        tmsReprogMapa = mapa;
+        tmsReprogFechaCarga = ult ? ult.fecha : '';
+        tmsReprogMeta = ult ? { archivo: lista.length > 1 ? `${lista.length} cargas` : ult.archivo, subidoPor: lista.length > 1 ? '' : ult.subidoPor, subido: ult.subido } : {};
+        try { localStorage.setItem('tms_reprog_data', JSON.stringify({ fecha: tmsReprogFechaCarga, mapa })); } catch (e) {}
+        _pintarModalCargas();
+        const m = document.getElementById('modalVistaRepros');
+        if (m && m.style.display === 'flex') { try { pintarTablaReprogramacion(); } catch (e) { console.error(e); } }
     }
 
     function _escucharTmsReprogNube() {
         try {
+            rtdb.ref(TMS_CARGAS_NODO).on('value', (snap) => {
+                const v = snap.val() || {};
+                const nuevo = {};
+                Object.keys(v).forEach(id => { const c = _decodificarTms(v[id]); if (c) nuevo[id] = c; });
+                tmsCargasNube = nuevo;
+                _recalcularTms();
+            });
             rtdb.ref(TMS_REPROG_NODO).on('value', (snap) => {
-                const d = snap.val();
-                if (!d || !d.chunks) return;
-                const mapa = {};
-                try {
-                    Object.keys(d.chunks).forEach(ck => {
-                        const parte = JSON.parse(d.chunks[ck]);
-                        Object.keys(parte).forEach(k => { mapa[k] = { estado: parte[k][0] || '', fRep: parte[k][1] || '' }; });
-                    });
-                } catch (e) { console.error('TMS nube inválido', e); return; }
-                tmsReprogMapa = mapa;
-                tmsReprogFechaCarga = d.fecha || '';
-                tmsReprogMeta = { archivo: d.archivo || '', subidoPor: d.subidoPor || '', subido: d.subido || 0 };
-                try { localStorage.setItem('tms_reprog_data', JSON.stringify({ fecha: tmsReprogFechaCarga, mapa })); } catch (e) {}
-                const m = document.getElementById('modalVistaRepros');
-                if (m && m.style.display === 'flex') { try { pintarTablaReprogramacion(); } catch (e) { console.error(e); } }
+                tmsCargaLegacy = _decodificarTms(snap.val());
+                _recalcularTms();
             });
         } catch (e) { console.error(e); }
     }
@@ -16448,7 +16681,7 @@
     function _tmsReprog(r) {
         if (r._mf) return { estado: r._mf.estado || '', fRep: r._mf.fRep || '', fInv: r._mf.fInv || '' };
         const m = tmsReprogMapa[limpiarTexto(r.codigo)];
-        return m ? { estado: m.estado || '', fRep: m.fRep || '', fInv: tmsReprogFechaCarga } : { estado: '', fRep: '', fInv: '' };
+        return m ? { estado: m.estado || '', fRep: m.fRep || '', fInv: m.fInv || tmsReprogFechaCarga } : { estado: '', fRep: '', fInv: '' };
     }
 
     function _fechaTmsATexto(v) {
@@ -16502,15 +16735,16 @@
                     });
                 });
                 const hoy = new Date();
-                tmsReprogFechaCarga = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
-                tmsReprogMapa = mapa;
-                tmsReprogMeta = { archivo: file.name, subidoPor: usuarioActivo || '', subido: Date.now() };
-                try { localStorage.setItem('tms_reprog_data', JSON.stringify({ fecha: tmsReprogFechaCarga, mapa })); } catch (err) {}
+                const fechaCarga = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+                const id = 't' + Date.now();
+                const carga = { fecha: fechaCarga, archivo: file.name, total: Object.keys(mapa).length, subido: Date.now(), subidoPor: (typeof usuarioActivo !== 'undefined' && usuarioActivo) || '', mapa };
+                tmsCargasNube[id] = carga;   // se SUMA a las cargas anteriores
+                _recalcularTms();
                 const filasHist = obtenerFilasReprogBase();
-                const coinc = filasHist.filter(r => mapa[limpiarTexto(r.codigo)]).length;
+                const coinc = filasHist.filter(r => tmsReprogMapa[limpiarTexto(r.codigo)]).length;
                 pintarTablaReprogramacion();
-                const resumen = `✅ TMS cargado: ${filas.length} fila(s) en el archivo.\nCoincidencias con la tabla: ${coinc} de ${filasHist.length}.`;
-                _guardarTmsReprogNube(mapa, tmsReprogFechaCarga, file.name)
+                const resumen = `✅ TMS cargado: ${filas.length} fila(s) en el archivo.\nCargas de TMS acumuladas: ${_nCargasTms()}.\nCoincidencias con la tabla: ${coinc} de ${filasHist.length}.`;
+                _guardarTmsReprogNube(id, carga)
                     .then(() => alert(resumen + '\n☁️ Guardado en la nube: los demás usuarios ya lo ven.'))
                     .catch(err => { console.error(err); alert(resumen + '\n⚠️ No se pudo guardar en la nube (solo quedó en este equipo).'); });
             } catch (err) {
@@ -16787,7 +17021,7 @@
         if (lt) {
             const n = Object.keys(tmsReprogMapa).length;
             const coinc = reprogBase.filter(x => tmsReprogMapa[limpiarTexto(x.v.folio)]).length;
-            lt.textContent = n ? `· TMS cargado (${tmsReprogFechaCarga}) · ${coinc} coincidencia(s)` + (_quienCuando(tmsReprogMeta) ? ' — ' + _quienCuando(tmsReprogMeta) : '') : '';
+            lt.textContent = n ? (_nCargasTms() > 1 ? `· TMS: ${_nCargasTms()} cargas` : `· TMS cargado (${tmsReprogFechaCarga})`) + ` · ${coinc} coincidencia(s)` + (_quienCuando(tmsReprogMeta) ? ' — ' + _quienCuando(tmsReprogMeta) : '') : '';
         }
         _pintarEtiquetasNube();
     }
@@ -16838,6 +17072,7 @@
 
         if (reprogMenuKey) pintarListaMenuColReprog();
         pintarTablaCrossdock();
+        _resumenRefrescar();
     }
 
     // ----- Editar la tabla -----
@@ -16944,6 +17179,159 @@
         } else {
             cerrarModalAgregarReprog();
         }
+    }
+
+    // ===== Vista "Resumen": tarjetas de la tabla de Reprogramaciones y de la tabla Crossdock =====
+    let resumenSub = 'repro';
+    const RS_PAL = ['#475569', '#d97706', '#2563eb', '#0f172a', '#16a34a', '#9333ea', '#0891b2', '#94a3b8'];
+    function _rsCol(i) { return RS_PAL[i % RS_PAL.length]; }
+    function _rsPct(n, t) { if (!t) return '0%'; const p = n * 100 / t; return (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%'; }
+    function _rsEsc(s) { return _escHtmlRepro(s); }
+
+    function _rsCard(titulo, sub, badge, cuerpo, pie) {
+        return `<div class="rs-card"><div class="rs-h"><div><div class="rs-t">${_rsEsc(titulo)}</div><div class="rs-s">${sub}</div></div>${badge ? `<span class="rs-badge">${badge}</span>` : ''}</div>` +
+            `<div class="rs-b">${cuerpo}</div>${pie ? `<div class="rs-pie">${pie}</div>` : ''}</div>`;
+    }
+    // Lista de barras: items [[etiqueta, n]]; opt.color(i,k) / opt.crit(k) / opt.dom(k)
+    function _rsBarras(items, total, opt) {
+        opt = opt || {};
+        const max = Math.max(1, ...items.map(x => x[1]));
+        return items.map(([k, n], i) => {
+            const c = opt.color ? opt.color(i, k) : _rsCol(i);
+            const crit = opt.crit && opt.crit(k), dom = opt.dom && opt.dom(k);
+            const w = Math.max(n ? 1.5 : 0, n * 100 / (opt.rel === false ? (total || 1) : max));
+            return `<div class="rs-fila${crit ? ' crit' : ''}${dom ? ' dom' : ''}"><div class="rs-fl"><span class="rs-dot" style="background:${c}"></span><span class="rs-n">${_rsEsc(k)}</span>${crit ? '<span class="rs-tag">CRÍTICO</span>' : ''}<span class="rs-v">${n}<small>${_rsPct(n, total)}</small></span></div><div class="rs-bar"><i style="width:${w}%;background:${c}"></i></div></div>`;
+        }).join('');
+    }
+    function _rsDona(items, total, centro) {
+        const R = 52, C = 2 * Math.PI * R; let off = 0;
+        const arcos = items.map(([k, n], i) => {
+            const len = total ? C * n / total : 0;
+            const s = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${_rsCol(i)}" stroke-width="22" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;
+            off += len; return s;
+        }).join('');
+        return `<svg viewBox="0 0 140 140" class="rs-dona"><circle r="${R}" cx="70" cy="70" fill="none" stroke="var(--border)" stroke-width="22"/>${arcos}<text x="70" y="70" text-anchor="middle" class="rs-dc">${centro}</text><text x="70" y="88" text-anchor="middle" class="rs-dl">TOTAL</text></svg>`;
+    }
+    function _rsDonaLista(items, total, centro) {
+        const may = items[0], men = items[items.length - 1];
+        return `<div class="rs-dwrap">${_rsDona(items, total, centro)}<div class="rs-dlist">${_rsBarras(items.slice(0, 6), total, { rel: false })}</div></div>` +
+            (items.length > 1 ? `<div class="rs-mm"><div><small>MAYOR</small><b>${_rsEsc(may[0])} · ${may[1]}</b></div><div><small>MENOR</small><b>${_rsEsc(men[0])} · ${men[1]}</b></div></div>` : '');
+    }
+    function _rsFrase(k) {
+        let t = String(k || '').toLowerCase();
+        t = t.replace(/reprogramacion/g, 'reprogramación').replace(/programacion/g, 'programación').replace(/crossdock/g, 'Crossdock');
+        return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    const _rsVacio = t => `<div class="rs-vacio">${t}</div>`;
+
+    function _rsTmsHtml(filas) {
+        const total = filas.length;
+        if (!total) return _rsVacio('Sin folios en la tabla de reprogramación (o los filtros no dejan ninguno).');
+        const d = _rptDatosReprog(filas);
+        const sumaTms = d.tms.reduce((a, x) => a + x[1], 0);
+        const cEstados = _rsCard('Estados TMS', `Distribución por estado operativo · ${total} folios`, `${d.tms.length} estados`,
+            _rsBarras(d.tms, total, { color: (i, k) => k.charAt(0) === '(' ? '#0f172a' : _rptColTms(k, i) }),
+            `<span>Suma verificada</span><b>${sumaTms} folios · ${_rsPct(sumaTms, total)}</b>`);
+        const cObs = _rsCard('Observaciones', 'Motivos y situación de programación', '',
+            _rsBarras(d.obs.map(([k, n]) => [_rsFrase(k), n]), total, { crit: k => /SIN FECHA/i.test(k), color: (i, k) => /SIN FECHA/i.test(k) ? '#d97706' : (/VENCIDA/i.test(k) ? '#b91c1c' : _rsCol(i)) }));
+        const cZonas = _rsCard('Zonas', 'Distribución por zona y status', `${d.pivot.length} zona${d.pivot.length === 1 ? '' : 's'}`,
+            d.pivot.map(z => `<div class="rs-zona"><div class="rs-zh"><b>${_rsEsc(z.zona)}</b><span>${z.total} <small>${_rsPct(z.total, total)} del total</small></span></div>${_rsBarras(z.status.map(s => [s.status, s.total]), z.total)}</div>`).join(''));
+        const cEstatus = _rsCard('Estatus', 'Posición actual en almacén y proceso', '', _rsDonaLista(d.status, total, total));
+        const dom = d.ubis[0];
+        const cUbi = _rsCard('Ubicaciones', 'Concentración por código de ubicación', `${d.ubis.length} código${d.ubis.length === 1 ? '' : 's'}`,
+            `<div class="rs-dom"><div><small>UBICACIÓN DOMINANTE</small><b>${_rsEsc(dom[0])} · concentra ${dom[1]} rastros</b></div><div class="rs-dp">${_rsPct(dom[1], total)}<small>del total</small></div></div>` +
+            _rsBarras(d.ubis.slice(0, 10), total, { color: (i, k) => k === dom[0] ? '#0f172a' : '#94a3b8', dom: k => k === dom[0] }) +
+            (d.ubis.length > 10 ? `<div class="rs-mas">+ ${d.ubis.length - 10} ubicaciones más</div>` : ''));
+        return `<div class="rs-cols"><div>${cEstados}${cObs}${cZonas}</div><div>${cEstatus}${cUbi}</div></div>`;
+    }
+
+    function _rsKardexHtml(base) {
+        if (!kardexNube || !kardexCargas.length) return _rsVacio('Todavía no hay cargas de Kardex. Súbelas con «⬆ Subir Kardex» y aquí verás el resumen.');
+        const cols = kardexNube.cols, filasK = kardexNube.filas;
+        const kFolio = cols.find(k => _normHdr(k) === 'FOLIO');
+        const kFecha = cols.find(k => _normHdr(k) === 'FECHAULTIMAREPROGRAMACION') || cols.find(k => _normHdr(k).includes('REPROGRAMACION'));
+        const kEstado = cols.find(c => _normHdr(c) === 'ESTADOTMS') || '';
+        const kResp = cols.find(c => _normHdr(c).includes('RESPONSABLE')) || '';
+        const porFolio = {}; let sinFecha = 0; const fechas = {};
+        filasK.forEach(f => {
+            const iso = _fechaAISO(f[kFecha]);
+            fechas[iso || '(sin fecha)'] = (fechas[iso || '(sin fecha)'] || 0) + 1;
+            const k = limpiarTexto(f[kFolio]); if (!k) return;
+            (porFolio[k] = porFolio[k] || []).push(iso);
+        });
+        const reales = base.filter(x => !x.r._manual);
+        let exactos = 0, otraFecha = 0, noEsta = 0; const zonaEnc = {};
+        reales.forEach(x => {
+            const arr = porFolio[limpiarTexto(x.v.folio)];
+            if (!arr) { noEsta++; return; }
+            let jor = null; try { jor = _jornadaEscaneo(x.r); } catch (e) {}
+            const obj = jor ? _sumarDiasISO(jor.iso, 1) : null;
+            if (obj && arr.includes(obj)) exactos++; else otraFecha++;
+            const z = String(x.v.zona || '').trim() || '(Sin zona)'; zonaEnc[z] = (zonaEnc[z] || 0) + 1;
+        });
+        const nTabla = reales.length, encontrados = exactos + otraFecha;
+        const cuenta = fn => { const m = {}; filasK.forEach(f => { const v = String(fn(f) == null ? '' : fn(f)).trim() || '(Vacío)'; m[v] = (m[v] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es')); };
+        const T = filasK.length;
+        const kpis = `<div class="rs-kpis"><div><b>${kardexCargas.length}</b><span>Cargas</span></div><div><b>${T}</b><span>Filas en Kardex</span></div><div><b>${Object.keys(porFolio).length}</b><span>Folios únicos</span></div><div><b>${encontrados}<small> / ${nTabla}</small></b><span>Folios de la tabla en Kardex</span></div><div class="ok"><b>${exactos}</b><span>Coinciden (fecha +1)</span></div></div>`;
+        const cCargas = _rsCard('Cargas de Kardex', 'Filas aportadas por cada archivo', `${kardexCargas.length} carga${kardexCargas.length === 1 ? '' : 's'}`,
+            _rsBarras(kardexCargas.map(c => [c.archivo || '(sin nombre)', c.filas.length]), T) +
+            `<div class="rs-acc"><button type="button" class="vr-btn vr-btn-ghost" onclick="abrirModalCargasReprog()">📂 Ver / eliminar cargas</button></div>`,
+            `<span>Total acumulado</span><b>${T} filas</b>`);
+        const cCob = nTabla ? _rsCard('Cobertura de la tabla', 'Folios de la tabla contra el Kardex acumulado', '',
+            _rsDonaLista([['Coincide (fecha +1)', exactos], ['En Kardex, otra fecha', otraFecha], ['No está en Kardex', noEsta]].filter(x => x[1] > 0), nTabla, nTabla) +
+            `<div class="rs-acc"><button type="button" class="vr-btn vr-btn-primary" onclick="cruzarKardexGuardado()">📥 Ver coincidencias</button></div>`) : '';
+        const fechasArr = Object.entries(fechas).sort((a, b) => a[0].localeCompare(b[0]));
+        const cFechas = _rsCard('Fecha última reprogramación', 'Filas del Kardex por fecha', `${fechasArr.length} fecha${fechasArr.length === 1 ? '' : 's'}`,
+            _rsBarras(fechasArr.slice(-12), T, { color: () => '#2563eb' }) + (fechasArr.length > 12 ? `<div class="rs-mas">se muestran las 12 fechas más recientes</div>` : ''));
+        const cEst = kEstado ? (() => { const it = cuenta(f => f[kEstado]); return _rsCard('Estado TMS (Kardex)', 'Según la columna del archivo', `${it.length} estados`, _rsBarras(it.slice(0, 10), T, { color: (i, k) => _rptColTms(k, i) })); })() : '';
+        const cResp = kResp ? (() => { const it = cuenta(f => f[kResp]); return _rsCard('Responsable', 'Según la columna del archivo', `${it.length}`, _rsBarras(it.slice(0, 10), T)); })() : '';
+        const zArr = Object.entries(zonaEnc).sort((a, b) => b[1] - a[1]);
+        const cZona = zArr.length ? _rsCard('Zonas de los folios encontrados', 'Folios de la tabla presentes en el Kardex', `${zArr.length}`, _rsBarras(zArr, encontrados)) : '';
+        return kpis + `<div class="rs-cols"><div>${cCargas}${cFechas}${cResp}</div><div>${cCob}${cEst}${cZona}</div></div>`;
+    }
+
+    function _rsCrossdockHtml(filas) {
+        const total = filas.length;
+        if (!total) return _rsVacio('Sin folios entregados a Crossdock (o la tabla de reprogramación está vacía).');
+        const conFecha = filas.filter(f => String(f.fRep || '').trim()).length;
+        const sinFecha = total - conFecha;
+        const extr = _rptCuenta(filas, f => f.extr, '(Sin extracción)');
+        const tms = _rptCuenta(filas, f => f.tms, '(Sin estado)');
+        const fechas = _rptCuenta(filas, f => f.fRep, 'SIN FECHA', 'nombre');
+        const flujos = _rptCuenta(filas, f => f.flujo, '(Sin flujo)');
+        const resp = _responsableXd() || '—';
+        const kpis = `<div class="rs-kpis"><div><b>${total}</b><span>Folios en Crossdock</span></div><div class="ok"><b>${conFecha}</b><span>Con fecha de reprogramación</span></div><div><b>${sinFecha}</b><span>Sin fecha de reprogramación</span></div><div><b style="font-size:15px;">${_rsEsc(resp)}</b><span>Responsable</span></div></div>`;
+        const cTms = _rsCard('Estados TMS', `Distribución por estado operativo · ${total} folios`, `${tms.length} estado${tms.length === 1 ? '' : 's'}`,
+            _rsBarras(tms, total, { color: (i, k) => k.charAt(0) === '(' ? '#0f172a' : _rptColTms(k, i) }));
+        const cExtr = _rsCard('Extracción', 'Pistoleo que dio como resultado ENTREGADO A CROSSDOCK', `${extr.length}`,
+            _rsDonaLista(extr, total, total));
+        const fArr = fechas.filter(x => x[0] !== 'SIN FECHA');
+        const cFec = _rsCard('Fecha de reprogramación', 'Folios por fecha', `${fechas.length} fecha${fechas.length === 1 ? '' : 's'}`,
+            _rsBarras(fechas.slice(-12), total, { crit: k => k === 'SIN FECHA', color: (i, k) => k === 'SIN FECHA' ? '#d97706' : '#2563eb' }) +
+            (fechas.length > 12 ? `<div class="rs-mas">se muestran las 12 últimas fechas</div>` : ''));
+        const cFlu = _rsCard('Flujo', 'Distribución por flujo', '', _rsBarras(flujos, total));
+        return kpis + `<div class="rs-cols"><div>${cTms}${cFec}</div><div>${cExtr}${cFlu}</div></div>`;
+    }
+
+    function cambiarSubResumen(s) { resumenSub = s; _resumenRefrescar(); }
+    function _resumenRefrescar() {
+        const card = document.getElementById('vrCardResumen');
+        if (!card || card.style.display === 'none') return;
+        document.getElementById('vrRsBtnRepro').classList.toggle('on', resumenSub === 'repro');
+        document.getElementById('vrRsBtnXd').classList.toggle('on', resumenSub === 'crossdock');
+        const cont = document.getElementById('vrRsCont');
+        const info = document.getElementById('vrRsInfo');
+        try {
+            if (resumenSub === 'crossdock') {
+                const xd = _filasCrossdock();
+                info.textContent = `${xd.length} folio(s) entregados a Crossdock`;
+                cont.innerHTML = _rsCrossdockHtml(xd);
+            } else {
+                const filas = (reprogFilasVisibles || []).map(x => x.v);
+                info.textContent = `${filas.length} folio(s) de la tabla de reprogramación (con filtros)`;
+                cont.innerHTML = _rsTmsHtml(filas);
+            }
+        } catch (e) { console.error(e); cont.innerHTML = _rsVacio('No se pudo armar el resumen.'); }
     }
 
     // ===== Reporte / Dashboard (Tabla de reprogramación y Tabla Crossdock) =====
@@ -17844,6 +18232,7 @@
         const todas = _filasCrossdock();
         const vis = todas.filter(f => terminos.every(t => Object.values(f).some(val => String(val).toUpperCase().includes(t))));
         crossdockFilasVisibles = vis;
+        _resumenRefrescar();
         const lbl = document.getElementById('lblResponsableXd'); if (lbl) lbl.textContent = _responsableXd() || 'Asignar';
         const lv = document.getElementById('lblXdVisibles'); if (lv) lv.textContent = vis.length;
         const bx = document.getElementById('vrBtnVistaCrossdock'); if (bx) bx.textContent = 'Tabla Crossdock (' + todas.length + ')';
@@ -18005,6 +18394,14 @@
 
     async function ejecutarLimpiezaRepros(conRespaldo) {
         try {
+            // Siempre (con o sin respaldo del historial): copia automática de las tablas Reprogramaciones y Crossdock.
+            // Si no se puede guardar, NO se limpia nada, para no perder datos.
+            let resTablas = null;
+            try { resTablas = await guardarRespaldoTablasRepros('Limpieza del historial'); }
+            catch (e) {
+                console.error(e);
+                return alert('❌ No se pudo guardar el respaldo de las tablas (Reprogramaciones / Crossdock), así que no se limpió nada. Intenta de nuevo.');
+            }
             if (conRespaldo) {
                 const nuevaRef = rtdb.ref("historial_archivado_repros").push();
                 await nuevaRef.set({
@@ -18016,11 +18413,160 @@
             }
             await rtdb.ref("escaneos_repros").remove();
             cerrarModalLimpiarRepros();
-            alert(conRespaldo ? "✅ Respaldo guardado y el historial de Repros fue limpiado." : "✅ Historial de Repros limpiado (sin respaldo).");
+            const extra = resTablas ? `\n📁 Tablas respaldadas: ${resTablas.nReprog} de Reprogramaciones y ${resTablas.nCrossdock} de Crossdock (botón «Respaldos de tablas»).` : '';
+            alert((conRespaldo ? "✅ Respaldo guardado y el historial de Repros fue limpiado." : "✅ Historial de Repros limpiado (sin respaldo del historial).") + extra);
         } catch (err) {
             console.error(err);
             alert("❌ Ocurrió un error, no se realizó ningún cambio. Intenta de nuevo.");
         }
+    }
+
+    /* ===== Carpeta de respaldos de las tablas Reprogramaciones + Crossdock =====
+       Nodo "respaldos_tablas_repros/<id>". Guarda las filas de ambas tablas tal como se veían, y además
+       los escaneos y las ediciones/líneas manuales que las generan, para poder restaurarlas por completo. */
+    const RESPALDOS_TABLAS_NODO = 'respaldos_tablas_repros';
+    let respaldosTablasCache = {};
+    let respaldoTablaAbierto = null;
+
+    function _filasTablaReprogCompleta() {
+        const filasHist = obtenerFilasReprogBase();
+        if (!filasHist.length) return [];
+        const manuales = reprogManuales.slice().reverse().map(id => ({ key: id, codigo: '', zona: '', ubi: '', _manual: true }));
+        return manuales.concat(filasHist).map(r => _reprogConstruirV(r).v);
+    }
+
+    async function guardarRespaldoTablasRepros(motivo) {
+        if (!scansRepro.length) return null;   // historial vacío = tablas vacías, no hay nada que guardar
+        const reprog = _filasTablaReprogCompleta();
+        const crossdock = _filasCrossdock();
+        const ahora = Date.now();
+        const registro = JSON.parse(JSON.stringify({
+            fechaArchivo: new Date().toLocaleString(),
+            creado: ahora,
+            archivadoPor: usuarioActivo || '',
+            motivo: motivo || '',
+            nReprog: reprog.length,
+            nCrossdock: crossdock.length,
+            nEscaneos: scansRepro.length,
+            responsable: _responsableXd() || '',
+            reprog, crossdock,
+            escaneos: scansRepro,
+            // las claves de las ediciones pueden traer caracteres no válidos en Firebase: van como texto
+            edicionesJson: JSON.stringify({ manuales: reprogManuales, ediciones: reprogEdits })
+        }));
+        const ref = rtdb.ref(RESPALDOS_TABLAS_NODO).push();
+        await ref.set(registro);
+        return { key: ref.key, nReprog: reprog.length, nCrossdock: crossdock.length };
+    }
+
+    async function abrirModalRespaldosTablas() {
+        if (!puedeVerRespaldos()) return alert('No tienes permiso para consultar los respaldos.');
+        document.getElementById('modalRespaldosTablas').style.display = 'flex';
+        const cont = document.getElementById('listaRespaldosTablas');
+        cont.innerHTML = '🔄 Cargando respaldos...';
+        try {
+            const snap = await rtdb.ref(RESPALDOS_TABLAS_NODO).once('value');
+            respaldosTablasCache = snap.val() || {};
+            renderizarListaRespaldosTablas();
+        } catch (err) {
+            console.error(err);
+            cont.innerHTML = '<span style="color:var(--danger);">❌ No se pudo cargar la carpeta de respaldos.</span>';
+        }
+    }
+    function cerrarModalRespaldosTablas() { document.getElementById('modalRespaldosTablas').style.display = 'none'; }
+
+    function _arr(x) { return Array.isArray(x) ? x : (x ? Object.values(x) : []); }
+    function toggleDetalleRespaldoTablas(key) { respaldoTablaAbierto = respaldoTablaAbierto === key ? null : key; renderizarListaRespaldosTablas(); }
+
+    function renderizarListaRespaldosTablas() {
+        const cont = document.getElementById('listaRespaldosTablas');
+        const claves = Object.keys(respaldosTablasCache || {});
+        if (!claves.length) {
+            cont.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:20px;">Todavía no hay respaldos. Se crean solos cuando se limpia el historial de Repros.</div>';
+            return;
+        }
+        const esc = _escHtmlRepro;
+        cont.innerHTML = claves.sort().reverse().map(key => {
+            const r = respaldosTablasCache[key] || {};
+            const abierto = respaldoTablaAbierto === key;
+            let detalle = '';
+            if (abierto) {
+                const rp = _arr(r.reprog).slice(0, 50), xd = _arr(r.crossdock).slice(0, 50);
+                detalle = `<div style="max-height:260px; overflow-y:auto; margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; font-size:10px;">
+                    <b>Reprogramaciones</b> (primeras ${rp.length} de ${r.nReprog || 0})
+                    ${rp.map(v => `<div style="padding:2px 0; border-bottom:1px solid var(--border);">${esc(v.folio)} · ${esc(v.estado)} · ${esc(v.zona)} · ${esc(v.obs)}</div>`).join('') || '<div>—</div>'}
+                    <div style="margin-top:8px;"><b>Crossdock</b> (primeros ${xd.length} de ${r.nCrossdock || 0})</div>
+                    ${xd.map(v => `<div style="padding:2px 0; border-bottom:1px solid var(--border);">${esc(v.folio)} · ${esc(v.tms)} · ${esc(v.extr)} · ${esc(v.fRep)}</div>`).join('') || '<div>—</div>'}
+                </div>`;
+            }
+            return `<div style="border-bottom:1px solid var(--border); padding:8px 4px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div>
+                        <div style="font-weight:800; font-size:12px;">${esc(r.fechaArchivo || '-')}</div>
+                        <div style="font-size:10px; color:var(--text-muted);">Reprogramaciones: <b>${r.nReprog || 0}</b> · Crossdock: <b>${r.nCrossdock || 0}</b> · Escaneos: ${r.nEscaneos || 0} · por ${esc(r.archivadoPor || '-')}${r.motivo ? ' · ' + esc(r.motivo) : ''}</div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                        <button onclick="toggleDetalleRespaldoTablas('${key}')" title="Ver contenido" style="background:var(--primary); color:white; border:none; padding:6px 9px; border-radius:4px; font-size:12px; cursor:pointer;">${abierto ? '🔼' : '👁️'}</button>
+                        <button onclick="descargarRespaldoTablas('${key}')" title="Descargar en Excel (2 hojas)" style="background:var(--success); color:white; border:none; padding:6px 9px; border-radius:4px; font-size:12px; cursor:pointer;">📥</button>
+                        <button onclick="restaurarRespaldoTablas('${key}')" title="Restaurar las tablas (se vuelven a guardar en el historial)" style="background:#d97706; color:white; border:none; padding:6px 9px; border-radius:4px; font-size:12px; cursor:pointer;">♻️</button>
+                        <button onclick="eliminarRespaldoTablas('${key}')" title="Eliminar este respaldo" style="background:rgba(239,68,68,0.15); color:var(--danger); border:none; padding:6px 9px; border-radius:4px; font-size:12px; cursor:pointer;">🗑️</button>
+                    </div>
+                </div>${detalle}</div>`;
+        }).join('');
+    }
+
+    function descargarRespaldoTablas(key) {
+        const r = respaldosTablasCache[key];
+        if (!r) return alert('No se encontró ese respaldo.');
+        const rp = _arr(r.reprog).map(v => ({ "FOLIO": v.folio, "Pistoleo": v.pistoleo, "Ubicación": v.ubi, "ESTADO - TMS": v.estado, "Flujo": v.flujo, "Zona": v.zona, "Status": v.status, "Fecha Inventario": v.fInv, "Fecha de Reprogramación": v.fecha, "Observación": v.obs }));
+        const xd = _arr(r.crossdock).map(f => ({ "Fecha de Registro": f.fReg, "Folio": f.folio, "Fecha de Reprogramación": f.fRep, "Responsable": f.resp, "Extracción?": f.extr, "TMS": f.tms, "Flujo": f.flujo }));
+        if (!rp.length && !xd.length) return alert('Ese respaldo no tiene filas.');
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rp), 'Reprogramacion');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(xd), 'Crossdock');
+        XLSX.writeFile(wb, `Respaldo_Tablas_${String(r.fechaArchivo || key).replace(/[^\w-]+/g, '_')}.xlsx`);
+    }
+
+    async function restaurarRespaldoTablas(key) {
+        if (!puedeBorrarHistorial()) return alert('No tienes permiso para restaurar (se necesita el permiso de limpiar historial).');
+        const r = respaldosTablasCache[key];
+        if (!r) return alert('No se encontró ese respaldo.');
+        const escaneos = _arr(r.escaneos).filter(x => x && x.key);
+        if (!escaneos.length) return alert('Este respaldo no trae escaneos, no se puede reconstruir las tablas.');
+        const existentes = new Set(scansRepro.map(x => x.key));
+        const faltan = escaneos.filter(x => !existentes.has(x.key));
+        if (!confirm(`Se restaurarán las tablas del respaldo del ${r.fechaArchivo}:\n• Reprogramaciones: ${r.nReprog || 0} folio(s)\n• Crossdock: ${r.nCrossdock || 0} folio(s)\n\nSe vuelven a guardar ${faltan.length} escaneo(s) en el historial de Repros (los que ya existan no se tocan) y se recuperan tus ediciones y líneas manuales. ¿Continuar?`)) return;
+        try {
+            for (let i = 0; i < faltan.length; i += 400) {
+                const lote = {};
+                faltan.slice(i, i + 400).forEach(x => { const c = { ...x }; delete c.key; lote[x.key] = c; });
+                await rtdb.ref('escaneos_repros').update(lote);
+            }
+            // Ediciones y líneas manuales: lo que ya hay ahora manda; el respaldo rellena lo que falta
+            try {
+                const g = JSON.parse(r.edicionesJson || '{}');
+                Object.keys(g.ediciones || {}).forEach(id => { reprogEdits[id] = Object.assign({}, g.ediciones[id], reprogEdits[id] || {}); });
+                (g.manuales || []).forEach(id => { if (!reprogManuales.includes(id)) reprogManuales.push(id); });
+                _guardarReprogManual();
+            } catch (e) { console.error(e); }
+            if (r.responsable && !_responsableXd()) { try { localStorage.setItem('crossdock_responsable', r.responsable); } catch (e) {} }
+            cerrarModalRespaldosTablas();
+            try { pintarTablaReprogramacion(); } catch (e) {}
+            alert(`✅ Tablas restauradas: se volvieron a guardar ${faltan.length} escaneo(s) en el historial de Repros.`);
+        } catch (err) {
+            console.error(err);
+            alert('❌ No se pudo completar la restauración. Revisa el historial y vuelve a intentar (lo ya restaurado no se duplica).');
+        }
+    }
+
+    async function eliminarRespaldoTablas(key) {
+        if (!esAdmin()) return alert('Solo un administrador puede eliminar un respaldo.');
+        if (!confirm('¿Eliminar este respaldo de las tablas? No se puede deshacer.')) return;
+        try {
+            await rtdb.ref(RESPALDOS_TABLAS_NODO + '/' + key).remove();
+            delete respaldosTablasCache[key];
+            renderizarListaRespaldosTablas();
+        } catch (err) { console.error(err); alert('❌ No se pudo eliminar el respaldo.'); }
     }
 
     function confirmarGuardarYLimpiarRepros() {

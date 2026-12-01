@@ -1105,6 +1105,64 @@
         #panelResumenAvanceRutasDesk #filaDonaListaAvance { flex: 1 1 auto; min-height: 260px; flex-wrap: nowrap !important; align-items: stretch !important; }
         #panelResumenAvanceRutasDesk #colListaAvanceRutas { min-width: 0 !important; min-height: 0; }
         #panelResumenAvanceRutasDesk #listaAvanceRutasDash { flex: 1 1 0; min-height: 0; max-height: none !important; overflow-y: auto !important; }
+        /* Resumen de reprogramaciones en la vista principal (mismas tarjetas que Vista de Repros → Resumen) */
+        #resumenReprosPrincipalWrap .rs-card { background:var(--card-bg); border:1px solid var(--border); border-radius:12px; overflow:hidden; color:var(--text-main); }
+        #resumenReprosPrincipalWrap .rs-h { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:14px 18px 12px; border-bottom:1px solid var(--border); }
+        #resumenReprosPrincipalWrap .rs-t { font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; }
+        #resumenReprosPrincipalWrap .rs-s { font-size:12px; color:var(--text-muted); margin-top:3px; }
+        #resumenReprosPrincipalWrap .rs-badge { background:#0f172a; color:#fff; font-size:11px; font-weight:800; padding:4px 11px; border-radius:99px; white-space:nowrap; }
+        #resumenReprosPrincipalWrap .rs-b { padding:14px 18px 16px; }
+        #resumenReprosPrincipalWrap .rs-pie { display:flex; justify-content:space-between; padding:10px 18px; font-size:12px; color:var(--text-muted); background:rgba(148,163,184,.1); border-top:1px solid var(--border); }
+        #resumenReprosPrincipalWrap .rs-pie b { color:var(--text-main); }
+        #resumenReprosPrincipalWrap .rs-fila { margin-bottom:13px; border-radius:8px; }
+        #resumenReprosPrincipalWrap .rs-fila:last-child { margin-bottom:0; }
+        #resumenReprosPrincipalWrap .rs-fila.crit { background:rgba(217,119,6,.12); border:1px solid rgba(217,119,6,.35); padding:9px 12px; }
+        #resumenReprosPrincipalWrap .rs-fila.dom { background:rgba(148,163,184,.14); padding:8px 10px; }
+        #resumenReprosPrincipalWrap .rs-fl { display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:13px; }
+        #resumenReprosPrincipalWrap .rs-dot { width:9px; height:9px; border-radius:2px; flex-shrink:0; }
+        #resumenReprosPrincipalWrap .rs-n { font-weight:700; overflow-wrap:anywhere; }
+        #resumenReprosPrincipalWrap .rs-tag { background:#d97706; color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:99px; }
+        #resumenReprosPrincipalWrap .rs-v { margin-left:auto; font-weight:800; font-size:15px; white-space:nowrap; }
+        #resumenReprosPrincipalWrap .rs-v small { font-size:11px; color:var(--text-muted); font-weight:600; margin-left:5px; }
+        #resumenReprosPrincipalWrap .rs-bar { height:6px; background:rgba(148,163,184,.25); border-radius:99px; overflow:hidden; }
+        #resumenReprosPrincipalWrap .rs-bar i { display:block; height:100%; border-radius:99px; }
+        #resumenReprosPrincipalWrap .rs-zona { margin-bottom:18px; }
+        #resumenReprosPrincipalWrap .rs-zona:last-child { margin-bottom:0; }
+        #resumenReprosPrincipalWrap .rs-zh { display:flex; justify-content:space-between; align-items:baseline; padding-bottom:7px; margin-bottom:12px; border-bottom:1px solid var(--border); text-transform:uppercase; }
+        #resumenReprosPrincipalWrap .rs-zh b { font-size:14px; font-weight:800; }
+        #resumenReprosPrincipalWrap .rs-zh span { font-weight:800; font-size:16px; }
+        #resumenReprosPrincipalWrap .rs-zh small { font-size:11px; color:var(--text-muted); font-weight:600; text-transform:none; }
+        #resumenReprosPrincipalWrap .rs-dwrap { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+        #resumenReprosPrincipalWrap .rs-dona { width:150px; height:150px; flex-shrink:0; }
+        #resumenReprosPrincipalWrap .rs-dc { font-size:26px; font-weight:800; fill:var(--text-main); }
+        #resumenReprosPrincipalWrap .rs-dl { font-size:8px; letter-spacing:1.5px; fill:var(--text-muted); font-weight:700; }
+        #resumenReprosPrincipalWrap .rs-dlist { flex:1; min-width:180px; }
+        #resumenReprosPrincipalWrap .rs-mm { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+        #resumenReprosPrincipalWrap .rs-mm > div { border:1px solid var(--border); border-radius:10px; padding:10px 14px; }
+        #resumenReprosPrincipalWrap .rs-mm small { display:block; font-size:10px; letter-spacing:.6px; color:var(--text-muted); font-weight:800; margin-bottom:4px; }
+        #resumenReprosPrincipalWrap .rs-mm b { font-size:13px; }
+        #resumenReprosPrincipalWrap .rs-dom { display:flex; justify-content:space-between; align-items:center; gap:12px; background:#0f172a; color:#fff; border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+        #resumenReprosPrincipalWrap .rs-dom small { display:block; font-size:10px; letter-spacing:.7px; color:#94a3b8; font-weight:800; margin-bottom:5px; }
+        #resumenReprosPrincipalWrap .rs-dom b { font-size:15px; }
+        #resumenReprosPrincipalWrap .rs-dp { text-align:right; font-size:28px; font-weight:800; line-height:1; }
+        #resumenReprosPrincipalWrap .rs-dp small { margin:4px 0 0; letter-spacing:0; font-size:10px; }
+        #resumenReprosPrincipalWrap .rs-mas { margin-top:10px; font-size:11px; color:var(--text-muted); }
+        #resumenReprosPrincipalWrap .rs-vacio { padding:34px 16px; text-align:center; color:var(--text-muted); font-size:13px; }
+        #resumenReprosPrincipalWrap .rs-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:14px; }
+        #resumenReprosPrincipalWrap .rs-kpis > div { background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:12px 16px; }
+        #resumenReprosPrincipalWrap .rs-kpis b { display:block; font-size:24px; font-weight:800; color:var(--text-main); }
+        #resumenReprosPrincipalWrap .rs-kpis b small { font-size:13px; color:var(--text-muted); }
+        #resumenReprosPrincipalWrap .rs-kpis span { font-size:11px; color:var(--text-muted); font-weight:700; }
+        #resumenReprosPrincipalWrap .rs-kpis .ok { border-color:rgba(22,163,74,.5); background:rgba(22,163,74,.1); }
+        #resumenReprosPrincipalWrap .rs-acc { margin-top:14px; }
+        #resumenReprosPrincipalWrap .rs-cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; align-items:start; }
+        #resumenReprosPrincipalWrap .rs-cols > div { display:flex; flex-direction:column; gap:12px; min-width:0; }
+        #resumenReprosPrincipalWrap .rs-kpis { margin-bottom:12px; }
+        #tabsReprosPrincipal { display:flex; gap:6px; padding:8px 0 4px; flex:0 0 auto; }
+        #tabsReprosPrincipal button, #resumenReprosPrincipalWrap .rsp-sub button { border:1px solid var(--border); background:var(--card-bg); color:var(--text-muted); font-size:11px; font-weight:800; padding:6px 12px; border-radius:6px; cursor:pointer; font-family:inherit; }
+        #tabsReprosPrincipal button.on, #resumenReprosPrincipalWrap .rsp-sub button.on { background:#2563eb; border-color:#2563eb; color:#fff; }
+        #resumenReprosPrincipalWrap .rsp-sub { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:6px 0 10px; }
+        #resumenReprosPrincipalWrap .rsp-info { font-size:11px; font-weight:700; color:var(--text-muted); margin-left:4px; }
         /* Avance de Reprogramaciones: panel propio en la vista principal */
         #panelAvanceReprosDesk { flex: 1 1 0; min-width: 260px; }
         #zonaCentralDesk { overflow-x: auto; }
@@ -2466,7 +2524,127 @@
         /* Panel derecho (Estado Modo Ruta) */
         #panelDerechoColumna .desktop-panel-body { gap: 6px; }
         #panelDerechoColumna table th, #panelDerechoColumna table td { padding: 4px 6px !important; font-size: 11px !important; }
-    </style>
+
+        /* ==========================================================
+           VISTA PRINCIPAL v3 · MÁS AIRE
+           - Más espacio entre paneles y dentro de ellos, títulos y cifras más legibles
+           - 1281–1779 px: Avance de Rutas a la izquierda (alto completo) y, a la derecha,
+             Ranking arriba y Reprogramaciones abajo, en vez de tres columnas aplastadas
+           - ≥1780 px: tres columnas con holgura
+           ========================================================== */
+        .desktop-container { gap: 16px; padding: 16px; }
+        body.is-admin .desktop-container,
+        body.tiene-panel-izquierdo .desktop-container { grid-template-columns: 256px minmax(0, 1fr) 300px; }
+        body.is-admin.admin-tools-oculto .desktop-container,
+        body.tiene-panel-izquierdo.admin-tools-oculto .desktop-container { grid-template-columns: minmax(0, 1fr) 300px; }
+        body.is-admin.panel-derecho-oculto .desktop-container,
+        body.tiene-panel-izquierdo.panel-derecho-oculto .desktop-container { grid-template-columns: 256px minmax(0, 1fr); }
+        body.is-admin.admin-tools-oculto.panel-derecho-oculto .desktop-container,
+        body.tiene-panel-izquierdo.admin-tools-oculto.panel-derecho-oculto .desktop-container { grid-template-columns: minmax(0, 1fr); }
+        @media (max-width: 1400px) {
+            body.is-admin .desktop-container,
+            body.tiene-panel-izquierdo .desktop-container { grid-template-columns: 232px minmax(0, 1fr) 272px; }
+            body.is-admin.admin-tools-oculto .desktop-container,
+            body.tiene-panel-izquierdo.admin-tools-oculto .desktop-container { grid-template-columns: minmax(0, 1fr) 272px; }
+            body.is-admin.panel-derecho-oculto .desktop-container,
+            body.tiene-panel-izquierdo.panel-derecho-oculto .desktop-container { grid-template-columns: 232px minmax(0, 1fr); }
+        }
+        .desktop-panel { padding: 16px 18px; box-shadow: 0 2px 8px rgba(15,23,42,.06); }
+        .desktop-panel-title { font-size: 12.5px; letter-spacing: .3px; padding-bottom: 10px; margin-bottom: 14px; gap: 8px; }
+        .desktop-panel-body { gap: 14px; }
+        .desktop-container .btn-header { padding: 7px 12px !important; }
+        .stat-cell { padding: 8px 10px; }
+        .stat-num { font-size: 15px; }
+        #panelMenuAdminDesk .btn-header { padding: 8px 12px !important; }
+
+        #zonaCentralDesk { gap: 16px; padding-right: 2px; }
+        #panelRankingDesk, #panelAvanceReprosDesk { min-width: 280px; }
+        #panelResumenAvanceRutasDesk { min-width: 400px; }
+        #panelResumenAvanceRutasDesk #filaDonaListaAvance { min-height: 240px; gap: 16px !important; }
+        #panelRankingDesk #bloqueRankingRendimientoDesk { gap: 14px !important; margin-bottom: 12px !important; }
+        #bloqueMetricasModoDesk > div { padding: 12px 14px !important; gap: 6px; }
+        #bloqueMetricasModoDesk .kpi-modo-valor { font-size: 26px !important; }
+        #resumenGlobalKPIs > div, #resumenReprosPrincipalKPIs > div { padding: 10px 8px !important; flex: 1 1 92px !important; }
+        #resumenGlobalKPIs > div > div:nth-child(2), #resumenReprosPrincipalKPIs > div > div:nth-child(2) { font-size: 20px !important; }
+        #resumenGlobalKPIs > div > div:first-child, #resumenReprosPrincipalKPIs > div > div:first-child { font-size: 9px !important; margin-bottom: 2px; }
+        #donaAvanceGlobalBox { padding: 12px 16px !important; gap: 10px !important; }
+        #donaAvanceGlobalRing { width: 120px !important; height: 120px !important; }
+        #lblDonaAvanceGlobal { font-size: 22px !important; }
+
+        @media (min-width: 1281px) and (max-width: 1779px) {
+            #zonaCentralDesk {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+                grid-auto-rows: min-content;
+                align-content: start;
+                overflow-x: hidden; overflow-y: auto;
+            }
+            #zonaCentralDesk > .desktop-panel { min-width: 0 !important; }
+            #panelResumenAvanceRutasDesk { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; }
+            #panelRankingDesk { grid-column: 2; grid-row: 1; }
+            #panelAvanceReprosDesk { grid-column: 2; grid-row: 2; }
+            /* Si falta algún bloque, el resto se acomoda solo */
+            #zonaCentralDesk:has(#panelResumenAvanceRutasDesk[style*="display: none"]) > .desktop-panel,
+            #zonaCentralDesk:has(#panelResumenAvanceRutasDesk[style*="display:none"]) > .desktop-panel { grid-column: auto; grid-row: auto; }
+            #zonaCentralDesk:has(#panelAvanceReprosDesk[style*="display: none"]) #panelRankingDesk,
+            #zonaCentralDesk:has(#panelAvanceReprosDesk[style*="display:none"]) #panelRankingDesk { grid-row: 1 / span 2; }
+            #panelResumenAvanceRutasDesk #listaAvanceRutasDash { max-height: none !important; }
+        }
+        @media (min-width: 1780px) {
+            #panelRankingDesk, #panelAvanceReprosDesk { min-width: 340px; }
+            #panelResumenAvanceRutasDesk { min-width: 520px; }
+        }
+    
+        /* === Botón "Vista": ocultar/mostrar cuadros y verlos todos juntos === */
+        #menuVistaPrincipal { position: fixed; z-index: 9000; width: 272px; display: none; padding: 12px;
+            background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border);
+            border-radius: 12px; box-shadow: 0 12px 32px rgba(15,23,42,.22); }
+        #menuVistaPrincipal.abierto { display: block; }
+        #menuVistaPrincipal .vp-tit { font-size: 10.5px; font-weight: 900; letter-spacing: .4px; text-transform: uppercase; color: var(--text-muted); margin: 2px 0 8px; }
+        #menuVistaPrincipal .vp-fila { display: flex; align-items: center; gap: 9px; padding: 7px 6px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        #menuVistaPrincipal .vp-fila:hover { background: var(--bg); }
+        #menuVistaPrincipal .vp-fila input { width: 16px; height: 16px; cursor: pointer; flex: 0 0 auto; }
+        #menuVistaPrincipal .vp-fila.vp-off { opacity: .45; cursor: not-allowed; }
+        #menuVistaPrincipal .vp-fila small { margin-left: auto; font-size: 10px; font-weight: 700; color: var(--text-muted); }
+        #menuVistaPrincipal .vp-sep { height: 1px; background: var(--border); margin: 10px 0; }
+        #menuVistaPrincipal .vp-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        #menuVistaPrincipal .vp-btn { padding: 8px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text-main); font-size: 11px; font-weight: 800; cursor: pointer; }
+        #menuVistaPrincipal .vp-btn:hover { border-color: var(--primary); }
+        #menuVistaPrincipal .vp-btn.vp-main { grid-column: 1 / -1; background: var(--primary); color: #fff; border-color: var(--primary); font-size: 12px; padding: 10px; }
+        #menuVistaPrincipal .vp-btn.vp-on { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+        .vp-oculto { display: none !important; }
+
+        /* Cuando se oculta un cuadro, los demás se reacomodan (1281–1779 px) */
+        @media (min-width: 1281px) and (max-width: 1779px) {
+            body.vp-off-repros #panelRankingDesk { grid-row: 1 / span 2; }
+            body.vp-off-ranking #panelAvanceReprosDesk { grid-row: 1 / span 2; }
+            body.vp-off-avance #zonaCentralDesk > .desktop-panel { grid-column: auto !important; grid-row: auto !important; }
+            body.vp-off-avance.vp-off-ranking #panelAvanceReprosDesk,
+            body.vp-off-avance.vp-off-repros #panelRankingDesk,
+            body.vp-off-ranking.vp-off-repros #panelResumenAvanceRutasDesk { grid-column: 1 / -1 !important; grid-row: auto !important; }
+        }
+
+        /* VER TODO JUNTO: los cuadros visibles lado a lado, sin scroll de la página (cada uno scrollea por dentro) */
+        @media (min-width: 1100px) {
+            body.vp-junto #zonaCentralDesk {
+                display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+                grid-template-columns: none !important; grid-template-rows: minmax(0, 1fr);
+                gap: 12px; overflow: hidden !important; align-items: stretch;
+            }
+            body.vp-junto #zonaCentralDesk > .desktop-panel {
+                grid-column: auto !important; grid-row: auto !important; align-self: stretch !important;
+                min-width: 0 !important; max-width: none !important; width: auto !important; min-height: 0;
+                overflow: hidden; padding: 12px 14px;
+            }
+            body.vp-junto #panelResumenAvanceRutasDesk { order: 1; }
+            body.vp-junto #panelRankingDesk { order: 2; }
+            body.vp-junto #panelAvanceReprosDesk { order: 3; }
+            body.vp-junto #zonaCentralDesk > .desktop-panel > .desktop-panel-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+            body.vp-junto #panelResumenAvanceRutasDesk #filaDonaListaAvance { flex-wrap: wrap !important; min-height: 0; }
+            body.vp-junto #panelResumenAvanceRutasDesk #listaAvanceRutasDash { max-height: 260px !important; }
+        }
+</style>
 </head>
 <body>
 
@@ -2848,6 +3026,7 @@
             <div class="header-tools">
                 <button class="theme-toggle" id="btnInstalarApp" style="display:none; background: var(--primary); color:white;" onclick="instalarAppReversa()" title="Instalar REVERSA como aplicación">📲 Instalar</button>
                 <button class="theme-toggle" id="btnToggleHerramientasAdmin" style="display:none;" onclick="toggleHerramientasAdmin()" title="Mostrar/Ocultar Logística Inversa">📦</button>
+                <button class="theme-toggle" id="btnVistaPrincipal" onclick="vpAbrirMenu(event)" title="Vista: ocultar / mostrar cuadros y ver todo junto">🧩</button>
                 <button class="theme-toggle" id="btnNotifPermiso" onclick="solicitarPermisoNotificaciones()" title="Activar notificaciones del navegador">🔕</button>
                 <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">🌙</button>
             </div>
@@ -3259,6 +3438,18 @@
                     <button type="button" class="btn-header" style="background:#2563eb; color:white; display:inline-flex; width:auto; padding: 6px 12px; font-size: 11px;" onclick="abrirModalVistaRepros();">Ver detalle ▸</button>
                 </div>
                 <div class="desktop-panel-body" style="padding-top: 5px; overflow-y: auto;">
+                    <div id="tabsReprosPrincipal">
+                        <button type="button" id="btnTabReprosRuta" class="on" onclick="cambiarTabReprosPrincipal('ruta')">Avance por ruta</button>
+                        <button type="button" id="btnTabReprosResumen" onclick="cambiarTabReprosPrincipal('resumen')">📊 Resumen</button>
+                    </div>
+                    <div id="resumenReprosPrincipalWrap" style="display:none;">
+                        <div class="rsp-sub">
+                            <button type="button" id="btnSubReprosRepro" class="on" onclick="cambiarSubReprosPrincipal('repro')">Reprogramaciones</button>
+                            <button type="button" id="btnSubReprosXd" onclick="cambiarSubReprosPrincipal('crossdock')">Crossdock</button>
+                            <span class="rsp-info" id="infoResumenReprosPrincipal"></span>
+                        </div>
+                        <div id="contResumenReprosPrincipal"></div>
+                    </div>
                     <div id="resumenReprosPrincipalKPIs" style="display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; flex:0 0 auto;"></div>
                     <div id="listaAvanceReprosDash" style="display:flex; flex-direction:column; gap:6px;"></div>
                     <div id="operariosReprosDash" style="margin-top:10px;"></div>
@@ -4947,6 +5138,9 @@
                 <select id="filtroConsultaModulo" onchange="ejecutarFiltroAdmin()">
                     <option value="">🧩 Todos los módulos</option>
                 </select>
+                <select id="filtroConsultaFila" onchange="ejecutarFiltroAdmin()">
+                    <option value="">📏 Todas las Filas</option>
+                </select>
                 <select id="filtroConsultaOrigen" onchange="ejecutarFiltroAdmin()">
                     <option value="">☁️ Activos + Respaldos</option>
                     <option value="ACTIVO">🟢 Solo activos</option>
@@ -4973,6 +5167,7 @@
             </label>
 
             <div style="display:flex; gap:6px; margin-top:6px;">
+                <button id="btnExportarFiltradoConsulta" onclick="exportarFiltradoConsulta()" style="display:none; flex:1; background:rgba(63,136,98,0.15); border:1px solid var(--success); color:var(--success); padding:8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📥 EXPORTAR FILTRADO</button>
                 <button id="btnEliminarSeleccionados" onclick="eliminarSeleccionadosConsulta()" style="display:none; flex:1; background:rgba(239, 68, 68, 0.15); border:1px solid var(--danger); color:var(--danger); padding:8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🗑️ ELIMINAR SELECCIONADOS (0)</button>
                 <button id="btnEliminarTodoFiltrado" onclick="eliminarTodoFiltrado()" style="display:none; flex:1; background:rgba(239, 68, 68, 0.15); border:1px solid var(--danger); color:var(--danger); padding:8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">⚠️ ELIMINAR TODO LO FILTRADO</button>
             </div>
@@ -5005,6 +5200,13 @@
                 <button class="btn-header" style="background:var(--success); color:white; flex:1; justify-content:center; display:inline-block;" onclick="abrirModalExportarExcel()">📥 Descargar Excel</button>
                 <button class="btn-header" id="btnLimpiarHistorial" style="background:rgba(239,68,68,0.1); color:var(--danger); display: inline-block;" onclick="abrirModalLimpiarTodo()">Limpiar Todo</button>
                 <button class="btn-header" id="btnConsultarEspacioRapido" style="display:none; background:rgba(0,0,0,0.05);" onclick="consultarEspacioNubeRapido()">🔍 Espacio</button>
+            </div>
+            <div id="hcBarraSel" style="display:none; align-items:center; gap:8px; margin-top:6px;">
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:var(--text-main); background:var(--bg); padding:7px 10px; border-radius:6px; border:1px solid var(--border); cursor:pointer; white-space:nowrap;">
+                    <input type="checkbox" id="hcChkTodos" onchange="hcSeleccionarTodos(this.checked)" style="width:14px; height:14px;">
+                    <span>Seleccionar todos los visibles</span>
+                </label>
+                <button id="hcBtnEliminarSel" onclick="hcEliminarSeleccionados()" style="display:none; flex:1; background:rgba(239,68,68,0.15); border:1px solid var(--danger); color:var(--danger); padding:8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🗑️ ELIMINAR SELECCIONADOS (0)</button>
             </div>
         </div>
         <div class="history-list hc-lista" id="contenedorTarjetas"></div>
@@ -10534,9 +10736,14 @@
             if (filtroHistorialActivo === 'forzado' && !s.forzado) return false;
             if (filtroHistorialActivo === 'liq' && !esLiquidacionLQ(s)) return false;
             if (!q) return true;
-            return [s.guia, s.ruta, s.dia, s.sec, s.ubic, s.zona, s.cat, s.usuario, s.hora]
+            return [s.guia, s.ruta, s.dia, s.sec, s.ubic, s.zona, s.fila, s.cat, s.usuario, s.hora]
                 .some(v => v != null && String(v).toLowerCase().includes(q));
         });
+
+        hcListaVisible = lista;
+        // Quita de la selección lo que ya no existe (p. ej. borrado por otro usuario)
+        const clavesVivas = new Set(scans.map(x => x.key));
+        Array.from(seleccionConsultaSet).forEach(k => { if (!clavesVivas.has(k)) seleccionConsultaSet.delete(k); });
 
         if (contenedor) {
             contenedor.innerHTML = lista.length
@@ -10549,6 +10756,49 @@
         if (rb) rb.textContent = lista.reduce((a, s) => a + (parseInt(s.bul) || 1), 0);
 
         document.getElementById('tTotal').textContent = scans.length;
+        hcActualizarBarraSel();
+    }
+
+    // ===== Selección y borrado masivo en el Historial de escaneos =====
+    let hcListaVisible = [];
+    function hcActualizarBarraSel() {
+        const barra = document.getElementById('hcBarraSel');
+        if (!barra) return;
+        const puede = puedeBorrarHistorial() && esAdmin();   // las casillas solo se dibujan con esta condición
+        barra.style.display = puede ? 'flex' : 'none';
+        if (!puede) return;
+        const visibles = hcListaVisible.filter(x => x.key);
+        const n = visibles.filter(x => seleccionConsultaSet.has(x.key)).length;
+        const chk = document.getElementById('hcChkTodos');
+        if (chk) { chk.checked = visibles.length > 0 && n === visibles.length; chk.indeterminate = n > 0 && n < visibles.length; }
+        const btn = document.getElementById('hcBtnEliminarSel');
+        if (btn) {
+            btn.style.display = n > 0 ? 'block' : 'none';
+            btn.textContent = `🗑️ ELIMINAR SELECCIONADOS (${n})`;
+        }
+    }
+    function hcSeleccionarTodos(marcar) {
+        hcListaVisible.forEach(x => { if (!x.key) return; if (marcar) seleccionConsultaSet.add(x.key); else seleccionConsultaSet.delete(x.key); });
+        document.querySelectorAll('#contenedorTarjetas .chk-fila-consulta').forEach(c => { c.checked = marcar; });
+        hcActualizarBarraSel();
+    }
+    function hcEliminarSeleccionados() {
+        if (!puedeBorrarHistorial()) return alert("Solo usuarios con permiso pueden borrar historiales.");
+        const vivas = new Set(scans.map(x => x.key));
+        const claves = Array.from(seleccionConsultaSet).filter(k => vivas.has(k));
+        if (!claves.length) return;
+        if (!confirm(`🚨 ¿Eliminar los ${claves.length} registros seleccionados?`)) return;
+        confirmarPreservarLQ(new Set(claves)).then(ok => {
+            if (!ok) return false;
+            return marcarFoliosRetirados(claves)
+                .then(() => Promise.all(claves.map(k => rtdb.ref("escaneos_compartidos/" + k).remove())))
+                .then(() => true);
+        }).then(hecho => {
+            if (!hecho) return;
+            claves.forEach(k => seleccionConsultaSet.delete(k));
+            showToast();
+            actualizarListaTarjetas();
+        }).catch(err => alert("Error: " + err.message));
     }
 
     // =====================================================================
@@ -10782,6 +11032,8 @@
         document.getElementById('inpBusquedaAdmin').value = "";
         document.getElementById('filtroConsultaModulo').value = "";
         document.getElementById('filtroConsultaOrigen').value = "";
+        document.getElementById('filtroConsultaFila').value = "";
+        document.getElementById('btnExportarFiltradoConsulta').style.display = "none";
         document.getElementById('resumenModulosConsulta').style.display = "none";
         document.getElementById('lblQueryGuias').textContent = "0";
         document.getElementById('lblQueryBultos').textContent = "0";
@@ -10802,8 +11054,9 @@
     }
 
     function poblarFiltrosConsultaAdmin() {
-        let zonas = new Set(), cats = new Set(), modulos = new Set();
+        let zonas = new Set(), cats = new Set(), modulos = new Set(), filas = new Set();
         const agregar = s => {
+            if (s.fila) filas.add(String(s.fila).trim().toUpperCase());
             if (s.zona) zonas.add(String(s.zona).toUpperCase());
             if (s.cat) cats.add(String(s.cat).toUpperCase());
             modulos.add(s._modulo || moduloDeEscaneoConsulta(s));
@@ -10821,6 +11074,7 @@
         construir('filtroConsultaZona', zonas, '📍 Todas las Zonas');
         construir('filtroConsultaCat', cats, '🏷️ Todas las Categorías');
         construir('filtroConsultaModulo', modulos, '🧩 Todos los módulos');
+        construir('filtroConsultaFila', filas, '📏 Todas las Filas');
     }
 
     function cerrarModalConsulta() {
@@ -10839,13 +11093,16 @@
         const fCat = document.getElementById('filtroConsultaCat').value;
         const fMod = document.getElementById('filtroConsultaModulo').value;
         const fOrigen = document.getElementById('filtroConsultaOrigen').value;
+        const fFila = document.getElementById('filtroConsultaFila').value;
+        const btnExportar = document.getElementById('btnExportarFiltradoConsulta');
         const contenedor = document.getElementById('contenedorResultadosConsulta');
         const btnEliminarTodo = document.getElementById('btnEliminarTodoFiltrado');
         const btnEliminarSel = document.getElementById('btnEliminarSeleccionados');
         const wrapperSeleccionTodo = document.getElementById('wrapperSeleccionTodo');
         const resumenMod = document.getElementById('resumenModulosConsulta');
 
-        if (!q && !fZona && !fCat && !fMod && !fOrigen) {
+        if (!q && !fZona && !fCat && !fMod && !fOrigen && !fFila) {
+            btnExportar.style.display = "none";
             document.getElementById('lblQueryGuias').textContent = "0";
             document.getElementById('lblQueryBultos').textContent = "0";
             btnEliminarTodo.style.display = "none";
@@ -10862,12 +11119,13 @@
             // Busca en TODOS los encabezados del historial: guía, ubicación,
             // operario, día, ruta, secuencia, zona, categoría, hora y bultos
             // (y, en respaldos de Liquidación, los datos extra de la carga).
-            const camposTexto = [s.guia, s.ubic, s.usuario, s.dia, s.ruta, s.sec, s.zona, s.cat, s.hora, s.bul, s._extra];
+            const camposTexto = [s.guia, s.ubic, s.usuario, s.dia, s.ruta, s.sec, s.zona, s.cat, s.hora, s.bul, s._extra, s.fila];
             const coincideTexto = !q || camposTexto.some(v => v !== undefined && v !== null && v !== '' && String(v).toUpperCase().includes(q));
             const coincideZona = !fZona || (s.zona && String(s.zona).toUpperCase() === fZona);
             const coincideCat = !fCat || (s.cat && String(s.cat).toUpperCase() === fCat);
             const coincideMod = !fMod || (s._modulo || moduloDeEscaneoConsulta(s)) === fMod;
-            return coincideTexto && coincideZona && coincideCat && coincideMod;
+            const coincideFila = !fFila || (s.fila && String(s.fila).trim().toUpperCase() === fFila);
+            return coincideTexto && coincideZona && coincideCat && coincideMod && coincideFila;
         };
 
         const resultadosActivos = (fOrigen === 'RESPALDO') ? [] : scans.filter(coincide);   // (las cargas CD VES en la nube también cuentan como activas)
@@ -10888,6 +11146,8 @@
         const totalGuias = registrosFiltradosConsultaGlobal.length;
         const totalBultos = registrosFiltradosConsultaGlobal.reduce((sum, item) => sum + (parseInt(item.bul) || 0), 0);
 
+        btnExportar.style.display = totalGuias > 0 ? "block" : "none";
+        btnExportar.textContent = `📥 EXPORTAR FILTRADO (${totalGuias.toLocaleString('es-PE')})`;
         document.getElementById('lblQueryGuias').textContent = totalGuias.toLocaleString('es-PE');
         document.getElementById('lblQueryBultos').textContent = totalBultos.toLocaleString('es-PE');
 
@@ -10932,6 +11192,37 @@
         actualizarBotonSeleccionados();
     }
 
+    function exportarFiltradoConsulta() {
+        const lista = registrosFiltradosConsultaGlobal;
+        if (!lista.length) return alert("No hay resultados filtrados para exportar.");
+        if (typeof XLSX === 'undefined') return alert("La librería de Excel no está disponible (revisa tu conexión).");
+        const filas = lista.map(s => {
+            const fh = fechaHoraConsulta(s);
+            return {
+                'Guía': String(s.guia ?? ''),
+                'Módulo': s._modulo || moduloDeEscaneoConsulta(s),
+                'Origen': s._vivo ? 'Carga en nube' : (s._archivado ? 'Respaldo ' + (s._fechaRespaldo || '') : 'Activo'),
+                'Sec.': s.sec || '',
+                'Día': s.dia || '',
+                'Ruta': s.ruta || '',
+                'Bultos': s._sinBultos ? '' : (parseInt(s.bul) || 1),
+                'Ubicación': s.ubic || '',
+                'Zona': s.zona || '',
+                'Fila': s.fila || '',
+                'Categoría': s.cat || '',
+                'Fecha': fh.d,
+                'Hora': fh.t,
+                'Usuario': s.usuario || ''
+            };
+        });
+        const ws = XLSX.utils.json_to_sheet(filas);
+        ws['!cols'] = [26,18,22,6,12,18,8,12,18,12,18,12,8,14].map(w => ({ wch: w }));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Consulta');
+        const d = new Date(), p = n => String(n).padStart(2, '0');
+        XLSX.writeFile(wb, `Consulta_filtrada_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.xlsx`);
+    }
+
     let consultaLimite = 300;     // filas que se dibujan a la vez (los totales siempre cuentan TODO)
     function mostrarMasConsulta() { consultaLimite += 300; ejecutarFiltroAdmin(true); }
 
@@ -10953,8 +11244,9 @@
         if (checked) seleccionConsultaSet.add(key); else seleccionConsultaSet.delete(key);
         const chkTodo = document.getElementById('chkSeleccionarTodoConsulta');
         const totalActivos = registrosFiltradosConsultaGlobal.filter(i => !i._archivado).length;
-        chkTodo.checked = totalActivos > 0 && seleccionConsultaSet.size === totalActivos;
+        if (chkTodo) chkTodo.checked = totalActivos > 0 && seleccionConsultaSet.size === totalActivos;
         actualizarBotonSeleccionados();
+        hcActualizarBarraSel();
     }
 
     function toggleSeleccionarTodoConsulta() {
@@ -10967,6 +11259,7 @@
 
     function actualizarBotonSeleccionados() {
         const btn = document.getElementById('btnEliminarSeleccionados');
+        if (!btn) return;
         if (seleccionConsultaSet.size > 0 && puedeBorrarHistorial()) {
             btn.style.display = "block";
             btn.textContent = `🗑️ ELIMINAR SELECCIONADOS (${seleccionConsultaSet.size})`;
@@ -13241,6 +13534,7 @@
     }
 
     function abrirModalRegistros() { 
+        seleccionConsultaSet.clear();
         actualizarListaTarjetas();
         const btnRapido = document.getElementById('btnConsultarEspacioRapido');
         if (btnRapido) btnRapido.style.display = esAdmin() ? 'inline-block' : 'none';
@@ -15813,12 +16107,51 @@
         }).join('') + `</div>`;
     }
 
+    // ===== Resumen de reprogramaciones en la pantalla principal (pestaña "Resumen" del panel) =====
+    var reprosPrincipalTab = 'ruta', reprosPrincipalSub = 'repro';
+    function cambiarTabReprosPrincipal(t) {
+        reprosPrincipalTab = t;
+        const res = t === 'resumen';
+        const ids = { resumenReprosPrincipalKPIs: 'flex', listaAvanceReprosDash: 'flex', operariosReprosDash: '' };
+        Object.keys(ids).forEach(id => { const el = document.getElementById(id); if (el) el.style.display = res ? 'none' : ids[id]; });
+        const w = document.getElementById('resumenReprosPrincipalWrap'); if (w) w.style.display = res ? '' : 'none';
+        const b1 = document.getElementById('btnTabReprosRuta'), b2 = document.getElementById('btnTabReprosResumen');
+        if (b1) b1.classList.toggle('on', !res);
+        if (b2) b2.classList.toggle('on', res);
+        if (res) actualizarResumenReprosPrincipal();
+    }
+    function cambiarSubReprosPrincipal(s) { reprosPrincipalSub = s; actualizarResumenReprosPrincipal(); }
+    function actualizarResumenReprosPrincipal() {
+        if (reprosPrincipalTab !== 'resumen') return;
+        const cont = document.getElementById('contResumenReprosPrincipal');
+        const info = document.getElementById('infoResumenReprosPrincipal');
+        if (!cont || !info) return;
+        const bR = document.getElementById('btnSubReprosRepro'), bX = document.getElementById('btnSubReprosXd');
+        if (bR) bR.classList.toggle('on', reprosPrincipalSub === 'repro');
+        if (bX) bX.classList.toggle('on', reprosPrincipalSub === 'crossdock');
+        try {
+            if (reprosPrincipalSub === 'crossdock') {
+                const xd = _filasCrossdock();
+                info.textContent = `${xd.length} folio(s) entregados a Crossdock`;
+                cont.innerHTML = _rsCrossdockHtml(xd);
+            } else {
+                // Todas las filas de la tabla de reprogramación (sin filtros del modal)
+                const hist = obtenerFilasReprogBase();
+                const manuales = hist.length ? reprogManuales.slice().reverse().map(id => ({ key: id, codigo: '', zona: '', ubi: '', _manual: true })) : [];
+                const filas = manuales.concat(hist).map(r => _reprogConstruirV(r).v);
+                info.textContent = `${filas.length} folio(s) de la tabla de reprogramación`;
+                cont.innerHTML = _rsTmsHtml(filas);
+            }
+        } catch (e) { console.error('Resumen Repros (principal):', e); cont.innerHTML = _rsVacio('No se pudo armar el resumen.'); }
+    }
+
     // Avance de Reprogramaciones en la pantalla principal (panel "Avance general de rutas").
     // Usa el mismo cálculo que la Vista de Repros pero sin los filtros del modal.
     function actualizarAvanceReprosPrincipal() {
         const kpis = document.getElementById('resumenReprosPrincipalKPIs');
         const lista = document.getElementById('listaAvanceReprosDash');
         if (!kpis || !lista) return;
+        try { actualizarResumenReprosPrincipal(); } catch (e) { console.error('Resumen Repros (principal):', e); }
         const { grupos, inventariados } = obtenerDatosVistaRepros({});
         const claves = Object.keys(grupos);
         try { actualizarOperariosReprosPrincipal(); } catch (e) { console.error('Operarios Repros:', e); }
@@ -23100,6 +23433,127 @@ setInterval(function () {
     try { var p = document.getElementById('panelAvanceReprosDesk');
           if (p && p.style.display !== 'none' && typeof actualizarOperariosReprosPrincipal === 'function') actualizarOperariosReprosPrincipal(); } catch (e) {}
 }, 60000);
+</script>
+
+<!-- Menú "Vista" de la pantalla principal -->
+<div id="menuVistaPrincipal" onclick="event.stopPropagation()">
+    <div class="vp-tit">Cuadros visibles</div>
+    <label class="vp-fila" id="vpFilaMenu"><input type="checkbox" id="vpChkMenu" onchange="vpCambiar('menu', this.checked)">📦 Menú lateral</label>
+    <label class="vp-fila" id="vpFilaAvance"><input type="checkbox" id="vpChkAvance" onchange="vpCambiar('avance', this.checked)">🌐 Avance general de rutas</label>
+    <label class="vp-fila" id="vpFilaRanking"><input type="checkbox" id="vpChkRanking" onchange="vpCambiar('ranking', this.checked)">🏆 Ranking y rendimiento</label>
+    <label class="vp-fila" id="vpFilaRepros"><input type="checkbox" id="vpChkRepros" onchange="vpCambiar('repros', this.checked)">🔄 Avance de reprogramaciones</label>
+    <div class="vp-sep"></div>
+    <div class="vp-tit">Atajos</div>
+    <div class="vp-presets">
+        <button type="button" class="vp-btn vp-main" id="vpBtnJunto" onclick="vpJunto()">🧩 Ver todo junto</button>
+        <button type="button" class="vp-btn" onclick="vpPreset('rutas')">Solo rutas</button>
+        <button type="button" class="vp-btn" onclick="vpPreset('repros')">Solo repros</button>
+        <button type="button" class="vp-btn" onclick="vpPreset('rutas_repros')">Rutas + repros</button>
+        <button type="button" class="vp-btn" onclick="vpPreset('normal')">Vista normal</button>
+    </div>
+</div>
+
+<script>
+/* Menú "Vista": ocultar/mostrar cuadros de la pantalla principal, el menú lateral, y "Ver todo junto".
+   Se recuerda en este dispositivo. */
+(function () {
+    var KEY = 'vista_principal_v1';
+    var PANELES = { avance: 'panelResumenAvanceRutasDesk', ranking: 'panelRankingDesk', repros: 'panelAvanceReprosDesk' };
+    var COLAPSO_KEY = 'paneles_principal_colapsados_v1';
+
+    function leer() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function guardar(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+    function el(id) { return document.getElementById(id); }
+
+    function menuVisible() { return !document.body.classList.contains('admin-tools-oculto'); }
+    function menuDisponible() { var b = el('btnToggleHerramientasAdmin'); return !!b && b.style.display !== 'none'; }
+    function setMenu(visible) {
+        if (!menuDisponible()) return;
+        if (menuVisible() !== visible && typeof toggleHerramientasAdmin === 'function') toggleHerramientasAdmin();
+    }
+    function sinPermiso(id) { var p = el(id); return !p || p.style.display === 'none'; }
+
+    function expandir(id) {
+        var p = el(id); if (!p) return;
+        p.classList.remove('panel-colapsado');
+        var b = p.querySelector(':scope > .desktop-panel-title .panel-toggle-btn');
+        if (b) { b.setAttribute('aria-expanded', 'true'); b.title = 'Ocultar este panel'; }
+        try { var c = JSON.parse(localStorage.getItem(COLAPSO_KEY) || '{}') || {}; c[id] = false; localStorage.setItem(COLAPSO_KEY, JSON.stringify(c)); } catch (e) {}
+    }
+
+    function aplicar(est) {
+        Object.keys(PANELES).forEach(function (k) {
+            var p = el(PANELES[k]); if (!p) return;
+            var oculto = est[k] === false;
+            p.classList.toggle('vp-oculto', oculto);
+            document.body.classList.toggle('vp-off-' + k, oculto);
+            if (!oculto && est.junto) expandir(PANELES[k]);
+        });
+        document.body.classList.toggle('vp-junto', !!est.junto);
+        var bj = el('vpBtnJunto'); if (bj) bj.classList.toggle('vp-on', !!est.junto);
+        setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 60);
+    }
+
+    function pintarMenu() {
+        var est = leer();
+        Object.keys(PANELES).forEach(function (k) {
+            var chk = el('vpChk' + k.charAt(0).toUpperCase() + k.slice(1));
+            var fila = el('vpFila' + k.charAt(0).toUpperCase() + k.slice(1));
+            if (!chk || !fila) return;
+            var np = sinPermiso(PANELES[k]);
+            chk.checked = !np && est[k] !== false;
+            chk.disabled = np;
+            fila.classList.toggle('vp-off', np);
+            var s = fila.querySelector('small'); if (s) s.remove();
+            if (np) { var sm = document.createElement('small'); sm.textContent = 'sin acceso'; fila.appendChild(sm); }
+        });
+        var fm = el('vpFilaMenu'), cm = el('vpChkMenu');
+        if (fm && cm) { fm.style.display = menuDisponible() ? 'flex' : 'none'; cm.checked = menuVisible(); }
+    }
+
+    window.vpAbrirMenu = function (ev) {
+        if (ev) ev.stopPropagation();
+        var m = el('menuVistaPrincipal'), b = el('btnVistaPrincipal'); if (!m || !b) return;
+        if (m.classList.contains('abierto')) { m.classList.remove('abierto'); return; }
+        pintarMenu();
+        var r = b.getBoundingClientRect();
+        m.style.top = (r.bottom + 8) + 'px';
+        m.style.right = Math.max(8, window.innerWidth - r.right - 6) + 'px';
+        m.style.left = 'auto';
+        m.classList.add('abierto');
+    };
+
+    window.vpCambiar = function (k, visible) {
+        if (k === 'menu') { setMenu(visible); setTimeout(pintarMenu, 350); return; }
+        var est = leer(); est[k] = visible; est.junto = est.junto && true; guardar(est); aplicar(est); pintarMenu();
+    };
+
+    window.vpJunto = function () {
+        var est = leer();
+        if (est.junto) { est.junto = false; }                       // volver a la vista normal de columnas
+        else { est.avance = est.repros = est.ranking = true; est.junto = true; }
+        guardar(est); aplicar(est); pintarMenu();
+    };
+
+    window.vpPreset = function (nombre) {
+        var est = { junto: false, avance: true, ranking: true, repros: true };
+        if (nombre === 'rutas') { est.ranking = false; est.repros = false; }
+        else if (nombre === 'repros') { est.avance = false; est.ranking = false; }
+        else if (nombre === 'rutas_repros') { est.ranking = false; }
+        if (nombre !== 'normal') { est.junto = true; }
+        PANELES && Object.keys(PANELES).forEach(function (k) { if (est[k]) expandir(PANELES[k]); });
+        guardar(est); aplicar(est); pintarMenu();
+    };
+
+    document.addEventListener('click', function (e) {
+        var m = el('menuVistaPrincipal');
+        if (m && m.classList.contains('abierto') && !m.contains(e.target) && e.target.id !== 'btnVistaPrincipal') m.classList.remove('abierto');
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var m = el('menuVistaPrincipal'); if (m) m.classList.remove('abierto'); } });
+
+    function iniciar() { aplicar(leer()); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
 </script>
 </body>
 </html>

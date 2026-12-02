@@ -850,7 +850,7 @@
 
         /* ===== Historial en formato tabla (profesional, responsive) ===== */
         .hr-tabla { grid-column:1/-1; background:var(--card-bg); border:1px solid var(--border); border-radius:10px; overflow:clip; font-size:12.5px; }
-        .hr-head, .hr-row { display:grid; grid-template-columns:26px minmax(190px,1.7fr) 64px minmax(80px,1fr) minmax(80px,1fr) 56px minmax(80px,1fr) minmax(112px,.9fr) minmax(110px,1.1fr) 150px minmax(90px,.9fr) 34px; align-items:center; column-gap:10px; padding:0 14px; }
+        .hr-head, .hr-row { display:grid; grid-template-columns:26px minmax(190px,1.7fr) 64px minmax(80px,1fr) minmax(80px,1fr) 56px minmax(80px,1fr) minmax(112px,.9fr) minmax(110px,1.1fr) 150px minmax(90px,.9fr) 68px; align-items:center; column-gap:10px; padding:0 14px; }
         .hr-head { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--border); height:34px; border-left:3px solid transparent; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.6px; color:var(--text-muted); }
         .hr-row { min-height:44px; border-bottom:1px solid var(--border); border-left:3px solid transparent; position:relative; transition:background .12s; }
         .hr-row:last-child { border-bottom:none; }
@@ -895,7 +895,7 @@
 .chip-mod-consulta b { color:#0ea5e9; font-variant-numeric:tabular-nums; }
 .chip-mod-consulta.on { background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
 .chip-mod-consulta.on b { color:#fff; }
-.hr-consulta .hr-head, .hr-consulta .hr-row { grid-template-columns:26px minmax(200px,1.5fr) minmax(120px,.75fr) 56px minmax(80px,.9fr) minmax(70px,.8fr) 56px minmax(80px,.9fr) minmax(80px,.7fr) minmax(110px,1fr) 104px minmax(90px,.8fr) 34px; }
+.hr-consulta .hr-head, .hr-consulta .hr-row { grid-template-columns:26px minmax(200px,1.5fr) minmax(120px,.75fr) 56px minmax(80px,.9fr) minmax(70px,.8fr) 56px minmax(80px,.9fr) minmax(80px,.7fr) minmax(110px,1fr) 104px minmax(90px,.8fr) 68px; }
 .hr-consulta .hr-row { min-height:56px; padding-top:7px; padding-bottom:7px; }
 .hr-consulta .hr-row:nth-child(even) { background:rgba(127,127,127,0.035); }
 .hr-consulta .hr-row:hover { background:rgba(14,165,233,0.07); }
@@ -924,6 +924,23 @@
         .hr-row:hover .hr-del { opacity:1; }
         .hr-del:hover { background:rgba(239,68,68,0.14); color:var(--danger); }
         .hr-del svg { width:15px; height:15px; }
+        .hr-acc { display:flex; align-items:center; justify-content:flex-end; gap:2px; }
+        .hr-edit { width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:6px; background:transparent; color:var(--text-muted); cursor:pointer; opacity:.55; }
+        .hr-row:hover .hr-edit { opacity:1; }
+        .hr-edit:hover { background:rgba(14,165,233,0.16); color:#0284c7; }
+        .hr-edit svg { width:15px; height:15px; }
+        /* La dona de "Avance general" se queda arriba (no se estira ni se centra en la columna alta) */
+        @media (min-width:701px) {
+            #panelResumenAvanceRutasDesk #donaAvanceGlobalBox { align-self:flex-start !important; justify-content:flex-start !important; height:auto !important; }
+            #panelResumenAvanceRutasDesk #filaDonaListaAvance { align-items:flex-start !important; }
+        }
+        .ed-grid { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+        .ed-row { display:grid; grid-template-columns:22px 86px 1fr; gap:6px; align-items:center; }
+        .ed-row > label.ed-lbl { font-size:11px; font-weight:700; }
+        .ed-row input[type=text], .ed-row input[type=number], .ed-row select { padding:8px; font-weight:700; border-radius:6px; border:1px solid var(--border); text-align:center; text-align-last:center; background:var(--bg); color:var(--text-main); width:100%; height:37px; box-sizing:border-box; }
+        .ed-row input[type=text] { text-transform:uppercase; }
+        .ed-row.ed-off input[type=text], .ed-row.ed-off input[type=number], .ed-row.ed-off select { opacity:.55; }
+        .ed-nota { font-size:10.5px; color:var(--text-muted); line-height:1.4; margin:-4px 0 12px; }
         .hr-lbl { display:none; }
         @media (max-width:1100px) {
             .hr-head { display:none; }
@@ -3063,6 +3080,7 @@
             <button class="btn-header" id="btnNoDespachado" onclick="abrirModalNoDespachado();">📋 Observaciones en ruta</button>
             <button class="btn-header" id="btnCargosManuales" onclick="abrirModalCargosManuales();" title="Abrir panel de Cargos Manuales">📥 Cargos Manuales</button>
             <button class="btn-header" id="btnVistaReprosMovil" onclick="abrirModalVistaRepros();">🔄 Reprogramaciones <span id="badgeTotalReprosMenu" style="background:rgba(0,0,0,0.15); padding:1px 6px; border-radius:8px; font-size:10px; font-weight:900;">0</span></button>
+            <button class="btn-header" id="btnRevisionInvMovil" onclick="abrirModalRevisionInv();">📦 Revisión de inventario</button>
             <button class="btn-header" id="btnVistaSenderMovil" onclick="abrirModalVistaSender();">📤 Sender <span id="badgeTotalSenderMenu" style="background:rgba(0,0,0,0.15); padding:1px 6px; border-radius:8px; font-size:10px; font-weight:900;">0</span></button>
             <button class="btn-header" id="btnVistaCDVESMovil" onclick="abrirModalCDVES();">🚚 CD VES <span id="badgeCDVESMenu" style="background:rgba(0,0,0,0.15); padding:1px 6px; border-radius:8px; font-size:10px; font-weight:900;">0</span></button>
             <button class="btn-header" id="btnRespaldosNubeMenu" style="display:none;" onclick="abrirModalRespaldosNube();">☁️ Respaldos en la Nube</button>
@@ -3260,6 +3278,7 @@
             <button class="btn-header" id="btnNoDespachadoDesk" onclick="abrirModalNoDespachado();" style="display:flex; padding: 8px 12px; font-size: 12px;">📋 Observaciones en ruta</button>
             <button class="btn-header" id="btnCargosManualesDesk" onclick="abrirModalCargosManuales();" style="display:flex; padding: 8px 12px; font-size: 12px;" title="Abrir panel de Cargos Manuales">📥 Cargos Manuales</button>
             <button class="btn-header" id="btnVistaReprosDesk" onclick="abrirModalVistaRepros();" style="display:flex; padding: 8px 12px; font-size: 12px; justify-content: flex-start; align-items:center;">🔄 Reprogramaciones</button>
+            <button class="btn-header" id="btnRevisionInvDesk" onclick="abrirModalRevisionInv();" style="display:flex; padding: 8px 12px; font-size: 12px;">📦 Revisión de inventario</button>
             <button class="btn-header" id="btnVistaSenderDesk" onclick="abrirModalVistaSender();" style="display:flex; padding: 8px 12px; font-size: 12px; justify-content: space-between; align-items:center;">📤 Sender <span id="badgeTotalSenderDesk" style="background:rgba(0,0,0,0.08); padding:1px 7px; border-radius:10px; font-size:10px;">0</span></button>
             <button class="btn-header" id="btnVistaCDVESDesk" onclick="abrirModalCDVES();" style="display:flex; padding: 8px 12px; font-size: 12px; justify-content: space-between; align-items:center;">🚚 CD VES <span id="badgeCDVESDesk" style="background:rgba(0,0,0,0.08); padding:1px 7px; border-radius:10px; font-size:10px;">0</span></button>
             </div>
@@ -5206,10 +5225,46 @@
                     <input type="checkbox" id="hcChkTodos" onchange="hcSeleccionarTodos(this.checked)" style="width:14px; height:14px;">
                     <span>Seleccionar todos los visibles</span>
                 </label>
+                <button id="hcBtnEditarSel" onclick="abrirEdicionMasiva()" style="display:none; flex:1; background:rgba(14,165,233,0.13); border:1px solid #0ea5e9; color:#0284c7; padding:8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">✏️ EDITAR SELECCIONADOS (0)</button>
                 <button id="hcBtnEliminarSel" onclick="hcEliminarSeleccionados()" style="display:none; flex:1; background:rgba(239,68,68,0.15); border:1px solid var(--danger); color:var(--danger); padding:8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🗑️ ELIMINAR SELECCIONADOS (0)</button>
             </div>
         </div>
         <div class="history-list hc-lista" id="contenedorTarjetas"></div>
+    </div>
+</div>
+
+<div id="modalEditarRegistro" class="modal" style="z-index:9500;">
+    <div class="modal-content" style="max-width:400px; padding:16px; height:auto; max-height:92vh; overflow-y:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h4 id="edTitulo" style="font-weight:900;">✏️ EDITAR REGISTRO</h4>
+            <button onclick="cerrarEditarRegistro()" style="background:var(--bg); border:1px solid var(--border); padding:4px 10px; border-radius:4px; font-size:12px; font-weight:700;">&times;</button>
+        </div>
+        <div id="edResumen" style="font-size:12px; font-weight:700; background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:8px 10px; margin-bottom:10px; word-break:break-all;"></div>
+        <div id="edNota" class="ed-nota"></div>
+        <div class="ed-grid">
+            <div class="ed-row" id="edRowBul"><span></span><label class="ed-lbl">Bultos:</label><input type="number" id="edBul" min="1"></div>
+            <div class="ed-row" id="edRowUbic"><input type="checkbox" id="edChkUbic" onchange="edToggle('Ubic')"><label class="ed-lbl">Ubicación:</label><input type="text" id="edUbic" placeholder="Ej. PL3026" oninput="edActivar('Ubic')"></div>
+            <div class="ed-row" id="edRowZona"><input type="checkbox" id="edChkZona" onchange="edToggle('Zona')"><label class="ed-lbl">Zona:</label><input type="text" id="edZona" placeholder="Ej. POSTERIOR - IL" oninput="edActivar('Zona')"></div>
+            <div class="ed-row" id="edRowFila"><input type="checkbox" id="edChkFila" onchange="edToggle('Fila')"><label class="ed-lbl">Fila:</label><input type="text" id="edFila" placeholder="Ej. ZPIL-10 (vacío = quitar)" oninput="edActivar('Fila')"></div>
+            <div class="ed-row" id="edRowCat"><input type="checkbox" id="edChkCat" onchange="edToggle('Cat')"><label class="ed-lbl">Categoría:</label>
+                <select id="edCat" onchange="comprobarOpcionOtro(this); edActivar('Cat')">
+                    <option value="-">OPCIÓN</option>
+                    <option value="BIG TICKET">BIG TICKET</option>
+                    <option value="MINI">MINI</option>
+                    <option value="INVENTARIADO">INVENTARIADO</option>
+                    <option value="MULTIFOLIO">MULTIFOLIO</option>
+                    <option value="REZAGOS">REZAGOS</option>
+                    <option value="EXTRAIDO">EXTRAIDO</option>
+                    <option value="RUTEO IL">RUTEO IL</option>
+                    <option value="RUTEO IL (MULTIFOLIOS)">RUTEO IL (MULTIFOLIOS)</option>
+                    <option value="OTRO">OTRO...</option>
+                </select>
+            </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+            <button id="edBtnGuardar" onclick="guardarEdicionRegistro()" style="flex:1; background:var(--success); color:white; border:none; padding:12px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer;">✓ GUARDAR</button>
+            <button onclick="cerrarEditarRegistro()" style="flex:1; background:var(--bg); color:var(--text-main); border:1px solid var(--border); padding:12px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer;">CANCELAR</button>
+        </div>
     </div>
 </div>
 
@@ -10759,6 +10814,151 @@
         hcActualizarBarraSel();
     }
 
+
+    // ===== Editar registro (uno) / edición masiva desde el Historial de escaneos =====
+    // Un solo modal con dos modos:
+    //  - 'uno'   : edita bultos, ubicación, zona, fila y categoría de un registro (siempre se guardan los 5 campos).
+    //  - 'masivo': solo se aplican los campos con la casilla marcada; la casilla se marca sola al escribir/elegir.
+    // No se toca la hora ni el usuario original del escaneo; se anota quién y cuándo lo editó.
+    let edModo = 'uno', edClaves = [];
+    const EL_ED = id => document.getElementById(id);
+
+    function edToggle(campo) {
+        const on = EL_ED('edChk' + campo).checked;
+        EL_ED('edRow' + campo).classList.toggle('ed-off', edModo === 'masivo' && !on);
+    }
+    function edActivar(campo) {
+        if (edModo !== 'masivo') return;
+        EL_ED('edChk' + campo).checked = true;
+        edToggle(campo);
+    }
+    function edPonerCategoria(valor) {
+        const sel = EL_ED('edCat');
+        const viejo = sel.querySelector('.opt-custom');
+        if (viejo) viejo.remove();
+        if (valor && !opcionesEstandar.includes(valor)) {
+            const o = document.createElement('option');
+            o.value = valor; o.textContent = valor; o.className = 'opt-custom';
+            sel.insertBefore(o, sel.lastElementChild);
+        }
+        sel.value = valor ? valor : '-';
+    }
+    function edConfigurarCasillas(masivo) {
+        ['Ubic', 'Zona', 'Fila', 'Cat'].forEach(c => {
+            const chk = EL_ED('edChk' + c);
+            chk.checked = false;
+            chk.style.visibility = masivo ? 'visible' : 'hidden';
+            EL_ED('edRow' + c).classList.toggle('ed-off', masivo);
+        });
+        EL_ED('edRowBul').style.display = masivo ? 'none' : 'grid';
+    }
+
+    function abrirEditarRegistro(key) {
+        if (!puedeBorrarHistorial()) return alert('Solo usuarios con permiso pueden editar el historial.');
+        const item = scans.find(x => x.key === key);
+        if (!item) return alert('Ese registro ya no existe.');
+        edModo = 'uno'; edClaves = [key];
+        EL_ED('edTitulo').textContent = '✏️ EDITAR REGISTRO';
+        EL_ED('edResumen').innerHTML = '<b>' + escConsulta(item.guia) + '</b><br><span style="font-weight:600; color:var(--text-muted);">Ruta: ' + escConsulta(item.ruta || 'SIN PROG.') + ' · Día: ' + escConsulta(item.dia || 'SIN PROG.') + ' · Sec: ' + escConsulta(item.sec || 'S/S') + '</span>';
+        EL_ED('edNota').textContent = '';
+        edConfigurarCasillas(false);
+        EL_ED('edBul').value = item.bul || 1;
+        EL_ED('edUbic').value = item.ubic || '';
+        EL_ED('edZona').value = item.zona || '';
+        EL_ED('edFila').value = item.fila || '';
+        edPonerCategoria(item.cat || '');
+        EL_ED('edBtnGuardar').textContent = '✓ GUARDAR';
+        EL_ED('modalEditarRegistro').style.display = 'flex';
+    }
+
+    function abrirEdicionMasiva() {
+        if (!puedeBorrarHistorial()) return alert('Solo usuarios con permiso pueden editar el historial.');
+        const vivas = new Set(scans.map(x => x.key));
+        const claves = Array.from(seleccionConsultaSet).filter(k => vivas.has(k));
+        if (!claves.length) return alert('Selecciona al menos un registro.');
+        edModo = 'masivo'; edClaves = claves;
+        EL_ED('edTitulo').textContent = '✏️ EDICIÓN MASIVA';
+        EL_ED('edResumen').innerHTML = '<b>' + claves.length + '</b> registro(s) seleccionado(s)';
+        EL_ED('edNota').textContent = 'Solo se cambian los campos con la casilla marcada (se marca sola al escribir o elegir). En Fila, marcar la casilla y dejarla vacía quita la fila.';
+        edConfigurarCasillas(true);
+        EL_ED('edUbic').value = ''; EL_ED('edZona').value = ''; EL_ED('edFila').value = '';
+        edPonerCategoria('');
+        EL_ED('edBtnGuardar').textContent = '✓ APLICAR A ' + claves.length;
+        EL_ED('modalEditarRegistro').style.display = 'flex';
+    }
+
+    function cerrarEditarRegistro() {
+        EL_ED('modalEditarRegistro').style.display = 'none';
+        edClaves = [];
+    }
+
+    function guardarEdicionRegistro() {
+        if (!puedeBorrarHistorial()) return alert('Solo usuarios con permiso pueden editar el historial.');
+        const vivas = new Set(scans.map(x => x.key));
+        const claves = edClaves.filter(k => vivas.has(k));
+        if (!claves.length) { cerrarEditarRegistro(); return alert('Los registros ya no existen.'); }
+
+        const cambios = {};   // campo -> valor (null = quitar)
+        if (edModo === 'uno') {
+            cambios.bul = parseInt(EL_ED('edBul').value) || 1;
+            cambios.ubic = EL_ED('edUbic').value.trim().toUpperCase();
+            cambios.zona = EL_ED('edZona').value.trim().toUpperCase();
+            const f = EL_ED('edFila').value.trim().toUpperCase();
+            cambios.fila = f || null;
+            const c = EL_ED('edCat').value;
+            cambios.cat = (c === '-' ? '' : c).toUpperCase();
+        } else {
+            if (EL_ED('edChkUbic').checked) {
+                const v = EL_ED('edUbic').value.trim().toUpperCase();
+                if (!v) return alert('Escribe la nueva ubicación o desmarca la casilla.');
+                cambios.ubic = v;
+            }
+            if (EL_ED('edChkZona').checked) {
+                const v = EL_ED('edZona').value.trim().toUpperCase();
+                if (!v) return alert('Escribe la nueva zona o desmarca la casilla.');
+                cambios.zona = v;
+            }
+            if (EL_ED('edChkFila').checked) {
+                cambios.fila = EL_ED('edFila').value.trim().toUpperCase() || null;
+            }
+            if (EL_ED('edChkCat').checked) {
+                const c = EL_ED('edCat').value;
+                if (!c || c === '-' || c === 'OTRO') return alert('Elige la nueva categoría o desmarca la casilla.');
+                cambios.cat = c.toUpperCase();
+            }
+            if (!Object.keys(cambios).length) return alert('Marca al menos un campo para cambiar.');
+        }
+
+        const resumen = Object.keys(cambios).map(k => k + ' → ' + (cambios[k] === null ? '(vacío)' : (cambios[k] === '' ? '(vacío)' : cambios[k]))).join('\n');
+        if (edModo === 'masivo' && !confirm('¿Aplicar estos cambios a ' + claves.length + ' registro(s)?\n\n' + resumen)) return;
+
+        const marca = { editadoPor: usuarioActivo, editadoHora: obtenerFechaYHoraActual() };
+        const multi = {};
+        claves.forEach(k => {
+            Object.keys(cambios).forEach(c => { multi[k + '/' + c] = cambios[c]; });
+            Object.keys(marca).forEach(c => { multi[k + '/' + c] = marca[c]; });
+        });
+        // Se parte en lotes para no mandar actualizaciones gigantes en un solo envío
+        const entradas = Object.keys(multi);
+        const lotes = [];
+        for (let i = 0; i < entradas.length; i += 400) {
+            const lote = {};
+            entradas.slice(i, i + 400).forEach(k => { lote[k] = multi[k]; });
+            lotes.push(lote);
+        }
+        const btn = EL_ED('edBtnGuardar');
+        btn.disabled = true;
+        Promise.all(lotes.map(l => rtdb.ref('escaneos_compartidos').update(l)))
+            .then(() => {
+                btn.disabled = false;
+                if (edModo === 'masivo') claves.forEach(k => seleccionConsultaSet.delete(k));
+                cerrarEditarRegistro();
+                showToast();
+                actualizarListaTarjetas();
+            })
+            .catch(err => { btn.disabled = false; alert('Error al guardar: ' + err.message); });
+    }
+
     // ===== Selección y borrado masivo en el Historial de escaneos =====
     let hcListaVisible = [];
     function hcActualizarBarraSel() {
@@ -10775,6 +10975,11 @@
         if (btn) {
             btn.style.display = n > 0 ? 'block' : 'none';
             btn.textContent = `🗑️ ELIMINAR SELECCIONADOS (${n})`;
+        }
+        const btnEd = document.getElementById('hcBtnEditarSel');
+        if (btnEd) {
+            btnEd.style.display = n > 0 ? 'block' : 'none';
+            btnEd.textContent = `✏️ EDITAR SELECCIONADOS (${n})`;
         }
     }
     function hcSeleccionarTodos(marcar) {
@@ -13475,9 +13680,12 @@
             const tagLiq = (moduloFila !== 'LIQUIDACIÓN' && esLiquidacionLQ(s)) ? `<span class="hr-tag t-liq">Liquidación</span>` : '';
 
             const svgDel = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
-            const accion = botonEliminarFila
+            const svgEdit = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+            const botonEditarFila = (!s._archivado && s.key && puedeBorrarHistorial())
+                ? `<button class="hr-edit" title="Editar registro" onclick="abrirEditarRegistro('${s.key}')">${svgEdit}</button>` : '';
+            const accion = botonEditarFila + (botonEliminarFila
                 ? botonEliminarFila.replace('class="hc-del"', 'class="hr-del" title="Eliminar"').replace(/>[^<]*Eliminar<\/button>/, '>' + svgDel + '</button>')
-                : '';
+                : '');
 
             if (esConsulta) {
                 // Vista de consulta: guía + origen discreto, módulo en su propia columna, fecha uniforme.
@@ -23553,6 +23761,329 @@ setInterval(function () {
 
     function iniciar() { aplicar(leer()); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
+</script>
+
+<style>
+#modalRevisionInv { z-index: 9100; }
+#modalRevisionInv .ri-shell { display:flex; flex-direction:column; width:min(1500px,98vw); height:94vh; background:var(--bg); border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 20px 50px rgba(15,23,42,.35); }
+#modalRevisionInv .ri-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 22px; background:var(--card-bg); border-bottom:1px solid var(--border); }
+#modalRevisionInv .ri-head h4 { margin:0; font-size:18px; font-weight:800; color:var(--text-main); letter-spacing:.2px; }
+#modalRevisionInv .ri-head p { margin:3px 0 0; font-size:12px; color:var(--text-muted); }
+#modalRevisionInv .ri-close { width:34px; height:34px; border-radius:8px; border:1px solid var(--border); background:var(--card-bg); color:var(--text-muted); font-size:20px; line-height:1; cursor:pointer; }
+#modalRevisionInv .ri-close:hover { background:var(--bg); color:var(--text-main); }
+#modalRevisionInv .ri-body { flex:1; min-height:0; display:flex; flex-direction:column; gap:14px; padding:18px 22px 22px; }
+#modalRevisionInv .ri-kpis { display:flex; gap:12px; flex-wrap:wrap; }
+#modalRevisionInv .ri-kpi { background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:10px 18px; min-width:120px; }
+#modalRevisionInv .ri-kpi span { display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:var(--text-muted); }
+#modalRevisionInv .ri-kpi b { display:block; margin-top:2px; font-size:22px; font-weight:800; color:var(--text-main); }
+#modalRevisionInv .ri-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+#modalRevisionInv .ri-search { flex:1; min-width:240px; display:flex; align-items:center; gap:8px; background:var(--card-bg); border:1px solid var(--border); border-radius:8px; padding:0 12px; }
+#modalRevisionInv .ri-search input { flex:1; border:none; outline:none; background:transparent; color:var(--text-main); font-size:13px; padding:9px 0; }
+#modalRevisionInv .ri-sel, #modalRevisionInv .ri-btn { padding:9px 14px; font-size:12px; font-weight:600; border-radius:8px; border:1px solid var(--border); background:var(--card-bg); color:var(--text-main); cursor:pointer; }
+#modalRevisionInv .ri-btn:hover { border-color:var(--primary); color:var(--primary); }
+#modalRevisionInv .ri-btn.primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+#modalRevisionInv .ri-btn.primary:hover { opacity:.92; color:#fff; }
+#modalRevisionInv .ri-card { flex:1; min-height:0; display:flex; flex-direction:column; background:var(--card-bg); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+#modalRevisionInv .ri-scroll { flex:1; overflow:auto; }
+#modalRevisionInv table.ri-table { border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; font-size:12px; }
+#modalRevisionInv .ri-table th { position:sticky; top:0; z-index:2; background:var(--bg); color:var(--text-muted); font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); white-space:nowrap; }
+#modalRevisionInv .ri-table th.tms { background:var(--card-bg); border-left:1px solid var(--border); }
+#modalRevisionInv .ri-table td { padding:10px 14px; border-bottom:1px solid var(--border); color:var(--text-main); white-space:nowrap; }
+#modalRevisionInv .ri-table td.tms { border-left:1px solid var(--border); color:var(--text-muted); }
+#modalRevisionInv .ri-table tbody tr:hover td { background:rgba(61,90,128,.05); }
+#modalRevisionInv .ri-tag { display:inline-block; min-width:34px; text-align:center; margin-right:8px; padding:2px 7px; border-radius:5px; font-size:10px; font-weight:800; letter-spacing:.4px; border:1px solid var(--border); background:var(--bg); color:var(--text-muted); }
+#modalRevisionInv .ri-tag.ret { color:var(--primary); border-color:var(--primary); }
+#modalRevisionInv .ri-foot { padding:9px 16px; font-size:11px; color:var(--text-muted); border-top:1px solid var(--border); }
+#modalRevisionInv .ri-empty { padding:40px; text-align:center; color:var(--text-muted); font-size:13px; }
+</style>
+
+<div id="modalRevisionInv" class="modal" onclick="if(event.target===this)cerrarModalRevisionInv()">
+    <div class="ri-shell">
+        <div class="ri-head">
+            <div>
+                <h4>Revisión de inventario</h4>
+                <p>Historial de escaneos. El Código Guía va limpio; el cruce con el Excel TMS llena TMS GUIA RET (RET + guía) o GUIA TMS DEV (guía + DEV) según corresponda. Se omiten guías que empiezan con 6, Ruteo IL y extraídos (Doffa, Seller, Custodia).</p>
+            </div>
+            <button type="button" class="ri-close" onclick="cerrarModalRevisionInv()" aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="ri-body">
+            <div class="ri-kpis">
+                <div class="ri-kpi"><span>Registros</span><b id="riKTotal">0</b></div>
+                <div class="ri-kpi"><span>RET</span><b id="riKRet">0</b></div>
+                <div class="ri-kpi"><span>DEV</span><b id="riKDev">0</b></div>
+                <div class="ri-kpi"><span>Bultos</span><b id="riKBul">0</b></div>
+                <div class="ri-kpi"><span>Cruzados TMS</span><b id="riKCruz">0</b></div>
+                <div class="ri-kpi"><span>Sin cruce</span><b id="riKSin">0</b></div>
+                <div class="ri-kpi" style="flex:1;min-width:220px"><span>Excel TMS</span><b id="riTmsInfo" style="font-size:12px;font-weight:600;color:var(--text-muted);white-space:normal">Sin cargar</b></div>
+            </div>
+            <div class="ri-bar">
+                <div class="ri-search">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                    <input type="text" id="riBuscar" placeholder="Buscar guía, ubicación, zona, operario…  (separa con coma para varios)" oninput="riRender()">
+                </div>
+                <select class="ri-sel" id="riTipo" onchange="riRender()">
+                    <option value="">Todos (RET + DEV)</option>
+                    <option value="RET">Solo RET</option>
+                    <option value="DEV">Solo DEV</option>
+                </select>
+                <select class="ri-sel" id="riCruce" onchange="riRender()">
+                    <option value="">Cruce: todos</option>
+                    <option value="SI">Solo con cruce TMS</option>
+                    <option value="NO">Solo sin cruce TMS</option>
+                </select>
+                <input type="file" id="riFileTms" accept=".xlsx,.xls,.csv" style="display:none" onchange="riCargarTms(this)">
+                <button type="button" class="ri-btn" onclick="document.getElementById('riFileTms').click()">📥 Cargar Excel TMS</button>
+                <button type="button" class="ri-btn" id="riBtnLimpiarTms" onclick="riLimpiarTms()" style="display:none">Quitar Excel</button>
+                <button type="button" class="ri-btn" onclick="riRefrescar()">Actualizar</button>
+                <button type="button" class="ri-btn primary" onclick="riDescargarExcel()">Descargar Excel</button>
+            </div>
+            <div class="ri-card">
+                <div class="ri-scroll">
+                    <table class="ri-table">
+                        <thead><tr>
+                            <th>Código Guía</th><th>Bultos</th><th>Ubicación</th><th>Zona</th><th>Fila</th><th>Categoría</th><th>Modo (interno)</th><th>Forzado</th><th>Fecha y Hora Captura</th><th>Operario Log</th><th>Observación</th>
+                            <th class="tms">ESTADO TMS 1</th><th class="tms">TMS GUIA RET</th><th class="tms">GUIA TMS DEV</th><th class="tms">ESTADO TMS 2</th><th class="tms">NOMBRE_PRODUCTO</th><th class="tms">NOMBRE_SELLER</th><th class="tms">DIRECCION</th><th class="tms">DESTINATARIO</th>
+                        </tr></thead>
+                        <tbody id="riTbody"></tbody>
+                    </table>
+                </div>
+                <div class="ri-foot" id="riFoot"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var MAX_FILAS = 1000;
+    var LS_KEY = 'ri_tms_idx_v2';
+    var vista = [];
+    var tms = null;        // { idx: { base: { ret:{...}, dev:{...} } }, meta:{ nombre, filas, guias, fecha } }
+
+    function norm(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim(); }
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function fuente() { try { return (typeof scans !== 'undefined' && Array.isArray(scans)) ? scans : []; } catch (e) { return []; } }
+
+    // Guía sin el prefijo RET ni el sufijo DEV
+    function baseGuia(g) { return String(g == null ? '' : g).trim().toUpperCase().replace(/^RET/, '').replace(/DEV$/, ''); }
+
+    // ---------- Índice del Excel TMS ----------
+    function construirIndice(rows, nombre) {
+        var idx = {}, filas = 0;
+        rows.forEach(function (r) {
+            var rast = String(r.RASTREO == null ? '' : r.RASTREO).trim().toUpperCase();
+            if (!rast) return;
+            filas++;
+            var base = baseGuia(rast);
+            if (!base) return;
+            var slot = /^RET/.test(rast) ? 'ret' : /DEV$/.test(rast) ? 'dev' : 'raw';   // raw = viene igual que la guía (sin prefijo/sufijo)
+            var e = idx[base] || (idx[base] = {});
+            var s = e[slot] || (e[slot] = { estado: '', fecha: '', prod: [], seller: [], dir: '', dest: '' });
+            var fecha = String(r.FECHA_ESTADO == null ? '' : r.FECHA_ESTADO);
+            var estado = String(r.ESTADO_TMS == null ? '' : r.ESTADO_TMS).trim();
+            if (!s.estado || fecha >= s.fecha) { s.estado = estado; s.fecha = fecha; }
+            var p = String(r.NOMBRE_PRODUCTO == null ? '' : r.NOMBRE_PRODUCTO).trim();
+            if (p && s.prod.indexOf(p) === -1) s.prod.push(p);
+            var v = String(r.NOMBRE_SELLER == null ? '' : r.NOMBRE_SELLER).trim();
+            if (v && s.seller.indexOf(v) === -1) s.seller.push(v);
+            if (!s.dir) s.dir = String(r.DIRECCION_CLIENTE == null ? '' : r.DIRECCION_CLIENTE).trim();
+            if (!s.dest) s.dest = String(r.NOMBRE_CLIENTE == null ? '' : r.NOMBRE_CLIENTE).trim();
+        });
+        return { idx: idx, meta: { nombre: nombre, filas: filas, guias: Object.keys(idx).length, fecha: new Date().toLocaleString('es-PE') } };
+    }
+
+    function guardarTms() { try { localStorage.setItem(LS_KEY, JSON.stringify(tms)); } catch (e) {} }
+    function recuperarTms() {
+        if (tms) return;
+        try { var raw = localStorage.getItem(LS_KEY); if (raw) tms = JSON.parse(raw); } catch (e) { tms = null; }
+    }
+    function pintarInfoTms() {
+        var el = document.getElementById('riTmsInfo'), b = document.getElementById('riBtnLimpiarTms');
+        if (!el) return;
+        if (tms) {
+            el.textContent = tms.meta.nombre + ' · ' + tms.meta.guias.toLocaleString('es-PE') + ' guías · ' + tms.meta.fecha;
+            el.style.color = 'var(--success)';
+            if (b) b.style.display = '';
+        } else {
+            el.textContent = 'Sin cargar';
+            el.style.color = 'var(--text-muted)';
+            if (b) b.style.display = 'none';
+        }
+    }
+
+    window.riCargarTms = function (input) {
+        var f = input && input.files && input.files[0];
+        if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function (ev) {
+            try {
+                var wb = XLSX.read(ev.target.result, { type: 'array' });
+                var ws = wb.Sheets[wb.SheetNames[0]];
+                var rows = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
+                if (!rows.length || !('RASTREO' in rows[0])) {
+                    alert('El Excel no tiene la columna RASTREO. Verifica que sea el reporte GPO del TMS.');
+                    return;
+                }
+                tms = construirIndice(rows, f.name);
+                guardarTms();
+                pintarInfoTms();
+                window.riRender();
+            } catch (err) {
+                alert('No se pudo leer el Excel: ' + err.message);
+            }
+            input.value = '';
+        };
+        rd.readAsArrayBuffer(f);
+    };
+
+    window.riLimpiarTms = function () {
+        tms = null;
+        try { localStorage.removeItem(LS_KEY); } catch (e) {}
+        pintarInfoTms();
+        window.riRender();
+    };
+
+    // ---------- Cruce de una guía escaneada ----------
+    function cruzar(guia, tipo) {
+        var base = baseGuia(guia);
+        // Ambas columnas siempre llenas: la del tipo lleva prefijo/sufijo (RET -> RET+guía, DEV -> guía+DEV); la otra, la guía tal cual
+        var x = { ret: tipo === 'RET' ? 'RET' + base : guia, est1: '', dev: tipo === 'DEV' ? base + 'DEV' : guia, est2: '',
+                  prod: '', seller: '', dir: '', dest: '', ok: false };
+        var e = tms ? tms.idx[base] : null;
+        if (!e) return x;
+        var raw = e.raw, r = e.ret, d = e.dev;
+        // ESTADO TMS 1: RASTREO igual a la guía de la columna "Código Guía"
+        if (raw) x.est1 = raw.estado;
+        // ESTADO TMS 2: RASTREO con prefijo RET o sufijo DEV (primero el del tipo de la guía)
+        if (r) x.ret = 'RET' + base;
+        if (d) x.dev = base + 'DEV';
+        var pref = (tipo === 'RET' ? (r || d) : (d || r));
+        if (pref) x.est2 = pref.estado;
+        // Datos del producto/seller/dirección/destinatario: de la fila sin prefijo y, si ahí están vacíos, de la fila con prefijo
+        var fuentes = [raw, pref, r, d].filter(Boolean);
+        function primero(fn) { for (var k = 0; k < fuentes.length; k++) { var v = fn(fuentes[k]); if (v) return v; } return ''; }
+        x.prod = primero(function (o) { return o.prod.join(' | '); });
+        x.seller = primero(function (o) { return o.seller.join(' | '); });
+        x.dir = primero(function (o) { return o.dir; });
+        x.dest = primero(function (o) { return o.dest; });
+        x.ok = true;
+        return x;
+    }
+
+    // Devuelve null si la fila se omite; si no, la fila lista con su tipo
+    function armarFila(s) {
+        var guia = String(s && s.guia != null ? s.guia : '').trim();
+        if (!guia) return null;
+        if (guia.charAt(0) === '6') return null;
+        var c = norm(s.cat);
+        if (c.indexOf('IMPRESO') === 0) return null;
+        if (c.indexOf('RUTEO IL') === 0) return null;
+        if (c.indexOf('EXTRAIDO') !== -1 && /DOFFA|SELLER|CUSTODIA/.test(c)) return null;
+        var tipo = guia.indexOf('240') === 0 ? 'RET' : 'DEV';
+        var obs = '';
+        try { obs = (typeof esLiquidacionLQ === 'function' && esLiquidacionLQ(s)) ? 'LIQUIDACIÓN' : ''; } catch (e) {}
+        var x = cruzar(guia, tipo);
+        return {
+            tipo: tipo,
+            guia: guia,
+            cruce: x.ok,
+            cols: [
+                guia,                       // Código Guía (limpio, sin RET/DEV)
+                s.bul || 1,
+                s.ubic || '-',
+                s.zona || '-',
+                s.fila || '',
+                s.cat || '-',
+                s.modo || '(sin campo modo)',
+                s.forzado === true ? 'SI' : 'NO',
+                s.hora || '',
+                s.usuario || 'Desconocido',
+                obs,
+                x.est1, x.ret, x.dev, x.est2, x.prod, x.seller, x.dir, x.dest
+            ],
+            bul: parseInt(s.bul, 10) || 1
+        };
+    }
+
+    function filtrar() {
+        var tipo = document.getElementById('riTipo').value;
+        var cruce = document.getElementById('riCruce').value;
+        var q = document.getElementById('riBuscar').value.split(',').map(function (x) { return norm(x); }).filter(Boolean);
+        var out = [];
+        fuente().forEach(function (s) {
+            var f = armarFila(s);
+            if (!f) return;
+            if (tipo && f.tipo !== tipo) return;
+            if (cruce === 'SI' && !f.cruce) return;
+            if (cruce === 'NO' && f.cruce) return;
+            if (q.length) {
+                var pajar = norm(f.cols.join(' | '));
+                if (!q.some(function (t) { return pajar.indexOf(t) !== -1; })) return;
+            }
+            out.push(f);
+        });
+        return out;
+    }
+
+    window.riRender = function () {
+        vista = filtrar();
+        var ret = 0, dev = 0, bul = 0, cz = 0;
+        vista.forEach(function (f) { if (f.tipo === 'RET') ret++; else dev++; bul += f.bul; if (f.cruce) cz++; });
+        document.getElementById('riKTotal').textContent = vista.length.toLocaleString('es-PE');
+        document.getElementById('riKRet').textContent = ret.toLocaleString('es-PE');
+        document.getElementById('riKDev').textContent = dev.toLocaleString('es-PE');
+        document.getElementById('riKBul').textContent = bul.toLocaleString('es-PE');
+        document.getElementById('riKCruz').textContent = cz.toLocaleString('es-PE');
+        document.getElementById('riKSin').textContent = tms ? (vista.length - cz).toLocaleString('es-PE') : '-';
+
+        var tb = document.getElementById('riTbody');
+        if (!vista.length) {
+            tb.innerHTML = '<tr><td colspan="19" class="ri-empty">No hay registros para mostrar con estas reglas y filtros.</td></tr>';
+            document.getElementById('riFoot').textContent = '';
+            return;
+        }
+        var html = '';
+        vista.slice(0, MAX_FILAS).forEach(function (f) {
+            var c = f.cols, i;
+            html += '<tr>';
+            for (i = 0; i < 19; i++) html += '<td' + (i >= 11 ? ' class="tms"' : '') + '>' + esc(c[i]) + '</td>';
+            html += '</tr>';
+        });
+        tb.innerHTML = html;
+        document.getElementById('riFoot').textContent = vista.length > MAX_FILAS
+            ? 'Mostrando los primeros ' + MAX_FILAS.toLocaleString('es-PE') + ' de ' + vista.length.toLocaleString('es-PE') + ' registros. El Excel incluye todos.'
+            : vista.length.toLocaleString('es-PE') + ' registro(s).';
+    };
+
+    window.riRefrescar = function () { window.riRender(); };
+
+    window.abrirModalRevisionInv = function () {
+        document.getElementById('modalRevisionInv').style.display = 'flex';
+        recuperarTms();
+        pintarInfoTms();
+        window.riRender();
+    };
+    window.cerrarModalRevisionInv = function () { document.getElementById('modalRevisionInv').style.display = 'none'; };
+    document.addEventListener('keydown', function (e) {
+        var m = document.getElementById('modalRevisionInv');
+        if (e.key === 'Escape' && m && m.style.display === 'flex') window.cerrarModalRevisionInv();
+    });
+
+    window.riDescargarExcel = function () {
+        if (!vista.length) return alert('No hay datos para descargar.');
+        var enc = ['Código Guía', 'Bultos', 'Ubicación', 'Zona', 'Fila', 'Categoría', 'Modo (interno)', 'Forzado', 'Fecha y Hora Captura', 'Operario Log', 'Observación',
+                   'ESTADO TMS 1', 'TMS GUIA RET', 'GUIA TMS DEV', 'ESTADO TMS 2', 'NOMBRE_PRODUCTO', 'NOMBRE_SELLER', 'DIRECCION', 'DESTINATARIO'];
+        var filas = vista.map(function (f) {
+            var o = {};
+            enc.forEach(function (h, i) { o[h] = f.cols[i]; });
+            return o;
+        });
+        var ws = XLSX.utils.json_to_sheet(filas, { header: enc });
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Revision_Inventario');
+        XLSX.writeFile(wb, 'Revision_Inventario_' + new Date().toLocaleDateString('es-PE').replace(/\//g, '-') + '.xlsx');
+    };
 })();
 </script>
 </body>

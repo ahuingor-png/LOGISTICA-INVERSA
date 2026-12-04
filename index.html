@@ -14093,14 +14093,43 @@
         }).join('');
         if (esConsulta) {
             return `<div class="hr-tabla hr-consulta hr-gpo">
-            <div class="hr-head"><div></div><div>Guía</div><div>Módulo</div><div style="text-align:center">Sec.</div><div>Día</div><div>Ruta</div><div style="text-align:center">Bultos</div><div>Ubicación</div><div style="text-align:center">Zona</div><div>Categoría</div><div>Fecha y hora</div><div>Usuario</div>${GPO_HEAD}<div></div></div>
+            <div class="hr-head"><div></div><div>Guía <button type="button" title="Copiar toda la columna Guía (una por línea, con coma al final)" onclick="event.stopPropagation(); copiarColumnaGuiasHistorial(this)" style="margin-left:4px;padding:2px 7px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#334155;font-size:11px;font-weight:700;cursor:pointer;line-height:1.3;text-transform:none;letter-spacing:0;">📋 Copiar</button></div><div>Módulo</div><div style="text-align:center">Sec.</div><div>Día</div><div>Ruta</div><div style="text-align:center">Bultos</div><div>Ubicación</div><div style="text-align:center">Zona</div><div>Categoría</div><div>Fecha y hora</div><div>Usuario</div>${GPO_HEAD}<div></div></div>
             ${filasHtml}
         </div>`;
         }
         return `<div class="hr-tabla hr-gpo">
-            <div class="hr-head"><div></div><div>Guía</div><div style="text-align:center">Sec.</div><div>Día</div><div>Ruta</div><div style="text-align:center">Bultos</div><div>Ubicación</div><div style="text-align:center">Zona</div><div>Categoría</div><div>Fecha y hora</div><div>Usuario</div>${GPO_HEAD}<div></div></div>
+            <div class="hr-head"><div></div><div>Guía <button type="button" title="Copiar toda la columna Guía (una por línea, con coma al final)" onclick="event.stopPropagation(); copiarColumnaGuiasHistorial(this)" style="margin-left:4px;padding:2px 7px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#334155;font-size:11px;font-weight:700;cursor:pointer;line-height:1.3;text-transform:none;letter-spacing:0;">📋 Copiar</button></div><div style="text-align:center">Sec.</div><div>Día</div><div>Ruta</div><div style="text-align:center">Bultos</div><div>Ubicación</div><div style="text-align:center">Zona</div><div>Categoría</div><div>Fecha y hora</div><div>Usuario</div>${GPO_HEAD}<div></div></div>
             ${filasHtml}
         </div>`;
+    }
+
+    // Copia la columna Guía del historial (solo lo visible, respetando filtros/búsqueda):
+    // una guía por línea, cada una terminada en coma.
+    function copiarColumnaGuiasHistorial(btn) {
+        const tabla = btn && btn.closest('.hr-tabla');
+        const guias = tabla
+            ? Array.from(tabla.querySelectorAll('.hr-row .hr-folio')).map(el => el.textContent.trim()).filter(Boolean)
+            : [];
+        const aviso = (txt) => {
+            const orig = btn.getAttribute('data-orig') || btn.textContent;
+            btn.setAttribute('data-orig', orig);
+            btn.textContent = txt;
+            clearTimeout(btn._t);
+            btn._t = setTimeout(() => { btn.textContent = orig; }, 1800);
+        };
+        if (!guias.length) { aviso('Sin guías'); return; }
+        const texto = guias.map(g => g + ',').join('\n');
+        const respaldo = () => {
+            const ta = document.createElement('textarea');
+            ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            aviso(ok ? '✓ ' + guias.length + ' copiadas' : 'No se pudo copiar');
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(texto).then(() => aviso('✓ ' + guias.length + ' copiadas'), respaldo);
+        } else respaldo();
     }
 
     function abrirModalRegistros() { 

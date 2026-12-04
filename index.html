@@ -1035,6 +1035,40 @@
             .hr-cat { white-space:normal; }
             .hr-sec::before { content:'Sec. '; color:var(--text-muted); font-weight:600; font-size:11px; }
         }
+        
+/* ===== Datos TMS/GPO (columnas agregadas + ventana de detalle) ===== */
+.hr-g { font-size:12px; }
+.hr-g .gpo-more { display:inline-block; margin-left:4px; font-size:9.5px; font-weight:800; padding:1px 6px; border-radius:999px; background:rgba(14,165,233,.15); color:#0284c7; }
+.hr-g.hr-gv { text-align:right; font-variant-numeric:tabular-nums; }
+.hr-row[data-g] { cursor:pointer; }
+@media (min-width:1101px) {
+  .hr-tabla.hr-gpo { min-width:1900px; }
+  .hr-tabla.hr-gpo .hr-head, .hr-tabla.hr-gpo .hr-row { grid-template-columns:26px minmax(190px,1.7fr) 64px minmax(80px,1fr) minmax(80px,1fr) 56px minmax(80px,1fr) minmax(112px,.9fr) minmax(110px,1.1fr) 150px minmax(90px,.9fr) 140px 100px minmax(190px,1.4fr) 150px 84px 68px; }
+  .hr-tabla.hr-consulta.hr-gpo .hr-head, .hr-tabla.hr-consulta.hr-gpo .hr-row { grid-template-columns:26px minmax(200px,1.5fr) minmax(120px,.75fr) 56px minmax(80px,.9fr) minmax(70px,.8fr) 56px minmax(80px,.9fr) minmax(80px,.7fr) minmax(110px,1fr) 104px minmax(90px,.8fr) 140px 100px minmax(190px,1.4fr) 150px 84px 68px; }
+}
+@media (max-width:1100px) { .hr-g.vacio { display:none; } }
+.gpo-ov { z-index:1300 !important; }
+.gpo-box { background:var(--card-bg); color:var(--text-main); border:1px solid var(--border); border-radius:14px; width:min(720px,94vw); max-height:90vh; overflow:auto; padding:18px 20px; box-shadow:0 24px 60px rgba(15,23,42,.35); }
+.gpo-box h4 { font-weight:900; font-size:16px; margin:0 0 4px; }
+.gpo-sub { font-size:11.5px; color:var(--text-muted); line-height:1.5; margin-bottom:12px; }
+.gpo-btn { border:1px solid var(--border); background:var(--bg); color:var(--text-main); font-weight:800; font-size:12px; padding:8px 14px; border-radius:8px; cursor:pointer; }
+.gpo-btn.pri { background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
+.gpo-btn.dng { color:var(--danger); border-color:rgba(239,68,68,.5); }
+.gpo-kpis { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+.gpo-kpis span { background:rgba(127,127,127,.12); padding:5px 11px; border-radius:999px; font-size:11px; font-weight:800; }
+.gpo-kpis b { color:#0ea5e9; }
+.gpo-carga { display:flex; align-items:center; gap:10px; border:1px solid var(--border); border-radius:10px; padding:9px 12px; margin-top:8px; font-size:12px; }
+.gpo-carga .gi { flex:1; min-width:0; } .gpo-carga .gi b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.gpo-carga .gi small { color:var(--text-muted); font-weight:600; }
+.gpo-drop { border:2px dashed var(--border); border-radius:12px; padding:18px; text-align:center; font-size:12px; font-weight:700; color:var(--text-muted); cursor:pointer; }
+.gpo-drop.on { border-color:#0ea5e9; color:#0ea5e9; background:rgba(14,165,233,.07); }
+.gpo-grid { display:grid; grid-template-columns:130px 1fr; gap:6px 12px; font-size:13px; margin:10px 0; }
+.gpo-grid dt { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:var(--text-muted); align-self:center; }
+.gpo-grid dd { margin:0; font-weight:700; word-break:break-word; }
+.gpo-tbl { width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
+.gpo-tbl th { text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--text-muted); padding:6px 8px; border-bottom:1px solid var(--border); }
+.gpo-tbl td { padding:7px 8px; border-bottom:1px solid var(--border); font-weight:600; }
+.gpo-sin { text-align:center; padding:18px 8px; color:var(--text-muted); font-weight:700; font-size:13px; }
         .hc-tools { display:flex; flex-direction:column; gap:8px; }
         .hc-tools-fila { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
         .hc-buscar { flex:1; min-width:180px; padding:9px 12px; font-size:13px; font-weight:600; border:1.5px solid var(--border); border-radius:var(--radius-md); background:var(--bg); color:var(--text-main); outline:none; }
@@ -5223,6 +5257,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <h4 style="font-weight:900; color:#0ea5e9;">🔍 PANEL DE CONSULTA (ADMIN)</h4>
                 <div style="display:flex; gap:8px; align-items:center;">
+                    <button onclick="gpoAbrirCarga()" style="background:var(--bg); border:1px solid var(--border); padding:5px 10px; border-radius:6px; font-size:12px; font-weight:800; color:#0284c7; cursor:pointer;">📥 Cargar TMS</button>
                     <button onclick="abrirExtraerFolios()" style="background:var(--bg); border:1px solid var(--border); padding:5px 10px; border-radius:6px; font-size:12px; font-weight:800; color:var(--danger); cursor:pointer;">📤 Extraer folios</button>
                     <button onclick="cerrarModalConsulta()" style="background:var(--bg); border:1px solid var(--border); padding:4px 10px; border-radius:4px; font-size:12px; font-weight:700;">&times;</button>
                 </div>
@@ -5281,6 +5316,31 @@
     </div>
 </div>
 
+<div id="modalGpoCarga" class="modal gpo-ov">
+    <div class="gpo-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h4>📥 Cargar datos TMS / GPO</h4>
+            <button onclick="gpoCerrarCarga()" class="gpo-btn" style="padding:4px 10px;">&times;</button>
+        </div>
+        <div class="gpo-sub">Sube el Excel GPO. Se cruza la columna <b>RASTREO</b> con la guía de cada escaneo (ignora el prefijo RET / sufijo DEV) y trae <b>ESTADO_TMS, SKU, NOMBRE_PRODUCTO, NOMBRE_SELLER y VALOR_DECLARADO</b>. Las cargas se <b>suman</b>. Al eliminar una carga, las guías que coincidieron <b>conservan sus datos</b>.</div>
+        <div id="gpoDrop" class="gpo-drop" onclick="document.getElementById('gpoFile').click()">Haz clic o arrastra aquí el Excel (.xlsx / .xls)</div>
+        <input type="file" id="gpoFile" accept=".xlsx,.xls" style="display:none" onchange="gpoLeerArchivo(this.files[0]); this.value='';">
+        <div id="gpoEstado" class="gpo-sub" style="margin-top:8px; font-weight:700;"></div>
+        <div class="gpo-kpis" id="gpoKpis"></div>
+        <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:var(--text-muted);">Cargas realizadas</div>
+        <div id="gpoListaCargas"></div>
+    </div>
+</div>
+<div id="modalGpoDetalle" class="modal gpo-ov" onclick="if(event.target===this) gpoCerrarDetalle()">
+    <div class="gpo-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h4 id="gpoDetTitulo">Detalle TMS</h4>
+            <button onclick="gpoCerrarDetalle()" class="gpo-btn" style="padding:4px 10px;">&times;</button>
+        </div>
+        <div id="gpoDetCuerpo"></div>
+    </div>
+</div>
+
 <div id="modalRegistros" class="modal">
     <div class="modal-content">
         <div class="table-header">
@@ -5302,6 +5362,7 @@
             </div>
             <div style="display: flex; gap: 6px; margin-top:4px;">
                 <button class="btn-header" style="background:var(--success); color:white; flex:1; justify-content:center; display:inline-block;" onclick="abrirModalExportarExcel()">📥 Descargar Excel</button>
+                <button class="btn-header" id="btnCargarGpoHist" style="background:rgba(14,165,233,0.12); color:#0284c7; display:inline-block;" onclick="gpoAbrirCarga()">📥 Cargar TMS</button>
                 <button class="btn-header" id="btnLimpiarHistorial" style="background:rgba(239,68,68,0.1); color:var(--danger); display: inline-block;" onclick="abrirModalLimpiarTodo()">Limpiar Todo</button>
                 <button class="btn-header" id="btnConsultarEspacioRapido" style="display:none; background:rgba(0,0,0,0.05);" onclick="consultarEspacioNubeRapido()">🔍 Espacio</button>
             </div>
@@ -10877,7 +10938,7 @@
             if (filtroHistorialActivo === 'liq' && !esLiquidacionLQ(s)) return false;
             if (!q) return true;
             return [s.guia, s.ruta, s.dia, s.sec, s.ubic, s.zona, s.fila, s.cat, s.usuario, s.hora]
-                .some(v => v != null && String(v).toLowerCase().includes(q));
+                .concat([gpoTxt(s)]).some(v => v != null && String(v).toLowerCase().includes(q));
         });
 
         hcListaVisible = lista;
@@ -11409,7 +11470,7 @@
             // Busca en TODOS los encabezados del historial: guía, ubicación,
             // operario, día, ruta, secuencia, zona, categoría, hora y bultos
             // (y, en respaldos de Liquidación, los datos extra de la carga).
-            const camposTexto = [s.guia, s.ubic, s.usuario, s.dia, s.ruta, s.sec, s.zona, s.cat, s.hora, s.bul, s._extra, s.fila];
+            const camposTexto = [s.guia, s.ubic, s.usuario, s.dia, s.ruta, s.sec, s.zona, s.cat, s.hora, s.bul, s._extra, s.fila, gpoTxt(s)];
             const coincideTexto = !q || camposTexto.some(v => v !== undefined && v !== null && v !== '' && String(v).toUpperCase().includes(q));
             const coincideZona = !fZona || (s.zona && String(s.zona).toUpperCase() === fZona);
             const coincideCat = !fCat || (s.cat && String(s.cat).toUpperCase() === fCat);
@@ -11502,11 +11563,12 @@
                 'Categoría': s.cat || '',
                 'Fecha': fh.d,
                 'Hora': fh.t,
-                'Usuario': s.usuario || ''
+                'Usuario': s.usuario || '',
+                ...gpoColsExcel(s)
             };
         });
         const ws = XLSX.utils.json_to_sheet(filas);
-        ws['!cols'] = [26,18,22,6,12,18,8,12,18,12,18,12,8,14].map(w => ({ wch: w }));
+        ws['!cols'] = [26,18,22,6,12,18,8,12,18,12,18,12,8,14,18,14,40,40,28,16].map(w => ({ wch: w }));
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Consulta');
         const d = new Date(), p = n => String(n).padStart(2, '0');
@@ -13709,6 +13771,221 @@
         }).join('');
     }
 
+
+    // =====================================================================
+    // DATOS TMS / GPO: cruce de un Excel (RASTREO) con la guía de cada escaneo.
+    //   gpo_base/{clave}   -> datos del Excel cargado (se suman las cargas)
+    //   gpo_cargas/{id}    -> resumen de cada carga
+    //   gpo_match/{clave}  -> coincidencias conservadas (sobreviven a borrar la carga)
+    // =====================================================================
+    const GPO_HEAD = '<div>Estado TMS</div><div>SKU</div><div>Producto</div><div>Seller</div><div style="text-align:right">Valor decl.</div>';
+    let gpoBase = {}, gpoMatch = {}, gpoCargas = {};
+
+    function gpoKey(g) {
+        let k = String(g == null ? '' : g).trim().toUpperCase().replace(/^RET/, '').replace(/DEV$/, '');
+        k = k.replace(/^0+(?=\d)/, '').replace(/[.#$\[\]\/\s]/g, '_');
+        return k;
+    }
+    function gpoDe(s) {
+        const k = gpoKey(s && s.guia);
+        if (!k) return null;
+        return gpoMatch[k] || gpoBase[k] || null;
+    }
+    function gpoTxt(s) {   // texto buscable
+        const d = gpoDe(s); if (!d) return '';
+        return [d.e, d.s, d.v].concat((d.it || []).map(x => (x[0] || '') + ' ' + (x[1] || ''))).join(' ');
+    }
+    function gpoValorFmt(v) {
+        if (v === '' || v == null) return '';
+        const n = Number(v);
+        return isNaN(n) ? String(v) : n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function gpoCeldas(s) {
+        const d = gpoDe(s), e = escConsulta;
+        const cel = (cls, v, extra) => {
+            const vacio = (v === '' || v == null);
+            return `<div class="hr-c hr-d hr-g ${cls} ${vacio ? 'vacio' : ''}" title="${vacio ? '' : e(v)}">${vacio ? '—' : e(v)}${extra || ''}</div>`;
+        };
+        if (!d) return cel('', '') + cel('', '') + cel('w3', '') + cel('', '') + cel('hr-gv', '');
+        const it = d.it || [], mas = it.length > 1 ? `<span class="gpo-more">+${it.length - 1}</span>` : '';
+        return `<div class="hr-c hr-d hr-g" title="${e(d.e)}">${d.e ? `<span class="hr-cat">${e(d.e)}</span>` : '—'}</div>`
+            + cel('', it[0] && it[0][0], mas)
+            + cel('w3', it[0] && it[0][1])
+            + cel('', d.s)
+            + cel('hr-gv', gpoValorFmt(d.v));
+    }
+
+    // ----- detalle al presionar una fila -----
+    function gpoClickFila(ev, row) {
+        if (ev.target.closest('button, input, a, select, .hr-acc, .hr-chk')) return;
+        gpoAbrirDetalle(row.getAttribute('data-g'));
+    }
+    function gpoAbrirDetalle(guia) {
+        const e = escConsulta;
+        const d = gpoDe({ guia });
+        let s = (scans || []).find(x => String(x.guia) === String(guia));
+        if (!s && typeof registrosFiltradosConsultaGlobal !== 'undefined') s = registrosFiltradosConsultaGlobal.find(x => String(x.guia) === String(guia));
+        document.getElementById('gpoDetTitulo').textContent = 'Guía ' + guia;
+        let h = '';
+        if (d) {
+            h += `<dl class="gpo-grid"><dt>Rastreo TMS</dt><dd>${e(d.r || guia)}</dd><dt>Estado TMS</dt><dd>${e(d.e || '—')}</dd><dt>Seller</dt><dd>${e(d.s || '—')}</dd><dt>Valor declarado</dt><dd>${e(gpoValorFmt(d.v) || '—')}</dd></dl>`;
+            h += `<table class="gpo-tbl"><thead><tr><th>SKU</th><th>Nombre del producto</th></tr></thead><tbody>${(d.it || []).map(x => `<tr><td>${e(x[0])}</td><td>${e(x[1])}</td></tr>`).join('') || '<tr><td colspan="2">—</td></tr>'}</tbody></table>`;
+            h += `<div class="gpo-sub" style="margin-top:8px;">${gpoMatch[gpoKey(guia)] ? '✔ Coincidencia conservada.' : 'Dato de una carga vigente (se conservará al eliminar la carga si la guía sigue en el historial).'}</div>`;
+        } else {
+            h += `<div class="gpo-sin">Esta guía no tiene coincidencia en los Excel TMS/GPO cargados.</div>`;
+        }
+        if (s) {
+            h += `<div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:var(--text-muted); margin-top:10px;">Escaneo</div><dl class="gpo-grid"><dt>Ruta / Día</dt><dd>${e(s.ruta || '—')} / ${e(s.dia || '—')}</dd><dt>Ubicación / Zona</dt><dd>${e(s.ubic || '—')} / ${e(s.zona || '—')}</dd><dt>Categoría</dt><dd>${e(s.cat || '—')}</dd><dt>Fecha / Usuario</dt><dd>${e(s.hora || '—')} · ${e(s.usuario || '—')}</dd></dl>`;
+        }
+        document.getElementById('gpoDetCuerpo').innerHTML = h;
+        document.getElementById('modalGpoDetalle').style.display = 'flex';
+    }
+    function gpoCerrarDetalle() { document.getElementById('modalGpoDetalle').style.display = 'none'; }
+
+    // ----- sincronización con la nube -----
+    function gpoRefrescarVistas() {
+        try { actualizarListaTarjetas(); } catch (e) {}
+        try { const m = document.getElementById('modalConsultaAdmin'); if (m && m.style.display === 'flex') ejecutarFiltroAdmin(true); } catch (e) {}
+        try { if (document.getElementById('modalGpoCarga').style.display === 'flex') gpoPintarCargas(); } catch (e) {}
+    }
+    function gpoIniciar() {
+        if (typeof rtdb === 'undefined' || !rtdb) { setTimeout(gpoIniciar, 1500); return; }
+        const sub = (nodo, set) => rtdb.ref(nodo).on('value', sn => { set(sn.val() || {}); gpoRefrescarVistas(); }, () => {});
+        sub('gpo_base', v => { gpoBase = v; });
+        sub('gpo_match', v => { gpoMatch = v; });
+        sub('gpo_cargas', v => { gpoCargas = v; });
+    }
+    try { gpoIniciar(); } catch (e) { setTimeout(gpoIniciar, 2000); }
+
+    // ----- ventana de carga -----
+    function gpoAbrirCarga() {
+        if (!puedeBorrarHistorial() && !esAdmin()) return alert('Solo usuarios con permiso pueden cargar datos TMS.');
+        document.getElementById('modalGpoCarga').style.display = 'flex';
+        document.getElementById('gpoEstado').textContent = '';
+        gpoPintarCargas();
+        const dz = document.getElementById('gpoDrop');
+        if (!dz._ok) {
+            dz._ok = true;
+            ['dragover', 'dragenter'].forEach(t => dz.addEventListener(t, ev => { ev.preventDefault(); dz.classList.add('on'); }));
+            ['dragleave', 'drop'].forEach(t => dz.addEventListener(t, ev => { ev.preventDefault(); dz.classList.remove('on'); }));
+            dz.addEventListener('drop', ev => { const f = ev.dataTransfer.files[0]; if (f) gpoLeerArchivo(f); });
+        }
+    }
+    function gpoCerrarCarga() { document.getElementById('modalGpoCarga').style.display = 'none'; }
+    function gpoPintarCargas() {
+        const e = escConsulta, ids = Object.keys(gpoCargas).sort((a, b) => (gpoCargas[b].ts || 0) - (gpoCargas[a].ts || 0));
+        document.getElementById('gpoKpis').innerHTML =
+            `<span>Rastreos en base <b>${Object.keys(gpoBase).length.toLocaleString('es-PE')}</b></span>` +
+            `<span>Coincidencias conservadas <b>${Object.keys(gpoMatch).length.toLocaleString('es-PE')}</b></span>` +
+            `<span>Cargas <b>${ids.length}</b></span>`;
+        document.getElementById('gpoListaCargas').innerHTML = ids.length ? ids.map(id => {
+            const c = gpoCargas[id];
+            return `<div class="gpo-carga"><div class="gi"><b>${e(c.nombre || id)}</b><small>${e(c.fecha || '')} · ${(c.rastreos || 0).toLocaleString('es-PE')} rastreos · ${(c.coincidencias || 0).toLocaleString('es-PE')} coincidencias · ${e(c.por || '')}</small></div><button class="gpo-btn dng" onclick="gpoEliminarCarga('${e(id)}')">Eliminar carga</button></div>`;
+        }).join('') : '<div class="gpo-sin">Aún no hay cargas.</div>';
+    }
+
+    async function gpoLeerArchivo(file) {
+        if (!file) return;
+        const est = document.getElementById('gpoEstado');
+        if (!/\.(xlsx|xls)$/i.test(file.name)) { est.textContent = 'Solo se aceptan archivos Excel (.xlsx o .xls).'; return; }
+        if (typeof XLSX === 'undefined') { est.textContent = 'La librería de Excel no está disponible (revisa tu conexión).'; return; }
+        est.textContent = 'Leyendo ' + file.name + '…';
+        try {
+            const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
+            const filas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: true });
+            if (!filas.length) { est.textContent = 'El archivo no tiene filas.'; return; }
+            const norm = h => String(h).trim().toUpperCase().replace(/\s+/g, '_');
+            const nuevos = {};
+            let leidas = 0;
+            filas.forEach(f0 => {
+                const f = {}; Object.keys(f0).forEach(k => f[norm(k)] = f0[k]);
+                const ras = String(f.RASTREO == null ? '' : f.RASTREO).trim();
+                const k = gpoKey(ras);
+                if (!k) return;
+                leidas++;
+                let o = nuevos[k];
+                if (!o) o = nuevos[k] = { r: ras, e: String(f.ESTADO_TMS || '').trim(), s: String(f.NOMBRE_SELLER || '').trim(), v: f.VALOR_DECLARADO === '' ? '' : f.VALOR_DECLARADO, it: [] };
+                const sku = String(f.SKU == null ? '' : f.SKU).trim(), prod = String(f.NOMBRE_PRODUCTO || '').trim();
+                if ((sku || prod) && !o.it.some(x => x[0] === sku && x[1] === prod)) o.it.push([sku, prod]);
+                if (o.v === '' && f.VALOR_DECLARADO !== '') o.v = f.VALOR_DECLARADO;
+            });
+            const claves = Object.keys(nuevos);
+            if (!claves.length) { est.textContent = 'No se encontró la columna RASTREO con datos.'; return; }
+            const id = 'c' + Date.now();
+            // suma con lo ya cargado
+            const base = {};
+            claves.forEach(k => {
+                const o = nuevos[k], ant = gpoBase[k] || gpoMatch[k];
+                const it = (ant && ant.it ? ant.it.slice() : []);
+                o.it.forEach(x => { if (!it.some(y => y[0] === x[0] && y[1] === x[1])) it.push(x); });
+                base[k] = { r: o.r, e: o.e, s: o.s || (ant && ant.s) || '', v: o.v === '' && ant ? ant.v : o.v, it: it, c: id };
+            });
+            // coincidencias con los escaneos actuales -> se conservan
+            const match = {};
+            const vistos = new Set();
+            (scans || []).forEach(s => { const k = gpoKey(s.guia); if (k && base[k]) { const { c, ...d } = base[k]; match[k] = d; vistos.add(k); } });
+            est.textContent = 'Guardando en la nube…';
+            const subir = async (nodo, obj) => {
+                const ks = Object.keys(obj);
+                for (let i = 0; i < ks.length; i += 400) {
+                    const part = {}; ks.slice(i, i + 400).forEach(k => part[k] = obj[k]);
+                    await rtdb.ref(nodo).update(part);
+                }
+            };
+            await subir('gpo_base', base);
+            await subir('gpo_match', match);
+            await rtdb.ref('gpo_cargas/' + id).set({
+                nombre: file.name, fecha: new Date().toLocaleString('es-PE'), ts: Date.now(),
+                rastreos: claves.length, coincidencias: vistos.size, por: usuarioActivo || ''
+            });
+            est.textContent = `✔ ${claves.length.toLocaleString('es-PE')} rastreos cargados · ${vistos.size.toLocaleString('es-PE')} guías del historial coincidieron.`;
+        } catch (err) {
+            console.error(err);
+            est.textContent = '✖ No se pudo completar la carga: ' + (err && err.message ? err.message : err);
+        }
+    }
+
+    async function gpoEliminarCarga(id) {
+        const c = gpoCargas[id]; if (!c) return;
+        const sinResp = !respaldosNubeCache || !Object.keys(respaldosNubeCache).length;
+        if (!confirm(`Se eliminará la carga "${c.nombre}".\n\nLas guías del historial que coincidieron CONSERVAN sus datos (Estado, SKU, Producto, Seller, Valor); se borra el resto.` + (sinResp ? '\n\n⚠ Los respaldos de la nube aún no están cargados: abre antes el Panel de Consulta si quieres conservar también las coincidencias de los respaldos.' : '') + '\n\n¿Continuar?')) return;
+        const est = document.getElementById('gpoEstado');
+        try {
+            est.textContent = 'Conservando coincidencias…';
+            const propias = Object.keys(gpoBase).filter(k => gpoBase[k].c === id);
+            const set = new Set(propias);
+            const conservar = {};
+            const regs = (scans || []).slice();
+            try { regs.push(...((consultaArchivadosCache) || construirArchivadosConsulta())); } catch (e) {}
+            regs.forEach(s => { const k = gpoKey(s && s.guia); if (k && set.has(k)) { const { c: _c, ...d } = gpoBase[k]; conservar[k] = d; } });
+            const ck = Object.keys(conservar);
+            for (let i = 0; i < ck.length; i += 400) {
+                const part = {}; ck.slice(i, i + 400).forEach(k => part[k] = conservar[k]);
+                await rtdb.ref('gpo_match').update(part);
+            }
+            for (let i = 0; i < propias.length; i += 400) {
+                const part = {}; propias.slice(i, i + 400).forEach(k => part[k] = null);
+                await rtdb.ref('gpo_base').update(part);
+            }
+            await rtdb.ref('gpo_cargas/' + id).remove();
+            est.textContent = `✔ Carga eliminada. Se conservaron ${ck.length.toLocaleString('es-PE')} coincidencias.`;
+        } catch (err) {
+            console.error(err);
+            est.textContent = '✖ No se pudo eliminar la carga: ' + (err && err.message ? err.message : err);
+        }
+    }
+
+    function gpoColsExcel(s) {
+        const d = gpoDe(s), it = (d && d.it) || [];
+        return {
+            'ESTADO_TMS': d ? (d.e || '') : '',
+            'SKU': it.map(x => x[0]).filter(Boolean).join(' | '),
+            'NOMBRE_PRODUCTO': it.map(x => x[1]).filter(Boolean).join(' | '),
+            'NOMBRE_SELLER': d ? (d.s || '') : '',
+            'VALOR_DECLARADO': d && d.v !== '' && d.v != null ? (isNaN(Number(d.v)) ? d.v : Number(d.v)) : ''
+        };
+    }
+
     function construirHtmlTarjetas(listaData, esConsulta = false) {
         const filasHtml = listaData.map(s => {
             let claseForzado = s.forzado ? 'card-forzado' : '';
@@ -13780,7 +14057,7 @@
                 const e = escConsulta;
                 const celdaC = (cls, et, v) => `<div class="hr-c hr-d ${cls} ${vac(v) ? 'vacio' : ''}" title="${vac(v) ? '' : e(v)}"><span class="hr-lbl">${et}</span>${vac(v) ? '—' : e(v)}</div>`;
                 return `
-                <div class="hr-row ${claseForzado}">
+                <div class="hr-row ${claseForzado}" data-g="${escConsulta(s.guia)}" onclick="gpoClickFila(event,this)">
                     <div class="hr-c hr-chk ${checkboxSeleccion ? 'on' : ''}">${checkboxSeleccion}</div>
                     <div class="hr-c hr-guia hr-guia2"><span class="hr-folio">${e(s.guia)}</span><span class="hr-orig" title="${e(origTxt)}"><i class="${dotCls}"></i>${e(origTxt)}</span></div>
                     <div class="hr-c hr-d hr-modc"><span class="hr-lbl">Módulo</span><span class="hr-tag t-mod ${claseModuloConsulta(moduloFila)}" title="Módulo de origen">${e(moduloFila)}</span>${tagLiq}</div>
@@ -13793,12 +14070,12 @@
                     <div class="hr-c hr-d hr-catc"><span class="hr-lbl">Categoría</span>${s.cat ? `<span class="hr-cat ${esAviso ? 'aviso' : ''}" title="${e(s.cat)}">${e(s.cat)}</span>` : '—'}</div>
                     <div class="hr-c hr-d hr-fecha"><span class="hr-lbl">Fecha y hora</span><b>${e(fh.d)}</b>${fh.t ? `<em>${e(fh.t)}</em>` : ''}</div>
                     <div class="hr-c hr-user mut" title="${e(s.usuario || '')}">${e(s.usuario || '@?')}</div>
-                    <div class="hr-c hr-acc">${accion}</div>
+                    ${gpoCeldas(s)}<div class="hr-c hr-acc">${accion}</div>
                 </div>`;
             }
 
             return `
-                <div class="hr-row ${claseForzado}">
+                <div class="hr-row ${claseForzado}" data-g="${escConsulta(s.guia)}" onclick="gpoClickFila(event,this)">
                     <div class="hr-c hr-chk ${checkboxSeleccion ? 'on' : ''}">${checkboxSeleccion}</div>
                     <div class="hr-c hr-guia ${esConsulta ? 'wrapt' : ''}"><span class="hr-folio">${s.guia}</span>${tagOrigen}${tagModulo}${tagLiq}</div>
                     <div class="hr-c hr-sec num"><span class="hr-lbl" style="display:none"></span>${s.sec || "S/S"}</div>
@@ -13810,18 +14087,18 @@
                     <div class="hr-c hr-d hr-catc">${s.cat ? `<span class="hr-lbl">Categoría</span><span class="hr-cat ${esAviso ? 'aviso' : ''}" title="${s.cat}">${s.cat}</span>` : '<span class="hr-lbl">Categoría</span>—'}</div>
                     <div class="hr-c hr-hora mut">${s.hora}</div>
                     <div class="hr-c hr-user mut">${s.usuario || "@?"}</div>
-                    <div class="hr-c hr-acc">${accion}</div>
+                    ${gpoCeldas(s)}<div class="hr-c hr-acc">${accion}</div>
                 </div>
             `;
         }).join('');
         if (esConsulta) {
-            return `<div class="hr-tabla hr-consulta">
-            <div class="hr-head"><div></div><div>Guía</div><div>Módulo</div><div style="text-align:center">Sec.</div><div>Día</div><div>Ruta</div><div style="text-align:center">Bultos</div><div>Ubicación</div><div style="text-align:center">Zona</div><div>Categoría</div><div>Fecha y hora</div><div>Usuario</div><div></div></div>
+            return `<div class="hr-tabla hr-consulta hr-gpo">
+            <div class="hr-head"><div></div><div>Guía</div><div>Módulo</div><div style="text-align:center">Sec.</div><div>Día</div><div>Ruta</div><div style="text-align:center">Bultos</div><div>Ubicación</div><div style="text-align:center">Zona</div><div>Categoría</div><div>Fecha y hora</div><div>Usuario</div>${GPO_HEAD}<div></div></div>
             ${filasHtml}
         </div>`;
         }
-        return `<div class="hr-tabla">
-            <div class="hr-head"><div></div><div>Guía</div><div style="text-align:center">Sec.</div><div>Día</div><div>Ruta</div><div style="text-align:center">Bultos</div><div>Ubicación</div><div style="text-align:center">Zona</div><div>Categoría</div><div>Fecha y hora</div><div>Usuario</div><div></div></div>
+        return `<div class="hr-tabla hr-gpo">
+            <div class="hr-head"><div></div><div>Guía</div><div style="text-align:center">Sec.</div><div>Día</div><div>Ruta</div><div style="text-align:center">Bultos</div><div>Ubicación</div><div style="text-align:center">Zona</div><div>Categoría</div><div>Fecha y hora</div><div>Usuario</div>${GPO_HEAD}<div></div></div>
             ${filasHtml}
         </div>`;
     }
@@ -14198,7 +14475,9 @@
             { nombre: 'Base de inventario/ruta IL', path: 'inventario_ruta_il' },
             { nombre: 'Usuarios del sistema', path: 'usuarios_sistema' },
             { nombre: 'Reglas de tracking', path: 'reglas_tracking' },
-            { nombre: 'Mensajería operativa', path: 'mensajeria_operativa' }
+            { nombre: 'Mensajería operativa', path: 'mensajeria_operativa' },
+            { nombre: 'Revisión de inventario (guardado)', path: 'revision_inventario' },
+            { nombre: 'Revisión de inventario (respaldos)', path: 'respaldos_revision_inventario_datos' }
         ];
 
         if (mostrarModal) {
@@ -17130,7 +17409,7 @@
     })();
 
     // Copia la columna Folio de la Tabla de reprogramación (solo lo visible, respetando filtros/búsqueda):
-    // un folio por línea, cada uno terminado en coma.
+    // un folio por línea, sin coma.
     function copiarColumnaFoliosReprog(btn) {
         const folios = (reprogFilasVisibles || []).map(x => String(x.v.folio == null ? '' : x.v.folio).trim()).filter(Boolean);
         const aviso = (txt) => {
@@ -17142,7 +17421,7 @@
             btn._t = setTimeout(() => { btn.textContent = orig; }, 1800);
         };
         if (!folios.length) { aviso('Sin folios'); return; }
-        const texto = folios.map(c => c + ',').join('\n');
+        const texto = folios.join('\n');
         const respaldo = () => {
             const ta = document.createElement('textarea');
             ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -17698,7 +17977,7 @@
         reprogFilasVisibles = visibles;
 
         // Encabezados verdes con ▼
-        thead.innerHTML = REPROG_COLS.map(c => `<th><div class="vr-th-flex"><span>${c.titulo}</span>${c.key === 'folio' ? '<button type="button" id="btnCopiarFoliosReprog" title="Copiar toda la columna Folio (un folio por línea, con coma al final)" onclick="copiarColumnaFoliosReprog(this)" style="margin-left:4px;padding:2px 7px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#334155;font-size:11px;font-weight:700;cursor:pointer;line-height:1.3;">📋 Copiar</button>' : ''}<button type="button" class="vr-colf ${reprogFiltro[c.key] ? 'act' : ''}" title="Filtrar ${c.titulo}" onclick="abrirMenuColReprog('${c.key}', event)">▼</button></div></th>`).join('') + (reprogEditMode ? '<th style="width:44px;"></th>' : '');
+        thead.innerHTML = REPROG_COLS.map(c => `<th><div class="vr-th-flex"><span>${c.titulo}</span>${c.key === 'folio' ? '<button type="button" id="btnCopiarFoliosReprog" title="Copiar toda la columna Folio (un folio por línea, sin coma)" onclick="copiarColumnaFoliosReprog(this)" style="margin-left:4px;padding:2px 7px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#334155;font-size:11px;font-weight:700;cursor:pointer;line-height:1.3;">📋 Copiar</button>' : ''}<button type="button" class="vr-colf ${reprogFiltro[c.key] ? 'act' : ''}" title="Filtrar ${c.titulo}" onclick="abrirMenuColReprog('${c.key}', event)">▼</button></div></th>`).join('') + (reprogEditMode ? '<th style="width:44px;"></th>' : '');
 
         _reprogPintarSlicers();
         _reprogPintarEtiquetas();
@@ -20796,7 +21075,8 @@
             "Forzado": s.forzado === true ? "SI" : "NO",
             "Fecha y Hora Captura": s.hora || "",
             "Operario Log": s.usuario || "Desconocido",
-            "Observación": esLiquidacionLQ(s) ? "LIQUIDACIÓN" : ""
+            "Observación": esLiquidacionLQ(s) ? "LIQUIDACIÓN" : "",
+            ...gpoColsExcel(s)
         }));
 
         const ws = XLSX.utils.json_to_sheet(dataExport);
@@ -23909,7 +24189,7 @@ setInterval(function () {
         <div class="ri-head">
             <div>
                 <h4>Revisión de inventario</h4>
-                <p>Historial de escaneos. El Código Guía va limpio; el cruce con el Excel TMS llena TMS GUIA RET (RET + guía) o GUIA TMS DEV (guía + DEV) según corresponda. Se omiten guías que empiezan con 6, Ruteo IL y extraídos (Doffa, Seller, Custodia).</p>
+                <p>Historial de escaneos. El Código Guía va limpio; el cruce con el Excel TMS llena TMS GUIA RET (RET + guía) o GUIA TMS DEV (guía + DEV) según corresponda. Se incluyen todos los folios, excepto los de validación de ruta, IMPRESO COLD, CD VES IL (y MULTIFOLIOS) y extraídos (Doffa, Seller, Custodia). IMPRESO (SIN PROG) sí se incluye. <b>Los registros se conservan aunque limpies el historial</b>; solo se vacían con el botón 🧹 Limpiar revisión, que antes los guarda en la carpeta con el nombre que elijas.</p>
             </div>
             <button type="button" class="ri-close" onclick="cerrarModalRevisionInv()" aria-label="Cerrar">&times;</button>
         </div>
@@ -23942,6 +24222,9 @@ setInterval(function () {
                 <button type="button" class="ri-btn" onclick="document.getElementById('riFileTms').click()">📥 Cargar Excel TMS</button>
                 <button type="button" class="ri-btn" id="riBtnLimpiarTms" onclick="riLimpiarTms()" style="display:none">Quitar Excel</button>
                 <button type="button" class="ri-btn" onclick="riRefrescar()">Actualizar</button>
+                <button type="button" class="ri-btn" id="riBtnLimpiar" onclick="riAbrirLimpiar()" style="display:none;color:var(--danger)" title="Guarda un respaldo con nombre en la carpeta y deja la revisión vacía">🧹 Limpiar revisión</button>
+                <button type="button" class="ri-btn" id="riBtnCarpeta" onclick="riAbrirCarpeta()" style="display:none" title="Respaldos guardados de la revisión de inventario">📁 Carpeta</button>
+                <button type="button" class="ri-btn" id="riBtnCopiarGuias" onclick="riCopiarGuias()" title="Copia Código Guía, TMS GUIA RET y GUIA TMS DEV sin duplicados, con coma al final">📋 Copiar guías</button>
                 <button type="button" class="ri-btn primary" onclick="riDescargarExcel()">Descargar Excel</button>
             </div>
             <div class="ri-card">
@@ -23960,6 +24243,57 @@ setInterval(function () {
     </div>
 </div>
 
+<style>
+#riModalLimpiar, #riModalCarpeta { z-index: 9300; }
+#riModalLimpiar .ri-mbox, #riModalCarpeta .ri-mbox { display:flex; flex-direction:column; background:var(--card-bg); border:1px solid var(--border); border-radius:12px; width:min(480px,94vw); max-height:88vh; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.35); }
+#riModalCarpeta .ri-mbox { width:min(760px,96vw); }
+#riModalLimpiar .ri-mhead, #riModalCarpeta .ri-mhead { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 18px; border-bottom:1px solid var(--border); }
+#riModalLimpiar .ri-mhead h4, #riModalCarpeta .ri-mhead h4 { margin:0; font-size:15px; font-weight:800; color:var(--text-main); }
+#riModalLimpiar .ri-mbody { padding:16px 18px 18px; display:flex; flex-direction:column; gap:10px; font-size:12px; color:var(--text-muted); }
+#riModalLimpiar .ri-mbody input[type=text] { width:100%; box-sizing:border-box; padding:10px 12px; font-size:13px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-main); outline:none; }
+#riModalLimpiar .ri-mbody input[type=text]:focus { border-color:var(--primary); }
+#riModalLimpiar .ri-mfoot { display:flex; gap:8px; justify-content:flex-end; margin-top:4px; }
+#riModalLimpiar .ri-btn, #riModalCarpeta .ri-btn { padding:9px 14px; font-size:12px; font-weight:600; border-radius:8px; border:1px solid var(--border); background:var(--card-bg); color:var(--text-main); cursor:pointer; }
+#riModalLimpiar .ri-btn:hover, #riModalCarpeta .ri-btn:hover { border-color:var(--primary); color:var(--primary); }
+#riModalLimpiar .ri-btn.danger { background:var(--danger); border-color:var(--danger); color:#fff; }
+#riModalLimpiar .ri-btn:disabled { opacity:.6; cursor:wait; }
+#riModalCarpeta .ri-lista { overflow:auto; padding:6px 14px 14px; }
+#riModalCarpeta .ri-bk { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 4px; border-bottom:1px solid var(--border); }
+#riModalCarpeta .ri-bk-nombre { font-weight:800; font-size:13px; color:var(--text-main); word-break:break-word; }
+#riModalCarpeta .ri-bk-det { font-size:11px; color:var(--text-muted); margin-top:2px; }
+#riModalCarpeta .ri-bk-acc { display:flex; gap:6px; flex-shrink:0; }
+#riModalCarpeta .ri-bk-acc .ri-btn { padding:6px 10px; font-size:13px; }
+#riModalCarpeta .ri-empty { padding:30px; text-align:center; color:var(--text-muted); font-size:13px; }
+</style>
+
+<div id="riModalLimpiar" class="modal" onclick="if(event.target===this)riCerrarLimpiar()">
+    <div class="ri-mbox">
+        <div class="ri-mhead">
+            <h4>🧹 Limpiar revisión de inventario</h4>
+            <button type="button" class="ri-close" onclick="riCerrarLimpiar()" aria-label="Cerrar" style="width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-muted);font-size:18px;cursor:pointer;">&times;</button>
+        </div>
+        <div class="ri-mbody">
+            <div>Se guardarán <b id="riLimpiarCant" style="color:var(--text-main)">0</b> registro(s) en la carpeta de respaldos y luego la revisión quedará vacía. El historial de escaneos <b>no se toca</b>.</div>
+            <label for="riLimpiarNombre" style="font-weight:700;color:var(--text-main)">Nombre del respaldo</label>
+            <input type="text" id="riLimpiarNombre" maxlength="80" autocomplete="off" onkeydown="if(event.key==='Enter')riConfirmarLimpiar()">
+            <div class="ri-mfoot">
+                <button type="button" class="ri-btn" onclick="riCerrarLimpiar()">Cancelar</button>
+                <button type="button" class="ri-btn danger" id="riBtnConfirmarLimpiar" onclick="riConfirmarLimpiar()">💾 Guardar en carpeta y limpiar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="riModalCarpeta" class="modal" onclick="if(event.target===this)riCerrarCarpeta()">
+    <div class="ri-mbox">
+        <div class="ri-mhead">
+            <h4>📁 Carpeta de respaldos · Revisión de inventario</h4>
+            <button type="button" class="ri-close" onclick="riCerrarCarpeta()" aria-label="Cerrar" style="width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-muted);font-size:18px;cursor:pointer;">&times;</button>
+        </div>
+        <div class="ri-lista" id="riListaCarpeta"></div>
+    </div>
+</div>
+
 <script>
 (function () {
     var MAX_FILAS = 1000;
@@ -23969,7 +24303,17 @@ setInterval(function () {
 
     function norm(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim(); }
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-    function fuente() { try { return (typeof scans !== 'undefined' && Array.isArray(scans)) ? scans : []; } catch (e) { return []; } }
+    function liveScans() { try { return (typeof scans !== 'undefined' && Array.isArray(scans)) ? scans : []; } catch (e) { return []; } }
+    // Fuente de la revisión: historial en vivo + lo guardado en el almacén propio (no desaparece al limpiar el historial)
+    function fuente() {
+        var out = [], vistos = {};
+        liveScans().forEach(function (s) {
+            if (s && s.key) { if (ignorados[s.key]) return; vistos[s.key] = true; }
+            out.push(s);
+        });
+        Object.keys(almacen).forEach(function (k) { if (!vistos[k] && !ignorados[k] && almacen[k] && typeof almacen[k] === 'object') out.push(almacen[k]); });
+        return out;
+    }
 
     // Guía sin el prefijo RET ni el sufijo DEV
     function baseGuia(g) { return String(g == null ? '' : g).trim().toUpperCase().replace(/^RET/, '').replace(/DEV$/, ''); }
@@ -24081,10 +24425,18 @@ setInterval(function () {
     function armarFila(s) {
         var guia = String(s && s.guia != null ? s.guia : '').trim();
         if (!guia) return null;
-        if (guia.charAt(0) === '6') return null;
+        // Se consideran todos los folios; solo se omiten los que pasan por el módulo de validación de ruta
+        // (modo VALIDAR_RUTA y los agregados manualmente en Control de Seguridad).
+        var modo = String(s && s.modo != null ? s.modo : '');
+        if (modo === 'VALIDAR_RUTA' || modo === 'CONTROL_SEGURIDAD_MANUAL') return null;
+        // Registros antiguos sin campo "modo": la validación de ruta los guardaba con categoría RUTEO IL
+        if (!modo && norm(s.cat).indexOf('RUTEO IL') === 0) return null;
+        // También se omiten IMPRESO COLD, CD VES IL (y MULTIFOLIOS) y los extraídos (Doffa, Seller, Custodia).
+        // IMPRESO (SIN PROG) SÍ se considera (también guarda modo IMPRESION_COLD, por eso se distingue por la categoría).
         var c = norm(s.cat);
-        if (c.indexOf('IMPRESO') === 0) return null;
-        if (c.indexOf('RUTEO IL') === 0) return null;
+        if (c.indexOf('IMPRESO COLD') === 0) return null;
+        // CD VES IL y CD VES IL (MULTIFOLIOS): por categoría (sin importar espacios/guiones/paréntesis) o por modo CD_VES (validación migrada)
+        if (modo === 'CD_VES' || c.replace(/[^A-Z0-9]/g, '').indexOf('CDVES') !== -1) return null;
         if (c.indexOf('EXTRAIDO') !== -1 && /DOFFA|SELLER|CUSTODIA/.test(c)) return null;
         var tipo = guia.indexOf('240') === 0 ? 'RET' : 'DEV';
         var obs = '';
@@ -24160,12 +24512,15 @@ setInterval(function () {
         document.getElementById('riFoot').textContent = vista.length > MAX_FILAS
             ? 'Mostrando los primeros ' + MAX_FILAS.toLocaleString('es-PE') + ' de ' + vista.length.toLocaleString('es-PE') + ' registros. El Excel incluye todos.'
             : vista.length.toLocaleString('es-PE') + ' registro(s).';
+        riPieExtra();
     };
 
     window.riRefrescar = function () { window.riRender(); };
 
     window.abrirModalRevisionInv = function () {
         document.getElementById('modalRevisionInv').style.display = 'flex';
+        iniciarSync();
+        pintarBotonesPermiso();
         recuperarTms();
         pintarInfoTms();
         window.riRender();
@@ -24175,6 +24530,346 @@ setInterval(function () {
         var m = document.getElementById('modalRevisionInv');
         if (e.key === 'Escape' && m && m.style.display === 'flex') window.cerrarModalRevisionInv();
     });
+
+    // Copia Código Guía (0), TMS GUIA RET (12) y GUIA TMS DEV (13) de lo que se ve con los filtros actuales.
+    // Sin duplicados con comparación EXACTA (RET1234 y 1234 son distintos, 1234DEV y 1234 también). Cada valor termina en coma.
+    window.riCopiarGuias = function () {
+        if (!vista.length) return alert('No hay datos para copiar.');
+        var vistos = {}, lista = [];
+        [0, 12, 13].forEach(function (ci) {
+            vista.forEach(function (f) {
+                var v = String(f.cols[ci] == null ? '' : f.cols[ci]).trim();
+                if (!v || Object.prototype.hasOwnProperty.call(vistos, v)) return;
+                vistos[v] = true;
+                lista.push(v + ',');
+            });
+        });
+        var texto = lista.join('\n');
+        var btn = document.getElementById('riBtnCopiarGuias');
+        var original = btn ? btn.textContent : '';
+        function ok() {
+            if (!btn) return;
+            btn.textContent = '✔ ' + lista.length.toLocaleString('es-PE') + ' copiadas';
+            setTimeout(function () { btn.textContent = original; }, 2200);
+        }
+        function respaldo() {
+            var ta = document.createElement('textarea');
+            ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.focus(); ta.select();
+            var done = false;
+            try { done = document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            if (done) ok(); else alert('No se pudo copiar al portapapeles.');
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(texto).then(ok, respaldo);
+        } else { respaldo(); }
+    };
+
+
+    // =====================================================================
+    // ALMACÉN PROPIO DE LA REVISIÓN (no se borra al limpiar el historial)
+    //   revision_inventario/<scanKey>          -> copia de cada escaneo que entra en la revisión
+    //   revision_inventario_ignorados/<key>    -> escaneos ya limpiados que aún están en el historial (para no re-importarlos)
+    //   respaldos_revision_inventario/<id>     -> carpeta de respaldos (solo datos ligeros: nombre, fecha, cantidades)
+    //   respaldos_revision_inventario_datos/<id> -> contenido pesado del respaldo (datos + filas)
+    // =====================================================================
+    var NODO = 'revision_inventario';
+    var NODO_IGN = 'revision_inventario_ignorados';
+    var NODO_BK = 'respaldos_revision_inventario';
+    var NODO_BKD = 'respaldos_revision_inventario_datos';
+    var almacen = {};        // key -> escaneo guardado
+    var ignorados = {};      // key -> true
+    var cargado = { a: false, i: false };
+    var liveSnap = null;
+    var syncIniciado = false, syncTimer = null, sincronizando = false;
+    var respaldosCache = {};
+    var ENC = ['Código Guía', 'Bultos', 'Ubicación', 'Zona', 'Fila', 'Categoría', 'Modo (interno)', 'Forzado', 'Fecha y Hora Captura', 'Operario Log', 'Observación',
+               'ESTADO TMS 1', 'TMS GUIA RET', 'GUIA TMS DEV', 'ESTADO TMS 2', 'NOMBRE_PRODUCTO', 'NOMBRE_SELLER', 'DIRECCION', 'DESTINATARIO'];
+
+    function arr(x) { return Array.isArray(x) ? x.filter(function (v) { return v != null; }) : (x ? Object.keys(x).map(function (k) { return x[k]; }) : []); }
+    function limpio(o) { return JSON.parse(JSON.stringify(o)); }
+    function estable(o) {
+        if (o === null || typeof o !== 'object') return JSON.stringify(o);
+        if (Array.isArray(o)) return '[' + o.map(estable).join(',') + ']';
+        return '{' + Object.keys(o).sort().map(function (k) { return JSON.stringify(k) + ':' + estable(o[k]); }).join(',') + '}';
+    }
+    function sinKey(s) { var c = Object.assign({}, s); delete c.key; return c; }
+    function tienePermisoLimpiar() { try { return !!(typeof puedeBorrarHistorial === 'function' && puedeBorrarHistorial()); } catch (e) { return false; } }
+    function tienePermisoVer() { try { return tienePermisoLimpiar() || !!(typeof puedeVerRespaldos === 'function' && puedeVerRespaldos()); } catch (e) { return false; } }
+    function esAdm() { try { return !!(typeof esAdmin === 'function' && esAdmin()); } catch (e) { return false; } }
+    function usuario() { try { return (typeof usuarioActivo !== 'undefined' && usuarioActivo) ? usuarioActivo : ''; } catch (e) { return ''; } }
+    function modalAbierto() { var m = document.getElementById('modalRevisionInv'); return !!(m && m.style.display === 'flex'); }
+
+    function iniciarSync() {
+        if (syncIniciado) return;
+        syncIniciado = true;
+        function fallo(e) { console.error('Revisión de inventario (sync):', e); }
+        rtdb.ref(NODO).on('value', function (sn) {
+            almacen = sn.val() || {};
+            Object.keys(almacen).forEach(function (k) { if (almacen[k] && typeof almacen[k] === 'object') almacen[k].key = k; });
+            cargado.a = true;
+            if (modalAbierto()) window.riRender();
+            programarSync();
+        }, fallo);
+        rtdb.ref(NODO_IGN).on('value', function (sn) {
+            ignorados = sn.val() || {};
+            cargado.i = true;
+            if (modalAbierto()) window.riRender();
+            programarSync();
+        }, fallo);
+        rtdb.ref('escaneos_compartidos').on('value', function (sn) { liveSnap = sn; programarSync(); }, fallo);
+    }
+    try { firebase.auth().onAuthStateChanged(function (u) { if (u) iniciarSync(); }); } catch (e) {}
+
+    function programarSync() { clearTimeout(syncTimer); syncTimer = setTimeout(sincronizar, 1500); }
+
+    // Copia al almacén lo que entra en la revisión (y mantiene al día las copias de lo que sigue en el historial)
+    async function sincronizar() {
+        if (sincronizando || !cargado.a || !cargado.i || !liveSnap) return;
+        sincronizando = true;
+        try {
+            var lote = {}, nLote = 0, presentes = {}, quitarIgn = {}, nQuitar = 0;
+            liveSnap.forEach(function (ch) {
+                var k = ch.key; presentes[k] = true;
+                if (ignorados[k]) return;
+                var s = ch.val();
+                if (!s || typeof s !== 'object') return;
+                s.key = k;
+                if (!armarFila(s)) return;
+                var copia = sinKey(s);
+                var prev = almacen[k];
+                try { if (esLiquidacionLQ(s)) { copia.obsLiquidacion = 'LIQUIDACIÓN'; } } catch (e) {}
+                if (prev && prev.obsLiquidacion && !copia.obsLiquidacion) { copia.obsLiquidacion = prev.obsLiquidacion; }
+                copia = limpio(copia);
+                if (!prev || estable(copia) !== estable(sinKey(prev))) { lote[k] = copia; nLote++; }
+            });
+            // Los "ignorados" que ya no están en el historial dejan de hacer falta
+            Object.keys(ignorados).forEach(function (k) { if (!presentes[k]) { quitarIgn[k] = null; nQuitar++; } });
+            var claves = Object.keys(lote);
+            for (var i = 0; i < claves.length; i += 400) {
+                var parte = {};
+                claves.slice(i, i + 400).forEach(function (k) { parte[k] = lote[k]; });
+                await rtdb.ref(NODO).update(parte);
+            }
+            if (nQuitar) {
+                var qs = Object.keys(quitarIgn);
+                for (var j = 0; j < qs.length; j += 400) {
+                    var p2 = {};
+                    qs.slice(j, j + 400).forEach(function (k) { p2[k] = null; });
+                    await rtdb.ref(NODO_IGN).update(p2);
+                }
+            }
+        } catch (err) {
+            console.error('Revisión de inventario: no se pudo guardar en el almacén', err);
+        } finally { sincronizando = false; }
+    }
+
+    function riPieExtra() {
+        var el = document.getElementById('riFoot');
+        if (!el) return;
+        var n = Object.keys(almacen).length;
+        el.textContent += ' · ' + n.toLocaleString('es-PE') + ' guardado(s) en la revisión (se conservan aunque se limpie el historial).';
+    }
+
+    function pintarBotonesPermiso() {
+        var bl = document.getElementById('riBtnLimpiar'), bc = document.getElementById('riBtnCarpeta');
+        if (bl) bl.style.display = tienePermisoLimpiar() ? '' : 'none';
+        if (bc) bc.style.display = tienePermisoVer() ? '' : 'none';
+    }
+
+    // ---------- Limpiar la revisión (manual) guardando antes un respaldo con nombre ----------
+    function nombreSugerido() {
+        var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+        return 'Revisión ' + p(d.getDate()) + '-' + p(d.getMonth() + 1) + '-' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    window.riAbrirLimpiar = function () {
+        if (!tienePermisoLimpiar()) return alert('No tienes permiso para limpiar (se necesita el permiso de limpiar historial).');
+        var n = fuente().filter(function (s) { return armarFila(s); }).length;
+        if (!n) return alert('No hay registros en la revisión para limpiar.');
+        document.getElementById('riLimpiarCant').textContent = n.toLocaleString('es-PE');
+        var inp = document.getElementById('riLimpiarNombre');
+        inp.value = nombreSugerido();
+        document.getElementById('riBtnConfirmarLimpiar').disabled = false;
+        document.getElementById('riModalLimpiar').style.display = 'flex';
+        setTimeout(function () { inp.focus(); inp.select(); }, 50);
+    };
+    window.riCerrarLimpiar = function () { document.getElementById('riModalLimpiar').style.display = 'none'; };
+
+    window.riConfirmarLimpiar = async function () {
+        if (!tienePermisoLimpiar()) return alert('No tienes permiso para limpiar.');
+        var nombre = document.getElementById('riLimpiarNombre').value.trim();
+        if (!nombre) return alert('Escribe un nombre para el respaldo.');
+        var btn = document.getElementById('riBtnConfirmarLimpiar');
+        var regs = fuente().filter(function (s) { return armarFila(s); });
+        if (!regs.length) { window.riCerrarLimpiar(); return alert('No hay registros para limpiar.'); }
+        btn.disabled = true;
+        var textoOriginal = btn.textContent;
+        btn.textContent = '⏳ Guardando respaldo…';
+        try {
+            var filas = [], ret = 0, dev = 0, bul = 0;
+            regs.forEach(function (s) {
+                var f = armarFila(s);
+                filas.push(f.cols);
+                if (f.tipo === 'RET') ret++; else dev++;
+                bul += f.bul;
+            });
+            var datos = regs.map(function (s) {
+                var c = sinKey(s); c.key = s.key || '';
+                try { if (esLiquidacionLQ(s)) c.obsLiquidacion = 'LIQUIDACIÓN'; } catch (e) {}
+                return c;
+            });
+            var ref = rtdb.ref(NODO_BK).push();
+            var id = ref.key;
+            // 1) contenido pesado, 2) ficha de la carpeta. Si algo falla, no se limpia nada.
+            await rtdb.ref(NODO_BKD + '/' + id).set(limpio({ datos: datos, filas: filas }));
+            await ref.set(limpio({
+                nombre: nombre,
+                fechaArchivo: new Date().toLocaleString('es-PE'),
+                creado: Date.now(),
+                archivadoPor: usuario(),
+                cantidadRegistros: regs.length,
+                ret: ret, dev: dev, bultos: bul
+            }));
+            // 3) marcar como ignorados los que siguen en el historial y vaciar el almacén
+            var vivos = [];
+            liveSnap && liveSnap.forEach(function (ch) { vivos.push(ch.key); });
+            for (var i = 0; i < vivos.length; i += 400) {
+                var parte = {};
+                vivos.slice(i, i + 400).forEach(function (k) { parte[k] = true; });
+                await rtdb.ref(NODO_IGN).update(parte);
+            }
+            await rtdb.ref(NODO).remove();
+            window.riCerrarLimpiar();
+            window.riRender();
+            alert('✅ Respaldo "' + nombre + '" guardado en la carpeta (' + regs.length.toLocaleString('es-PE') + ' registros) y la revisión quedó limpia.');
+        } catch (err) {
+            console.error(err);
+            alert('❌ No se pudo guardar el respaldo, por eso NO se limpió nada. Intenta de nuevo.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = textoOriginal;
+        }
+    };
+
+    // ---------- Carpeta de respaldos ----------
+    window.riAbrirCarpeta = async function () {
+        if (!tienePermisoVer()) return alert('No tienes permiso para consultar los respaldos.');
+        document.getElementById('riModalCarpeta').style.display = 'flex';
+        var cont = document.getElementById('riListaCarpeta');
+        cont.innerHTML = '<div class="ri-empty">🔄 Cargando respaldos…</div>';
+        try {
+            var sn = await rtdb.ref(NODO_BK).once('value');
+            respaldosCache = sn.val() || {};
+            pintarCarpeta();
+        } catch (err) {
+            console.error(err);
+            cont.innerHTML = '<div class="ri-empty" style="color:var(--danger)">❌ No se pudo cargar la carpeta de respaldos.</div>';
+        }
+    };
+    window.riCerrarCarpeta = function () { document.getElementById('riModalCarpeta').style.display = 'none'; };
+
+    function pintarCarpeta() {
+        var cont = document.getElementById('riListaCarpeta');
+        var claves = Object.keys(respaldosCache || {});
+        if (!claves.length) {
+            cont.innerHTML = '<div class="ri-empty">Todavía no hay respaldos. Se crean al usar “🧹 Limpiar revisión”.</div>';
+            return;
+        }
+        claves.sort(function (a, b) { return ((respaldosCache[b] || {}).creado || 0) - ((respaldosCache[a] || {}).creado || 0); });
+        cont.innerHTML = claves.map(function (k) {
+            var r = respaldosCache[k] || {};
+            return '<div class="ri-bk">' +
+                '<div class="ri-bk-info"><div class="ri-bk-nombre">📁 ' + esc(r.nombre || '(sin nombre)') + '</div>' +
+                '<div class="ri-bk-det">' + esc(r.fechaArchivo || '-') + ' · <b>' + (r.cantidadRegistros || 0).toLocaleString('es-PE') + '</b> registros · RET ' + (r.ret || 0) + ' · DEV ' + (r.dev || 0) + ' · Bultos ' + (r.bultos || 0) + ' · por ' + esc(r.archivadoPor || '-') + '</div></div>' +
+                '<div class="ri-bk-acc">' +
+                '<button type="button" class="ri-btn" title="Descargar en Excel" onclick="riBkDescargar(\'' + k + '\')">📥</button>' +
+                (tienePermisoLimpiar() ? '<button type="button" class="ri-btn" title="Cambiar nombre" onclick="riBkRenombrar(\'' + k + '\')">✏️</button>' +
+                    '<button type="button" class="ri-btn" title="Restaurar a la revisión" onclick="riBkRestaurar(\'' + k + '\')">↩️</button>' : '') +
+                (esAdm() ? '<button type="button" class="ri-btn" style="color:var(--danger)" title="Eliminar respaldo" onclick="riBkEliminar(\'' + k + '\')">🗑️</button>' : '') +
+                '</div></div>';
+        }).join('');
+    }
+
+    async function cargarContenido(id) {
+        var sn = await rtdb.ref(NODO_BKD + '/' + id).once('value');
+        return sn.val() || {};
+    }
+
+    window.riBkDescargar = async function (id) {
+        var r = respaldosCache[id];
+        if (!r) return alert('No se encontró ese respaldo.');
+        try {
+            var c = await cargarContenido(id);
+            var filas = arr(c.filas).map(function (f) { return arr(f); });
+            if (!filas.length) {
+                filas = arr(c.datos).map(function (s) { var f = armarFila(s); return f ? f.cols : null; }).filter(Boolean);
+            }
+            if (!filas.length) return alert('Ese respaldo no tiene filas.');
+            var objs = filas.map(function (cols) {
+                var o = {};
+                ENC.forEach(function (h, i) { o[h] = cols[i] == null ? '' : cols[i]; });
+                return o;
+            });
+            var ws = XLSX.utils.json_to_sheet(objs, { header: ENC });
+            var wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Revision_Inventario');
+            XLSX.writeFile(wb, 'Revision_Inventario_' + String(r.nombre || id).replace(/[^\w\-áéíóúñÁÉÍÓÚÑ]+/g, '_') + '.xlsx');
+        } catch (err) {
+            console.error(err);
+            alert('❌ No se pudo descargar el respaldo.');
+        }
+    };
+
+    window.riBkRenombrar = async function (id) {
+        if (!tienePermisoLimpiar()) return alert('No tienes permiso para renombrar.');
+        var r = respaldosCache[id];
+        if (!r) return;
+        var nuevo = prompt('Nuevo nombre del respaldo:', r.nombre || '');
+        if (nuevo == null) return;
+        nuevo = nuevo.trim();
+        if (!nuevo) return alert('El nombre no puede quedar vacío.');
+        try {
+            await rtdb.ref(NODO_BK + '/' + id + '/nombre').set(nuevo);
+            r.nombre = nuevo;
+            pintarCarpeta();
+        } catch (err) { console.error(err); alert('❌ No se pudo cambiar el nombre.'); }
+    };
+
+    window.riBkRestaurar = async function (id) {
+        if (!tienePermisoLimpiar()) return alert('No tienes permiso para restaurar.');
+        var r = respaldosCache[id];
+        if (!r) return;
+        if (!confirm('Se devolverán a la revisión los ' + (r.cantidadRegistros || 0) + ' registro(s) del respaldo "' + (r.nombre || '') + '". Lo que ya está en la revisión no se duplica. ¿Continuar?')) return;
+        try {
+            var c = await cargarContenido(id);
+            var datos = arr(c.datos).filter(function (s) { return s && s.key; });
+            if (!datos.length) return alert('Este respaldo no trae registros que se puedan restaurar.');
+            for (var i = 0; i < datos.length; i += 400) {
+                var lote = {}, quitar = {};
+                datos.slice(i, i + 400).forEach(function (s) { lote[s.key] = sinKey(s); quitar[s.key] = null; });
+                await rtdb.ref(NODO).update(lote);
+                await rtdb.ref(NODO_IGN).update(quitar);
+            }
+            window.riCerrarCarpeta();
+            window.riRender();
+            alert('✅ Se restauraron ' + datos.length.toLocaleString('es-PE') + ' registro(s) en la revisión.');
+        } catch (err) { console.error(err); alert('❌ No se pudo restaurar el respaldo.'); }
+    };
+
+    window.riBkEliminar = async function (id) {
+        if (!esAdm()) return alert('Solo un administrador puede eliminar un respaldo.');
+        var r = respaldosCache[id];
+        if (!r) return;
+        if (!confirm('¿Eliminar el respaldo "' + (r.nombre || '') + '"? No se puede deshacer.')) return;
+        try {
+            await rtdb.ref(NODO_BKD + '/' + id).remove();
+            await rtdb.ref(NODO_BK + '/' + id).remove();
+            delete respaldosCache[id];
+            pintarCarpeta();
+        } catch (err) { console.error(err); alert('❌ No se pudo eliminar el respaldo.'); }
+    };
 
     window.riDescargarExcel = function () {
         if (!vista.length) return alert('No hay datos para descargar.');

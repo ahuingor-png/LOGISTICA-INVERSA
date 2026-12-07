@@ -3510,6 +3510,7 @@
                     <div class="desktop-panel-title" style="color:#16a34a; border-bottom-color:#16a34a; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                         <span>🌐 AVANCE GENERAL DE RUTAS</span>
                         <div style="display:flex; gap:6px;">
+                            <button class="btn-header" style="background:#7c3aed; color:white; display:inline-flex; width:auto; padding: 6px 12px; font-size: 11px;" onclick="exportarReporteRutasSecuencia();" title="Excel con Día, Ruta, Secuencia y cantidad de seguimientos por ruta (respeta los filtros de Días, Rutas y Sec.)">📊 Generar reporte</button>
                             <button class="btn-header" style="background:#0ea5e9; color:white; display:inline-flex; width:auto; padding: 6px 12px; font-size: 11px;" onclick="abrirModalAvanceTabla();">📋 Vista por Día ▸</button>
                             <button class="btn-header" style="background: #16a34a; color:white; display:inline-flex; width:auto; padding: 6px 12px; font-size: 11px;" onclick="abrirModalVistaGlobal();">Ver detalle y exportar ▸</button>
                         </div>
@@ -3585,6 +3586,7 @@
                             <button type="button" id="btnSubReprosRepro" class="on" onclick="cambiarSubReprosPrincipal('repro')">Reprogramaciones</button>
                             <button type="button" id="btnSubReprosXd" onclick="cambiarSubReprosPrincipal('crossdock')">Crossdock</button>
                             <span class="rsp-info" id="infoResumenReprosPrincipal"></span>
+                            <button type="button" id="btnImgResumenReprosPrincipal" style="margin-left:auto;" onclick="descargarImagenResumen('contResumenReprosPrincipal', reprosPrincipalSub, this)">📷 Descargar imagen</button>
                         </div>
                         <div id="contResumenReprosPrincipal"></div>
                     </div>
@@ -3969,6 +3971,7 @@
                         <span class="rs-info" id="vrRsInfo"></span>
                         <button class="vr-btn vr-btn-ghost" onclick="abrirModalCargasReprog()">📂 Ver cargas</button>
                         <button class="vr-btn vr-btn-ghost" onclick="abrirElegirReporte()">📄 Reportes</button>
+                        <button class="vr-btn vr-btn-ghost" onclick="descargarImagenResumen('vrRsCont', resumenSub, this)">📷 Descargar imagen</button>
                     </div>
                     <div id="vrRsCont" class="rs-cont"></div>
                 </div>
@@ -16708,6 +16711,73 @@
         }).join('') + `</div>`;
     }
 
+    // ===== Descargar el resumen (Reprogramaciones / Crossdock) como imagen PNG =====
+    // Sin librerías externas: se clona el bloque con sus estilos calculados, se dibuja en un SVG (foreignObject) y se pasa a canvas.
+    async function descargarImagenResumen(contId, sub, btn) {
+        const el = document.getElementById(contId);
+        if (!el || !el.firstElementChild) { alert('No hay resumen para descargar.'); return; }
+        const esXd = sub === 'crossdock';
+        const titulo = esXd ? 'Resumen · Crossdock' : 'Resumen · Reprogramaciones';
+        const txtBtn = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Generando…'; }
+        try {
+            const W = Math.max(320, Math.ceil(el.scrollWidth)), H = Math.ceil(el.scrollHeight);
+            const clone = el.cloneNode(true);
+            const src = [el].concat(Array.from(el.querySelectorAll('*')));
+            const dst = [clone].concat(Array.from(clone.querySelectorAll('*')));
+            src.forEach((s, i) => {
+                const d = dst[i]; if (!d) return;
+                const cs = getComputedStyle(s);
+                let css = '';
+                for (let k = 0; k < cs.length; k++) css += cs[k] + ':' + cs.getPropertyValue(cs[k]) + ';';
+                d.setAttribute('style', css);
+                d.removeAttribute('class'); d.removeAttribute('id'); d.removeAttribute('onclick');
+            });
+            const rootCs = getComputedStyle(document.documentElement);
+            const bg = (rootCs.getPropertyValue('--bg') || '#f8fafc').trim();
+            const colTxt = (rootCs.getPropertyValue('--text-main') || '#1e293b').trim();
+            const colMuted = (rootCs.getPropertyValue('--text-muted') || '#64748b').trim();
+            const fam = getComputedStyle(document.body).fontFamily || 'Segoe UI, Arial, sans-serif';
+            const info = (document.getElementById(contId === 'vrRsCont' ? 'vrRsInfo' : 'infoResumenReprosPrincipal') || {}).textContent || '';
+            const ahora = new Date();
+            const fechaTxt = ahora.toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' }) + ' · ' + ahora.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+            const wrap = document.createElement('div');
+            wrap.style.cssText = `box-sizing:border-box;width:${W}px;padding:16px;background:${bg};font-family:${fam};color:${colTxt};`;
+            const head = document.createElement('div');
+            head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;';
+            const h1 = document.createElement('div'); h1.style.cssText = `font-size:18px;font-weight:800;color:${colTxt};`; h1.textContent = titulo;
+            const h2 = document.createElement('div'); h2.style.cssText = `font-size:12px;font-weight:600;color:${colMuted};text-align:right;`; h2.textContent = (info ? info + ' · ' : '') + fechaTxt;
+            head.appendChild(h1); head.appendChild(h2);
+            clone.style.width = W + 'px'; clone.style.height = 'auto'; clone.style.overflow = 'visible'; clone.style.padding = '0'; clone.style.background = 'transparent';
+            wrap.appendChild(head); wrap.appendChild(clone);
+
+            const totalH = H + 70;
+            const xml = new XMLSerializer().serializeToString(wrap);
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W + 32}" height="${totalH}"><foreignObject x="0" y="0" width="100%" height="100%">${xml}</foreignObject></svg>`;
+            const img = new Image();
+            await new Promise((ok, err) => { img.onload = ok; img.onerror = () => err(new Error('No se pudo renderizar el resumen.')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+            const escala = Math.min(2, 14000 / Math.max(W + 32, totalH));
+            const cv = document.createElement('canvas');
+            cv.width = Math.round((W + 32) * escala); cv.height = Math.round(totalH * escala);
+            const ctx = cv.getContext('2d');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.scale(escala, escala); ctx.drawImage(img, 0, 0);
+            const pad = n => String(n).padStart(2, '0');
+            const nombre = `resumen_${esXd ? 'crossdock' : 'reprogramaciones'}_${ahora.getFullYear()}-${pad(ahora.getMonth() + 1)}-${pad(ahora.getDate())}_${pad(ahora.getHours())}${pad(ahora.getMinutes())}.png`;
+            const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+            if (!blob) throw new Error('El navegador no pudo generar la imagen.');
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = nombre;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        } catch (e) {
+            console.error('Descargar imagen del resumen:', e);
+            alert('No se pudo generar la imagen: ' + (e && e.message ? e.message : e));
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = txtBtn; }
+        }
+    }
+
     // ===== Resumen de reprogramaciones en la pantalla principal (pestaña "Resumen" del panel) =====
     var reprosPrincipalTab = 'ruta', reprosPrincipalSub = 'repro';
     function cambiarTabReprosPrincipal(t) {
@@ -20850,6 +20920,164 @@
                 }
             });
         }
+    }
+
+    // Reporte del panel "Avance general de rutas" (formato tipo tabla dinámica):
+    // un bloque por secuencia (secuencia / día / ruta / seguimientos + Total general) y, a la derecha, rutas por día de cada vuelta.
+    // Sale con colores (ExcelJS, cargado solo al usarlo); si no hay conexión para cargarlo, sale sin colores con SheetJS.
+    function _cargarExcelJS() {
+        return new Promise((ok, err) => {
+            if (window.ExcelJS) return ok(window.ExcelJS);
+            const sc = document.createElement('script');
+            sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+            sc.crossOrigin = 'anonymous';
+            const t = setTimeout(() => err(new Error('timeout')), 10000);
+            sc.onload = () => { clearTimeout(t); window.ExcelJS ? ok(window.ExcelJS) : err(new Error('ExcelJS no disponible')); };
+            sc.onerror = () => { clearTimeout(t); err(new Error('No se pudo cargar ExcelJS')); };
+            document.head.appendChild(sc);
+        });
+    }
+
+    function _datosReporteRutasSecuencia() {
+        const fDia = leerJornadasSeleccionadas('filtroGlobalDiaMenu');
+        const fRuta = leerJornadasSeleccionadas('filtroGlobalRutaMenu');
+        const fSec = leerJornadasSeleccionadas('filtroGlobalSecMenu');
+        const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+        const ordDia = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
+        const posDia = d => { const i = ordDia.indexOf(norm(d)); return i < 0 ? 99 : i; };
+
+        const porSec = {}; // sec -> dia -> ruta -> Set(seguimientos)
+        (baseDatosRutaNube || []).forEach(b => {
+            const ruta = String(b.ruta || '').toUpperCase().trim();
+            if (!ruta) return;
+            const dia = String(b.dia || 'SIN ASIGNAR').toUpperCase();
+            const sec = String(b.secuencia || 'S/S').toUpperCase();
+            if (fDia.length && !fDia.includes(dia)) return;
+            if (fRuta.length && !fRuta.includes(ruta)) return;
+            if (fSec.length && !fSec.includes(sec)) return;
+            ((porSec[sec] = porSec[sec] || {})[dia] = porSec[sec][dia] || {});
+            const set = (porSec[sec][dia][ruta] = porSec[sec][dia][ruta] || new Set());
+            set.add(b.seguimiento ? limpiarTexto(b.seguimiento) : ('SG' + set.size + '_' + Math.random()));
+        });
+        const secs = Object.keys(porSec).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+        if (!secs.length) return null;
+
+        const bloques = secs.map(sec => {
+            const filas = []; let total = 0;
+            const dias = Object.keys(porSec[sec]).sort((a, b) => posDia(a) - posDia(b) || a.localeCompare(b, 'es'));
+            dias.forEach(dia => {
+                Object.keys(porSec[sec][dia]).sort((a, b) => a.localeCompare(b, 'es', { numeric: true })).forEach(ruta => {
+                    const n = porSec[sec][dia][ruta].size; total += n;
+                    filas.push({ sec, dia, ruta, n });
+                });
+            });
+            const resumen = dias.map(dia => [dia, Object.keys(porSec[sec][dia]).length]);
+            return { sec, filas, total, resumen };
+        });
+
+        const etiquetaVuelta = sec => { const m = String(sec).match(/^(\d+)/); return m ? m[1] + '° VUELTA' : sec; };
+        const altoMax = Math.max(...bloques.map(b => b.filas.length + 2), ...bloques.map(b => b.resumen.length + 2));
+        const anchoBloques = bloques.length * 5;
+        const grid = Array.from({ length: altoMax }, () => []);
+        const cols = [];
+        bloques.forEach((bl, i) => {
+            const c0 = i * 5;
+            ['secuencia', 'dia', 'ruta', 'seguimientos'].forEach((h, k) => { grid[0][c0 + k] = h; });
+            let diaPrev = null;
+            bl.filas.forEach((f, r) => {
+                grid[r + 1][c0] = r === 0 ? f.sec : '';
+                grid[r + 1][c0 + 1] = f.dia !== diaPrev ? f.dia : '';
+                grid[r + 1][c0 + 2] = f.ruta;
+                grid[r + 1][c0 + 3] = f.n;
+                diaPrev = f.dia;
+            });
+            const rt = bl.filas.length + 1;
+            grid[rt][c0] = 'Total general'; grid[rt][c0 + 3] = bl.total;
+            cols.push({ wch: 16 }, { wch: 12 }, { wch: 9 }, { wch: 14 }, { wch: 3 });
+        });
+        bloques.forEach((bl, j) => {
+            const c = anchoBloques + j * 3;
+            grid[0][c] = etiquetaVuelta(bl.sec);
+            grid[1][c] = 'DIA'; grid[1][c + 1] = 'RUTA';
+            bl.resumen.forEach((x, r) => { grid[r + 2][c] = x[0]; grid[r + 2][c + 1] = x[1]; });
+            cols.push({ wch: 14 }, { wch: 8 }, { wch: 3 });
+        });
+        return { bloques, grid, cols, anchoBloques };
+    }
+
+    async function _bufferReporteRutasConEstilo(ExcelJS, info) {
+        const wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet('Seguimientos por ruta', {
+            views: [{ state: 'frozen', ySplit: 1 }],
+            pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+        });
+        info.grid.forEach((row, r) => {
+            for (let c = 0; c < row.length; c++) {
+                const v = row[c];
+                if (v !== undefined && v !== '') ws.getCell(r + 1, c + 1).value = v;
+            }
+        });
+        info.cols.forEach((w, i) => { ws.getColumn(i + 1).width = w.wch; });
+        const VERDE = 'FF77933C', CLARO = 'FFC4D79B', SUAVE = 'FFEBF1DE';
+        const lin = { style: 'thin', color: { argb: 'FFBFBFBF' } };
+        const bordes = { top: lin, left: lin, bottom: lin, right: lin };
+        const rel = (cell, argb) => { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb } }; };
+        const encabezado = cell => { rel(cell, VERDE); cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }; cell.border = bordes; cell.alignment = { vertical: 'middle' }; };
+
+        info.bloques.forEach((bl, i) => {
+            const c0 = i * 5 + 1;
+            for (let k = 0; k < 4; k++) encabezado(ws.getCell(1, c0 + k));
+            bl.filas.forEach((f, r) => {
+                const row = r + 2;
+                const cs = [0, 1, 2, 3].map(k => ws.getCell(row, c0 + k));
+                rel(cs[0], CLARO); rel(cs[1], SUAVE);
+                cs.forEach(c => { c.border = bordes; });
+                cs[0].font = { bold: true }; cs[1].font = { bold: true };
+                cs[2].alignment = { horizontal: 'left' };
+                cs[3].alignment = { horizontal: 'center' };
+            });
+            const rt = bl.filas.length + 2;
+            for (let k = 0; k < 4; k++) {
+                const c = ws.getCell(rt, c0 + k);
+                c.font = { bold: true };
+                c.border = { top: { style: 'medium' }, bottom: { style: 'double' } };
+            }
+            ws.getCell(rt, c0 + 3).alignment = { horizontal: 'center' };
+        });
+        info.bloques.forEach((bl, j) => {
+            const c = info.anchoBloques + j * 3 + 1;
+            encabezado(ws.getCell(1, c)); encabezado(ws.getCell(1, c + 1));
+            ['DIA', 'RUTA'].forEach((_, k) => { const x = ws.getCell(2, c + k); rel(x, CLARO); x.font = { bold: true }; x.border = bordes; });
+            bl.resumen.forEach((_, r) => {
+                const a = ws.getCell(r + 3, c), b = ws.getCell(r + 3, c + 1);
+                rel(a, SUAVE); a.border = bordes; b.border = bordes;
+                a.font = { bold: true }; b.alignment = { horizontal: 'center' };
+            });
+        });
+        return await wb.xlsx.writeBuffer();
+    }
+
+    async function exportarReporteRutasSecuencia() {
+        const info = _datosReporteRutasSecuencia();
+        if (!info) return alert('No hay datos en la Base de Ruta para generar el reporte con los filtros actuales.');
+        const nombre = `Reporte_Rutas_Secuencia_${new Date().toLocaleDateString().replace(/\//g, '-')}.xlsx`;
+        try {
+            const EJ = await _cargarExcelJS();
+            const buf = await _bufferReporteRutasConEstilo(EJ, info);
+            const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = nombre;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            return;
+        } catch (e) {
+            console.warn('Reporte de rutas sin colores (no se pudo usar ExcelJS):', e);
+        }
+        const ws = XLSX.utils.aoa_to_sheet(info.grid);
+        ws['!cols'] = info.cols;
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Seguimientos por ruta');
+        XLSX.writeFile(wb, nombre);
     }
 
     function exportarReporteSimple() {

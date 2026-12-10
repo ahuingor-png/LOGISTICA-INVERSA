@@ -3512,6 +3512,7 @@
                         <div style="display:flex; gap:6px;">
                             <button class="btn-header" style="background:#7c3aed; color:white; display:inline-flex; width:auto; padding: 6px 12px; font-size: 11px;" onclick="exportarReporteRutasSecuencia();" title="Excel con Día, Ruta, Secuencia y cantidad de seguimientos por ruta (respeta los filtros de Días, Rutas y Sec.)">📊 Generar reporte</button>
                             <button class="btn-header" style="background:#0ea5e9; color:white; display:inline-flex; width:auto; padding: 6px 12px; font-size: 11px;" onclick="abrirModalAvanceTabla();">📋 Vista por Día ▸</button>
+                            <button type="button" class="btn-header" style="background:#0f172a; color:white; display:inline-flex; width:auto; padding: 6px 12px; font-size: 11px;" onclick="abrirModalRotulos();">🏷️ Imprimir rótulos</button>
                             <button class="btn-header" style="background: #16a34a; color:white; display:inline-flex; width:auto; padding: 6px 12px; font-size: 11px;" onclick="abrirModalVistaGlobal();">Ver detalle y exportar ▸</button>
                         </div>
                     </div>
@@ -8768,6 +8769,13 @@
 
         // Escucha en tiempo real las zonas (Ruta + PL) que ya fueron cerradas
         // con Control de Seguridad, sin importar el turno/jornada en que se hizo.
+        // Decisiones de re-escaneo por ruta/turno hechas desde la Terminal RF
+        rtdb.ref("rutas_turno_decision").on("value", (snapshot) => {
+            rutasTurnoDecisionRV = snapshot.val() || {};
+            try { refrescarAvanceRutasPrincipal(); } catch (e) { console.error(e); }
+            try { if (document.getElementById('modalAvanceTabla') && document.getElementById('modalAvanceTabla').style.display === 'flex') renderizarAvanceTabla(); } catch (e) {}
+        });
+
         rtdb.ref("zonasCerradasIL").on("value", (snapshot) => {
             zonasCerradasILCache = snapshot.val() || {};
             refrescarLiberarZonasCSSiAbierto();
@@ -20090,6 +20098,22 @@
         poblarMenuMultiSelect('filtroGlobalZonaMenu', 'filtroGlobalZonaBtn', zonas, 'Zonas', renderizarVistaGlobal);
     }
 
+    // ===== Re-escaneo de ruta por turno (lo decide la Terminal RF) =====
+    // rutas_turno_decision/{ruta} = { accion: 'REESCANEAR' | 'AGREGAR', jornada, jornadaOrigen, usuario, hora, ... }
+    // REESCANEAR: la RF ya borró lo anterior (con respaldo en "reescaneos_respaldo"), así que el avance
+    //             parte de cero y esta vista lo refleja sola. AGREGAR: se conserva lo escaneado y solo se suman faltantes.
+    let rutasTurnoDecisionRV = {};
+    function badgeReescaneoRutaRV(ruta) {
+        const d = rutasTurnoDecisionRV[String(ruta || '').trim().toUpperCase().replace(/[.#$\/\[\]]/g, '_')];
+        if (!d) return '';
+        const esRe = d.accion === 'REESCANEAR';
+        const tip = (esRe ? 'Ruta re-escaneada (se eliminó ' + (d.eliminados || 0) + ' registros del turno ' + (d.jornadaOrigen || '-') + ')'
+                          : 'Agregando faltantes (se conservó lo escaneado del turno ' + (d.jornadaOrigen || '-') + ')')
+                  + ' · turno ' + (d.jornada || '-') + ' · ' + (d.usuario || '-') + ' · ' + (d.hora || '-');
+        const esc = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        return ' <span title="' + esc(tip) + '" style="font-size:9px; font-weight:800; padding:1px 6px; border-radius:8px; margin-left:4px; white-space:nowrap; background:' + (esRe ? 'rgba(178,69,63,.15)' : 'rgba(63,136,98,.15)') + '; color:' + (esRe ? '#b2453f' : '#3f8862') + ';">' + (esRe ? '🔄 Reescaneada' : '➕ Faltantes') + '</span>';
+    }
+
     function obtenerDatosVistaGlobal() {
         const fDia = leerJornadasSeleccionadas('filtroGlobalDiaMenu');
         const fRuta = leerJornadasSeleccionadas('filtroGlobalRutaMenu');
@@ -20411,7 +20435,7 @@
 
             html += `
             <tr class="vg-row" id="vgr_${i}" onclick="vgToggleFila(${i})">
-                <td class="rt">${g.ruta}</td>
+                <td class="rt">${g.ruta}${badgeReescaneoRutaRV(g.ruta)}</td>
                 <td><span class="vg-dia ${/NO ASIGNADO|SEPARAR/i.test(String(g.dia)) ? 'mut' : ''}">${g.dia}</span></td>
                 <td class="mut">${secTxt}</td>
                 <td><span class="vg-badge ${claseBadge}">${textoBadge}</span></td>
@@ -25144,5 +25168,835 @@ setInterval(function () {
     };
 })();
 </script>
+<!-- ===== RÓTULOS DE RUTA (Avance general de rutas) ===== -->
+<style>
+    #modalRotulos .rot-card { background:var(--card-bg); color:var(--text-main); width:min(980px,96vw); height:min(88vh,760px); border-radius:14px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,.35); }
+    #modalRotulos .rot-head, #modalRotulos .rot-foot { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px 16px; border-bottom:1px solid var(--border); }
+    #modalRotulos .rot-foot { border-bottom:0; border-top:1px solid var(--border); }
+    #modalRotulos .rot-body { flex:1; min-height:0; display:grid; grid-template-columns:1fr 340px; }
+    #modalRotulos .rot-izq { display:flex; flex-direction:column; min-height:0; padding:12px 16px; gap:8px; }
+    #modalRotulos .rot-der { border-left:1px solid var(--border); padding:14px; overflow-y:auto; background:var(--bg); font-size:12px; }
+    #modalRotulos .rot-chips { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:11px; font-weight:800; }
+    #modalRotulos .rot-chips > span { width:76px; color:var(--text-muted); }
+    #modalRotulos .rot-chip, #modalRotulos .rot-btn { border:1px solid var(--border); background:var(--bg); color:var(--text-main); border-radius:6px; padding:6px 10px; font-size:11px; font-weight:800; cursor:pointer; font-family:inherit; }
+    #modalRotulos .rot-chip.on, #modalRotulos .rot-btn.pri { background:#16a34a; border-color:#16a34a; color:#fff; }
+    #modalRotulos .rot-btn:disabled { opacity:.45; cursor:not-allowed; }
+    #modalRotulos input[type=search], #modalRotulos select, #modalRotulos input[type=number] { padding:8px; font-size:12px; border:1px solid var(--border); border-radius:6px; background:var(--bg); color:var(--text-main); font-family:inherit; }
+    #modalRotulos .rot-lista { flex:1; min-height:120px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; }
+    #modalRotulos .rot-fila { display:grid; grid-template-columns:22px 80px 1fr 1fr 60px; gap:8px; align-items:center; padding:8px 10px; border-bottom:1px solid var(--border); font-size:12px; cursor:pointer; }
+    #modalRotulos .rot-fila b { font-size:15px; }
+    #modalRotulos #rotPreview svg { width:100%; height:auto; background:#fff; border:1px solid var(--border); margin-bottom:12px; }
+    #modalRotulos .rot-opc { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; font-weight:800; }
+    @media (max-width:760px) {
+        #modalRotulos .rot-card { width:100vw; height:100dvh; border-radius:0; }
+        #modalRotulos .rot-body { display:block; overflow-y:auto; }
+        #modalRotulos .rot-lista { flex:none; height:280px; }
+        #modalRotulos .rot-der { border-left:0; }
+    }
+</style>
+<div id="modalRotulos" class="modal" style="z-index:8600;">
+    <div class="rot-card" role="dialog" aria-label="Imprimir rótulos de ruta">
+        <div class="rot-head">
+            <strong style="font-size:15px;">🏷️ ¿Qué rutas quieres imprimir?</strong>
+            <button type="button" class="rot-btn" id="rotCerrar">✕ Cerrar</button>
+        </div>
+        <div class="rot-body">
+            <div class="rot-izq">
+                <div class="rot-chips" id="rotDias"></div>
+                <div class="rot-chips" id="rotSecs"></div>
+                <input type="search" id="rotBuscar" placeholder="Buscar ruta (ej. 218 o 218, 305)">
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="rot-btn" id="rotTodas">☑ Seleccionar todas las mostradas</button>
+                    <button type="button" class="rot-btn" id="rotNinguna">☐ Quitar selección</button>
+                </div>
+                <div class="rot-lista" id="rotLista"></div>
+            </div>
+            <div class="rot-der">
+                <div style="font-weight:800; margin-bottom:6px;">Vista previa</div>
+                <div id="rotPreview"></div>
+                <label class="rot-opc">Comentario (opcional)
+                    <textarea id="rotComentario" rows="2" maxlength="70" placeholder="Sale debajo del número de ruta, en todos los rótulos marcados" style="padding:8px; font-size:12px; border:1px solid var(--border); border-radius:6px; background:var(--card-bg); color:var(--text-main); font-family:inherit; resize:vertical;"></textarea>
+                </label>
+                <label class="rot-opc">Tamaño
+                    <select id="rotTam">
+                        <option value="1">1 rótulo por hoja A4 (horizontal)</option>
+                        <option value="2">2 rótulos por hoja A4 (vertical)</option>
+                    </select>
+                </label>
+                <label class="rot-opc">Copias de cada rótulo
+                    <input type="number" id="rotCopias" value="1" min="1" max="20">
+                </label>
+            </div>
+        </div>
+        <div class="rot-foot">
+            <span id="rotInfo" style="font-size:12px; font-weight:800;"></span>
+            <button type="button" class="rot-btn pri" id="rotImprimir" style="font-size:13px; padding:10px 18px;">🖨️ Imprimir rótulos</button>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var FUENTE_URL = 'https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap';
+    var items = [], sel = new Set(), fDias = new Set(), fSecs = new Set();
+    var ordDia = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
+
+    function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function posDia(d) { var i = ordDia.indexOf(d.normalize('NFD').replace(/[\u0300-\u036f]/g, '')); return i < 0 ? 99 : i; }
+    function cmp(a, b) { return a.localeCompare(b, 'es', { numeric: true }); }
+
+    // "1", "1RA VUELTA", "1ERA" -> "1°ERA VUELTA"; un texto sin número se imprime tal cual.
+    function textoVuelta(sec) {
+        var m = String(sec).match(/^\s*(\d+)/);
+        if (!m) return sec === 'S/S' ? 'SIN SECUENCIA' : sec;
+        var n = parseInt(m[1], 10);
+        var suf = { 1: 'ERA', 2: 'DA', 3: 'ERA', 4: 'TA', 5: 'TA', 6: 'TA', 7: 'MA', 8: 'VA', 9: 'NA', 10: 'MA' }[n] || '';
+        return n + '°' + suf + ' VUELTA';
+    }
+
+    // Reparte el comentario en máximo 2 líneas.
+    function lineasComentario() {
+        var t = $('rotComentario').value.replace(/\s+/g, ' ').trim().toUpperCase();
+        if (!t) return [];
+        if (t.length <= 30) return [t];
+        var medio = Math.floor(t.length / 2);
+        var a = t.lastIndexOf(' ', medio), b = t.indexOf(' ', medio);
+        var corte = a < 0 ? b : (b < 0 || medio - a <= b - medio ? a : b);
+        return corte < 0 ? [t] : [t.slice(0, corte), t.slice(corte + 1)];
+    }
+
+    function svgRotulo(it) {
+        var slab = "font-family=\"'Cooper Black','Cooper Std Black','Alfa Slab One',Georgia,serif\" font-weight=\"400\" fill=\"#000\"";
+        var vuelta = textoVuelta(it.sec);
+        var ajusteV = vuelta.length >= 10 ? ' textLength="574" lengthAdjust="spacingAndGlyphs"' : '';
+        var ajusteN = it.ruta.length > 4 ? ' textLength="740" lengthAdjust="spacingAndGlyphs"' : '';
+        var com = lineasComentario();
+        var tam = it.ruta.length > 4 ? 260 : 324, base = 501;
+        // Con comentario, el número sube y se achica para dejarle espacio abajo.
+        if (com.length) { tam = Math.min(tam, com.length > 1 ? 270 : 300); base = com.length > 1 ? 453 : 486; }
+        var yCom = com.length > 1 ? 513 : 553;
+        var textoCom = com.map(function (l, n) {
+            var ajuste = l.length > 28 ? ' textLength="750" lengthAdjust="spacingAndGlyphs"' : '';
+            return '<text x="445" y="' + (yCom + n * 48) + '" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="44" fill="#000"' + ajuste + '>' + esc(l) + '</text>';
+        }).join('');
+        var num = function (dx, color, op) {
+            return '<text x="' + (445 + dx) + '" y="' + (base + dx) + '" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="' + tam + '" fill="' + color + '" fill-opacity="' + op + '"' + ajusteN + '>' + esc(it.ruta) + '</text>';
+        };
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 33 826 580" preserveAspectRatio="xMidYMid meet">' +
+            '<g fill="none" stroke="#000" stroke-width="5">' +
+            '<rect x="37" y="38" width="817" height="570"/><rect x="37" y="38" width="190" height="77"/>' +
+            '<rect x="53" y="152" width="783" height="428"/><rect x="53" y="152" width="248" height="90"/></g>' +
+            '<text x="59" y="108" font-size="68" textLength="146" lengthAdjust="spacingAndGlyphs" ' + slab + '>SEC</text>' +
+            '<text x="535" y="130" text-anchor="middle" font-size="66" ' + slab + ajusteV + '>' + esc(vuelta) + '</text>' +
+            '<text x="63" y="224" font-size="68" textLength="224" lengthAdjust="spacingAndGlyphs" ' + slab + '>RUTA</text>' +
+            num(5, '#000', .18) + num(0, '#000', 1) + textoCom + '</svg>';
+    }
+
+    // Una fila por día + ruta + secuencia de la Base de Ruta.
+    function leerBase() {
+        var m = new Map();
+        (baseDatosRutaNube || []).forEach(function (b) {
+            var ruta = String(b.ruta || '').toUpperCase().trim();
+            if (!ruta) return;
+            var dia = String(b.dia || 'SIN ASIGNAR').toUpperCase().trim();
+            var sec = String(b.secuencia || 'S/S').toUpperCase().trim();
+            var k = dia + '|' + sec + '|' + ruta;
+            if (!m.has(k)) m.set(k, { k: k, dia: dia, sec: sec, ruta: ruta, guias: new Set(), n: 0 });
+            var it = m.get(k);
+            if (b.seguimiento) it.guias.add(String(b.seguimiento).trim().toUpperCase()); else it.n++;
+        });
+        return Array.from(m.values()).sort(function (a, b) {
+            return cmp(a.sec, b.sec) || posDia(a.dia) - posDia(b.dia) || cmp(a.ruta, b.ruta);
+        });
+    }
+
+    function visibles() {
+        var q = $('rotBuscar').value.toUpperCase().split(/[,;\s]+/).filter(Boolean);
+        return items.filter(function (i) {
+            return (!fDias.size || fDias.has(i.dia)) && (!fSecs.size || fSecs.has(i.sec)) &&
+                (!q.length || q.some(function (t) { return i.ruta.indexOf(t) >= 0; }));
+        });
+    }
+
+    function pintarChips(id, titulo, valores, set) {
+        var c = $(id);
+        c.innerHTML = '<span>' + titulo + '</span>';
+        [null].concat(valores).forEach(function (v) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'rot-chip' + ((v === null ? !set.size : set.has(v)) ? ' on' : '');
+            b.textContent = v === null ? 'Todos' : v;
+            b.onclick = function () {
+                if (v === null) set.clear(); else if (set.has(v)) set.delete(v); else set.add(v);
+                pintarChips(id, titulo, valores, set);
+                pintar();
+            };
+            c.appendChild(b);
+        });
+    }
+
+    function elegidas() {
+        // Solo se imprime lo marcado que además está dentro de los días/secuencias filtrados.
+        return items.filter(function (i) {
+            return sel.has(i.k) && (!fDias.size || fDias.has(i.dia)) && (!fSecs.size || fSecs.has(i.sec));
+        });
+    }
+
+    function pintarResumen() {
+        var e = elegidas(), copias = Math.max(1, Math.min(20, parseInt($('rotCopias').value, 10) || 1));
+        var total = e.length * copias, hojas = Math.ceil(total / Number($('rotTam').value));
+        $('rotInfo').textContent = e.length ? e.length + ' ruta(s) · ' + total + ' rótulo(s) · ' + hojas + ' hoja(s)' : 'Marca las rutas que quieres imprimir';
+        $('rotImprimir').disabled = !e.length;
+        var muestra = e[0] || visibles()[0];
+        $('rotPreview').innerHTML = muestra ? svgRotulo(muestra) : '';
+    }
+
+    function pintar() {
+        var v = visibles();
+        $('rotLista').innerHTML = v.length ? v.map(function (i) {
+            return '<label class="rot-fila"><input type="checkbox" value="' + esc(i.k) + '"' + (sel.has(i.k) ? ' checked' : '') + '>' +
+                '<b>' + esc(i.ruta) + '</b><span>' + esc(i.dia) + '</span><span>Sec. ' + esc(i.sec) + '</span>' +
+                '<span style="text-align:right; color:var(--text-muted);">' + (i.guias.size + i.n) + ' seg.</span></label>';
+        }).join('') : '<div style="padding:24px; text-align:center; color:var(--text-muted); font-size:12px;">No hay rutas con esos filtros. Revisa que la Base de Ruta esté cargada.</div>';
+        pintarResumen();
+    }
+
+    function cerrar() {
+        $('modalRotulos').style.display = 'none';
+        var inp = $(document.body.classList.contains('mode-desktop-active') ? 'inpScanDesk' : 'inpScan');
+        if (inp) inp.focus();
+    }
+
+    window.abrirModalRotulos = function () {
+        if (!$('rotFuente')) {
+            var l = document.createElement('link');
+            l.id = 'rotFuente'; l.rel = 'stylesheet'; l.href = FUENTE_URL;
+            document.head.appendChild(l);
+        }
+        items = leerBase();
+        sel.clear();
+        var dias = Array.from(new Set(items.map(function (i) { return i.dia; }))).sort(function (a, b) { return posDia(a) - posDia(b); });
+        var secs = Array.from(new Set(items.map(function (i) { return i.sec; }))).sort(cmp);
+        // Arranca con los mismos días y secuencias filtrados en el panel de avance.
+        fDias = new Set(leerJornadasSeleccionadas('filtroGlobalDiaMenu').filter(function (d) { return dias.indexOf(d) >= 0; }));
+        fSecs = new Set(leerJornadasSeleccionadas('filtroGlobalSecMenu').filter(function (s) { return secs.indexOf(s) >= 0; }));
+        $('rotBuscar').value = '';
+        $('rotComentario').value = '';
+        pintarChips('rotDias', 'Días', dias, fDias);
+        pintarChips('rotSecs', 'Secuencias', secs, fSecs);
+        pintar();
+        $('modalRotulos').style.display = 'flex';
+    };
+
+    function imprimir() {
+        var e = elegidas();
+        if (!e.length) return;
+        var copias = Math.max(1, Math.min(20, parseInt($('rotCopias').value, 10) || 1));
+        var porHoja = Number($('rotTam').value);
+        var rotulos = [];
+        e.forEach(function (i) { var s = svgRotulo(i); for (var c = 0; c < copias; c++) rotulos.push(s); });
+        var hojas = '';
+        for (var p = 0; p < rotulos.length; p += porHoja) hojas += '<section>' + rotulos.slice(p, p + porHoja).join('') + '</section>';
+        var w = window.open('', '_blank', 'width=1000,height=800');
+        if (!w) return alert('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes.');
+        var ancho = porHoja === 1 ? 281 : 194, alto = porHoja === 1 ? 193 : 137;
+        w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Rótulos de ruta</title>' +
+            '<link rel="stylesheet" href="' + FUENTE_URL + '">' +
+            '<style>@page{size:A4 ' + (porHoja === 1 ? 'landscape' : 'portrait') + ';margin:8mm}html,body{margin:0;padding:0}' +
+            'section{width:' + ancho + 'mm;margin:0 auto;break-after:page;overflow:hidden}section:last-of-type{break-after:auto}' +
+            'svg{display:block;width:' + ancho + 'mm;height:' + alto + 'mm}svg+svg{margin-top:6mm}</style></head><body>' + hojas +
+            '<script>window.onload=function(){var f=document.fonts;var go=function(){window.focus();window.print();};' +
+            'if(f&&f.load){f.load("68px \'Alfa Slab One\'").then(go,go);}else{go();}};<\/script></body></html>');
+        w.document.close();
+    }
+
+    $('rotCerrar').onclick = cerrar;
+    $('rotImprimir').onclick = imprimir;
+    $('rotBuscar').oninput = pintar;
+    $('rotTam').onchange = pintarResumen;
+    $('rotComentario').oninput = pintarResumen;
+    $('rotCopias').oninput = pintarResumen;
+    $('rotTodas').onclick = function () { visibles().forEach(function (i) { sel.add(i.k); }); pintar(); };
+    $('rotNinguna').onclick = function () { sel.clear(); pintar(); };
+    $('rotLista').onchange = function (ev) {
+        if (ev.target.checked) sel.add(ev.target.value); else sel.delete(ev.target.value);
+        pintarResumen();
+    };
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && $('modalRotulos').style.display === 'flex') cerrar();
+    });
+})();
+</script>
+<!-- ===== LEPUS - AGENTE DE ETIQUETADO (solo lectura: no escribe ni borra nada en Firebase) ===== -->
+<style>
+#agBtn{position:fixed;left:14px;bottom:14px;z-index:5000;background:var(--primary,#3d5a80);color:#fff;border:none;border-radius:24px;padding:10px 16px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#agBox{display:none;position:fixed;inset:0;z-index:7000;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:10px}
+.ag-card{background:var(--card-bg,#fff);color:var(--text-main,#1e293b);border:1px solid var(--border,#e2e8f0);border-radius:14px;width:min(580px,100%);height:min(680px,94vh);display:flex;flex-direction:column;overflow:hidden}
+.ag-h{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border,#e2e8f0);font-weight:900}
+.ag-h button{background:none;border:1px solid var(--border,#e2e8f0);border-radius:6px;padding:3px 9px;cursor:pointer;color:inherit;font-weight:700}
+#agLog{position:relative;flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ag-m{max-width:92%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.45}
+.ag-u{align-self:flex-end;background:var(--primary,#3d5a80);color:#fff}
+.ag-a{align-self:flex-start;background:var(--bg,#f1f5f9);border:1px solid var(--border,#e2e8f0)}
+.ag-a table{border-collapse:collapse;font-size:12px;margin-top:6px}.ag-a td,.ag-a th{border:1px solid var(--border,#cbd5e1);padding:3px 7px;text-align:left}
+#agChips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#agChips button{background:var(--bg,#f1f5f9);border:1px solid var(--border,#e2e8f0);border-radius:14px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;color:inherit}
+.ag-in{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--border,#e2e8f0)}
+.ag-in input{flex:1;padding:10px;border:1px solid var(--border,#e2e8f0);border-radius:8px;font-size:14px;background:var(--bg,#fff);color:inherit}
+.ag-in button{background:var(--primary,#3d5a80);color:#fff;border:none;border-radius:8px;padding:0 16px;font-weight:800;cursor:pointer}
+#agBtn{display:flex;align-items:center;gap:8px;padding:6px 16px 6px 6px}
+#agBtn img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#0b1118}
+.ag-h img{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;background:#0b1118}
+.ag-row{display:flex;gap:8px;align-items:flex-start;align-self:flex-start;max-width:97%}
+.ag-row .ag-m{max-width:none;min-width:0;overflow-wrap:anywhere}
+.ag-av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#0b1118;border:1px solid var(--border,#e2e8f0)}
+.lc{min-width:250px}
+.lc-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.lc-g{font-weight:900;font-size:14px;word-break:break-all}
+.lc-chip{background:var(--primary,#3d5a80);color:#fff;border-radius:10px;padding:2px 9px;font-size:11px;font-weight:800}
+.lc-sec{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted,#64748b);margin:10px 0 4px}
+.lc-dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0;font-size:12.5px}
+.lc-dl dt{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted,#64748b);align-self:center}
+.lc-dl dd{margin:0;font-weight:700}
+.lc-steps{display:flex;gap:5px;margin:6px 0}
+.lc-st{flex:1;border-radius:8px;padding:5px 6px;font-size:11px;font-weight:800;text-align:center;border:1px solid var(--border,#cbd5e1);background:var(--card-bg,#fff);line-height:1.25}
+.lc-st small{display:block;font-weight:600;opacity:.8;font-size:10px}
+.lc-ok{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.55)}
+.lc-no{opacity:.75}
+.lc-bad{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55)}
+.lc-next{margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(61,90,128,.12);font-size:12px}
+.lc-sub{font-size:11px;opacity:.8;margin-top:4px}
+.lc-row{border-top:1px dashed var(--border,#cbd5e1);margin-top:8px;padding-top:6px}
+</style>
+<button id="agBtn" onclick="agAbrir()"><img alt="" src="data:image/jpeg;base64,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"> Lepus</button>
+<div id="agBox" onclick="if(event.target===this)agCerrar()"><div class="ag-card">
+ <div class="ag-h"><span title="Solo lee datos: no modifica nada"><img alt="" src="data:image/jpeg;base64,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">Lepus</span><span><button onclick="agRecargar()" title="Volver a leer los respaldos">↻ Respaldos</button> <button onclick="agCerrar()">✕</button></span></div>
+ <div id="agLog"></div>
+ <div id="agChips"></div>
+ <div class="ag-in"><input id="agInp" placeholder="Ej: datos de 1234567890 / ¿cuántas faltan en la ruta 12?" onkeydown="if(event.key==='Enter')agEnviar()"><button onclick="agEnviar()">Enviar</button></div>
+</div></div>
+<script>
+(function(){
+var RESP=null,IDX={},IDXC={},RESPEST='',MIN_N=15,GAP=30*60000;
+function norm(t){return String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function esEtq(s){return !!s&&(s.modo==='IMPRESION_COLD'||(s.cat&&String(s.cat).indexOf('IMPRESO')===0));}
+function evs(lista){var o=[];(lista||[]).forEach(function(s){if(!esEtq(s))return;var d=parsearHoraAObj(s.hora);if(!(d.getTime()>0))return;o.push({g:s.guia||'',t:d.getTime(),u:s.usuario||'?',j:obtenerJornadaLogica(d)});});return o;}
+function todos(){var seen={},o=[];evs(scans).concat(RESP||[]).forEach(function(e){var k=e.g+'|'+e.j;if(e.g&&seen[k])return;seen[k]=1;o.push(e);});return o;}
+function stats(ts){ts=ts.slice().sort(function(a,b){return a-b;});var ef=0;for(var i=1;i<ts.length;i++){var d=ts[i]-ts[i-1];if(d<=GAP)ef+=d;}var h=ef/3600000;return{n:ts.length,h:h,r:(ts.length>=2&&h>0.05)?(ts.length-1)/h:null,ini:ts[0],fin:ts[ts.length-1]};}
+function ritmos(){
+ var all=todos(),jc=obtenerJornadaLogica(new Date()),m={},now=Date.now();
+ all.forEach(function(e){(m[e.j]=m[e.j]||[]).push(e.t);});
+ var act=m[jc]?stats(m[jc]):null,rec=null;
+ if(m[jc]){var w=Math.min(60,(now-Math.min.apply(null,m[jc]))/60000),c=m[jc].filter(function(t){return now-t<=3600000;}).length;if(c>=5&&w>=10)rec=c/(w/60);}
+ var turno=jc.split('_')[1],hist=[];
+ Object.keys(m).forEach(function(j){if(j===jc)return;var s=stats(m[j]);if(s.n>=MIN_N&&s.r)hist.push({j:j,s:s});});
+ var mismo=hist.filter(function(x){return x.j.split('_')[1]===turno;}),base=mismo.length?mismo:hist;
+ var rs=base.map(function(x){return x.s.r;}).sort(function(a,b){return a-b;}),L=rs.length;
+ var med=L?(L%2?rs[(L-1)/2]:(rs[L/2-1]+rs[L/2])/2):null;
+ return{jc:jc,act:act,rec:rec,hist:hist,nBase:L,med:med,turno:turno,all:all};}
+function dur(h){var m=Math.round(h*60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');}
+function hr(h){return new Date(Date.now()+h*3600000).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});}
+function f1(x){return x==null?'—':(Math.round(x*10)/10)+'/h';}
+function filtro(q){
+ var n=norm(q).toUpperCase(),rs={},ds={},zs={};
+ (baseDatosRutaNube||[]).forEach(function(i){if(i.ruta)rs[String(i.ruta).toUpperCase()]=1;if(i.dia)ds[norm(i.dia).toUpperCase()]=1;if(i.zona&&String(i.zona).toUpperCase()!=='SIN ZONA')zs[String(i.zona).toUpperCase()]=1;});
+ function hit(k){return new RegExp('(^|[^A-Z0-9])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^A-Z0-9])').test(n);}
+ var zk=Object.keys(zs).filter(function(z){return z.length>1&&hit(z);}),mz=n.match(/(?:^|[^A-Z0-9])ZONA\s+([A-Z0-9\-]+)/);
+ if(mz&&zs[mz[1]]&&zk.indexOf(mz[1])<0)zk.push(mz[1]);
+ return{r:Object.keys(rs).filter(hit),d:Object.keys(ds).filter(hit),z:zk};}
+function etiq(f){var p=[];if(f.r.length)p.push('ruta '+f.r.join(', '));if(f.d.length)p.push(f.d.join(', '));if(f.z&&f.z.length)p.push('zona '+f.z.join(', '));return p.length?p.join(' · '):'toda la Base de Ruta';}
+function baseF(f){return(baseDatosRutaNube||[]).filter(function(i){return(!f.r.length||f.r.indexOf(String(i.ruta).toUpperCase())>-1)&&(!f.d.length||f.d.indexOf(norm(i.dia).toUpperCase())>-1)&&(!(f.z&&f.z.length)||f.z.indexOf(String(i.zona||'').toUpperCase())>-1);});}
+function pend(f){
+ var et={};scans.forEach(function(s){if(esEtq(s)&&s.guia)et[s.guia]=1;});
+ var B=baseF(f);
+ var p=B.filter(function(i){return !et[i.seguimiento];}).length;return{tot:B.length,pend:p,hechas:B.length-p};}
+function basesRitmo(R){return 'Ritmo última hora: <b>'+f1(R.rec)+'</b> · jornada actual: <b>'+f1(R.act&&R.act.n>=MIN_N?R.act.r:null)+'</b> · histórico ('+R.nBase+' jornada'+(R.nBase==1?'':'s')+' '+R.turno+'): <b>'+f1(R.med)+'</b>';}
+function aviso(){return RESPEST==='error'?'<br>⚠️ No pude leer los respaldos; usé solo el historial actual.':'';}
+function rEta(f){
+ if(!(baseDatosRutaNube||[]).length)return 'No hay Base de Ruta cargada.';
+ var P=pend(f);if(!P.tot)return 'No encuentro guías para <b>'+etiq(f)+'</b> en la Base de Ruta.';
+ if(!P.pend)return '✅ Ya están etiquetadas las '+P.tot+' guías de <b>'+etiq(f)+'</b>.';
+ var R=ritmos(),v=[];if(R.rec)v.push(R.rec);if(R.act&&R.act.n>=MIN_N&&R.act.r)v.push(R.act.r);if(R.med)v.push(R.med);
+ var h='Faltan <b>'+P.pend+'</b> de '+P.tot+' guías ('+etiq(f)+').<br>';
+ if(!v.length)return h+'Todavía no tengo ritmo suficiente: necesito al menos '+MIN_N+' etiquetas en una jornada. Etiquetas hoy: '+(R.act?R.act.n:0)+'.'+aviso();
+ var o=Math.max.apply(null,v),c=Math.min.apply(null,v),e=v.reduce(function(a,b){return a+b;},0)/v.length;
+ function L(n,r){return n+': <b>'+dur(P.pend/r)+'</b> (≈ '+hr(P.pend/r)+', a '+f1(r)+')';}
+ return h+'⏱️ '+L('Esperado',e)+'<br>🟢 '+L('Optimista',o)+'<br>🔴 '+L('Conservador',c)+'<br><small>'+basesRitmo(R)+'<br>Ritmo = etiquetas/hora sin contar pausas de más de 30 min.</small>'+aviso();}
+function rPend(f){var P=pend(f);if(!P.tot)return 'No encuentro guías para <b>'+etiq(f)+'</b>.';return 'En <b>'+etiq(f)+'</b>: faltan <b>'+P.pend+'</b> por etiquetar, '+P.hechas+' ya etiquetadas de '+P.tot+' ('+Math.round(P.hechas*100/P.tot)+'%).';}
+function rRitmo(){var R=ritmos();return basesRitmo(R)+(R.act?'<br>Etiquetas en la jornada actual: <b>'+R.act.n+'</b>.':'')+aviso();}
+function rUsers(){
+ var R=ritmos(),m={};R.all.filter(function(e){return e.j===R.jc;}).forEach(function(e){(m[e.u]=m[e.u]||[]).push(e.t);});
+ var ks=Object.keys(m).sort(function(a,b){return m[b].length-m[a].length;});
+ if(!ks.length)return 'Aún no hay etiquetas en la jornada actual ('+R.jc.replace('_',' ')+').';
+ return 'Jornada actual ('+R.jc.replace('_',' ')+'):<table><tr><th>Usuario</th><th>Etiquetas</th><th>Ritmo</th></tr>'+ks.slice(0,8).map(function(u){var s=stats(m[u]);return '<tr><td>'+u.replace(/</g,'&lt;')+'</td><td>'+s.n+'</td><td>'+(s.n>=MIN_N?f1(s.r):'—')+'</td></tr>';}).join('')+'</table><small>El ritmo se muestra desde '+MIN_N+' etiquetas.</small>';}
+function rHist(){
+ var R=ritmos();if(!R.hist.length)return 'No hay jornadas anteriores con al menos '+MIN_N+' etiquetas.'+aviso();
+ var h=R.hist.slice().sort(function(a,b){return b.s.ini-a.s.ini;}).slice(0,8);
+ return 'Últimas jornadas con historial:<table><tr><th>Jornada</th><th>Etiquetas</th><th>Ritmo</th></tr>'+h.map(function(x){return '<tr><td>'+x.j.replace('_',' ')+'</td><td>'+x.s.n+'</td><td>'+f1(x.s.r)+'</td></tr>';}).join('')+'</table>'+aviso();}
+
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function nrm(x){return String(x==null?'':x).toUpperCase().replace(/\s+/g,'');}
+function core(x){return nrm(x).replace(/^RET/,'').replace(/DEV$/,'');}
+function tokensSeg(q){
+ var rs={};(baseDatosRutaNube||[]).forEach(function(i){if(i.ruta)rs[nrm(i.ruta)]=1;});
+ var m=String(q).toUpperCase().match(/[A-Z0-9][A-Z0-9\-_.]{4,}[A-Z0-9]/g)||[],o=[];
+ m.forEach(function(x){if(/\d/.test(x)&&!/^\d{1,2}[-.]\d{1,2}[-.]\d{2,4}$/.test(x)&&!rs[x]&&o.indexOf(x)<0)o.push(x);});
+ return o.slice(0,5);}
+function buscarBase(tk){
+ var t=nrm(tk),c=core(tk),B=baseDatosRutaNube||[];
+ var ex=B.filter(function(i){return nrm(i.seguimiento)===t;});
+ if(!ex.length)ex=B.filter(function(i){return core(i.seguimiento)===c;});
+ if(!ex.length&&c.length>=8)ex=B.filter(function(i){return core(i.seguimiento).indexOf(c)>-1;}).slice(0,3);
+ return ex;}
+function escanesDe(tk){var c=core(tk),seen={},o=[];
+ scans.filter(function(x){return core(x.guia)===c;}).concat(IDXC[c]||[]).forEach(function(x){var k=(x.key||'')+'|'+x.guia+'|'+x.hora+'|'+x.cat;if(seen[k])return;seen[k]=1;o.push(x);});
+ return o;}
+function existe(tk){return buscarBase(tk).length>0||escanesDe(tk).length>0||!!tmsDe(tk);}
+function traza(g,zona){
+ var sc=(IDX[g]||[]).concat(scans.filter(function(s){return s.guia===g;}));
+ var esI=function(s){return s.modo==='IMPRESION_COLD'||(s.cat&&String(s.cat).indexOf('IMPRESO')===0);};
+ var esZ=function(s){return s.modo==='VALIDAR_RUTA'||(!s.modo&&s.zona&&s.zona!=='-'&&!(s.cat&&String(s.cat).indexOf('IMPRESO')===0));};
+ var et=sc.find(esI),ez=sc.slice().reverse().find(esZ);
+ var ap=sc.find(function(s){return typeof CATS_APROBADAS_CS!=='undefined'&&CATS_APROBADAS_CS.indexOf(s.cat)>-1;});
+ var ze=zona&&zona!=='SIN ZONA'?String(zona).toUpperCase():null;
+ return{et:et,ez:ez,ap:ap,ze:ze,ok:(ez&&ze)?String(ez.zona||'').toUpperCase()===ze:null};}
+function fEv(e){return e?'✅ '+esc(e.hora||'')+' · '+esc(e.usuario||'?')+(e._resp?' (respaldo)':''):'⏳ pendiente';}
+function sig(T){
+ if(!T.et)return 'falta <b>etiquetarlo</b>.';
+ if(!T.ez)return 'falta <b>escanearlo en zona</b>'+(T.ze?' '+esc(T.ze):'')+'.';
+ if(T.ok===false)return 'está en la zona <b>'+esc(T.ez.zona)+'</b> y le corresponde <b>'+esc(T.ze)+'</b>: hay que corregirlo.';
+ if(!T.ap)return 'falta <b>aprobarlo</b> en Control de Seguridad.';
+ return 'completo ✅ (etiquetado, escaneado y aprobado).';}
+function rSegOld(tks){
+ return tks.map(function(tk){
+  var rows=buscarBase(tk),h='🔎 <b>'+esc(tk)+'</b><br>';
+  if(rows.length){
+   rows.slice(0,3).forEach(function(i,ix){
+    var T=traza(i.seguimiento,i.zona);
+    if(ix)h+='<br>';
+    h+='Ruta <b>'+esc(i.ruta||'—')+'</b> · '+esc(i.dia||'—')+' · Sec. '+esc(i.secuencia||'—')+' · Zona esperada <b>'+esc(i.zona||'SIN DEFINIR')+'</b>'+(core(i.seguimiento)!==core(tk)||rows.length>1?'<br><small>Guía en la base: '+esc(i.seguimiento)+'</small>':'')+'<br>';
+    h+='🏷️ Etiquetado: '+fEv(T.et)+'<br>📡 Escaneado en zona: '+(T.ez?fEv(T.ez)+' · zona <b>'+esc(T.ez.zona||'-')+'</b>'+(T.ok===true?' ✅ correcta':T.ok===false?' ⚠️ incorrecta':''):'⏳ pendiente')+'<br>✔️ Aprobado: '+fEv(T.ap)+'<br><b>Siguiente paso:</b> '+sig(T);
+   });
+  }else{
+   var e=escanesDe(tk);
+   if(e.length)h+='No está en la Base de Ruta, pero tiene '+e.length+' escaneo(s):<table><tr><th>Categoría</th><th>Ruta</th><th>Zona</th><th>Hora</th><th>Usuario</th></tr>'+e.slice(0,5).map(function(x){return '<tr><td>'+esc(x.cat||'-')+'</td><td>'+esc(x.ruta||'-')+'</td><td>'+esc(x.zona||'-')+'</td><td>'+esc(x.hora||'-')+'</td><td>'+esc(x.usuario||'?')+'</td></tr>';}).join('')+'</table>';
+   else h+='No lo encuentro en la Base de Ruta ni en los escaneos. Revisa que esté bien escrito.';
+  }
+  return h;}).join('<hr style="border:0;border-top:1px solid var(--border,#e2e8f0);margin:8px 0">');}
+var NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10};
+function numTxt(s){s=String(s).replace(',','.');return NUM[s]!=null?NUM[s]:parseFloat(s);}
+function med(a){a=a.slice().sort(function(x,y){return x-y;});var L=a.length;return L?(L%2?a[(L-1)/2]:(a[L/2-1]+a[L/2])/2):null;}
+function nPers(n){var m=n.match(/\b(\d+|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+(personas?|gente|operarios?|etiquetadores?|usuarios?|companeros?|trabajadores?)\b/);return m?Math.round(numTxt(m[1])):null;}
+function plazo(n){
+ var m=n.match(/\ben\s+(\d+(?:[.,]\d+)?|un|una|dos|tres|cuatro|cinco|seis|ocho|diez)\s*(horas?|hrs?|h)\b/);
+ if(m)return{h:numTxt(m[1]),t:'en '+m[1]+' h'};
+ m=n.match(/\ben\s+(\d+)\s*(minutos?|mins?)\b/);if(m)return{h:parseInt(m[1],10)/60,t:'en '+m[1]+' min'};
+ if(/\ben\s+(una\s+)?media\s+hora/.test(n))return{h:0.5,t:'en 30 min'};
+ m=n.match(/(?:antes de las?|a las?|para las?|hasta las?)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?/);
+ if(m){var hh=parseInt(m[1],10),mi=m[2]?parseInt(m[2],10):0,ap=m[3]?m[3].charAt(0):'';
+  if(hh>24||mi>59)return null;
+  var now=new Date(),c=[];
+  if(ap)c.push(ap==='p'&&hh<12?hh+12:(ap==='a'&&hh===12?0:hh));else if(hh<=12){c.push(hh);c.push(hh+12);}else c.push(hh);
+  var best=null;c.forEach(function(H){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),H%24,mi);if(d<=now)d=new Date(d.getTime()+86400000);if(!best||d<best)best=d;});
+  return{h:(best-now)/3600000,t:'antes de las '+String(best.getHours()).padStart(2,'0')+':'+String(mi).padStart(2,'0')};}
+ return null;}
+function porPersona(R){
+ var m={};R.all.forEach(function(e){var k=e.j+'|'+e.u;(m[k]=m[k]||{j:e.j,t:[]}).t.push(e.t);});
+ var pool=[],todos=[];
+ Object.keys(m).forEach(function(k){var s=stats(m[k].t);if(s.n>=MIN_N&&s.r){todos.push(s.r);if(m[k].j.split('_')[1]===R.turno)pool.push(s.r);}});
+ var base=pool.length?pool:todos,now=Date.now(),act={};
+ R.all.forEach(function(e){if(e.j===R.jc&&now-e.t<=3600000)act[e.u]=1;});
+ return{r1:med(base),n:base.length,act:Object.keys(act).length};}
+function rPers(q,f){
+ var n=norm(q);
+ if(!(baseDatosRutaNube||[]).length)return 'No hay Base de Ruta cargada.';
+ var P=pend(f);if(!P.tot)return 'No encuentro guías para <b>'+etiq(f)+'</b> en la Base de Ruta.';
+ if(!P.pend)return '✅ Ya están etiquetadas las '+P.tot+' guías de <b>'+etiq(f)+'</b>.';
+ var R=ritmos(),PP=porPersona(R);
+ if(!PP.r1)return 'Faltan <b>'+P.pend+'</b> guías ('+etiq(f)+'), pero aún no puedo estimar el ritmo por persona: necesito que al menos una persona tenga '+MIN_N+' etiquetas en una jornada.'+aviso();
+ var r1=PP.r1,N=nPers(n),Z=plazo(n);
+ var h='Faltan <b>'+P.pend+'</b> de '+P.tot+' guías ('+etiq(f)+').<br>Ritmo por persona: <b>'+f1(r1)+'</b> (mediana de '+PP.n+' registro'+(PP.n==1?'':'s')+' persona-jornada). Etiquetando ahora: <b>'+PP.act+'</b> persona'+(PP.act==1?'':'s')+'.<br>';
+ function T(k){var t=P.pend/(r1*k);return '<b>'+dur(t)+'</b> (≈ '+hr(t)+')';}
+ function nec(hh){return Math.max(1,Math.ceil(P.pend/(r1*hh)));}
+ if(N>0)h+='👥 Con <b>'+N+'</b> persona'+(N==1?'':'s')+': '+T(N)+'<br>';
+ if(Z&&Z.h>0){var k=nec(Z.h);h+='🎯 Para terminar '+Z.t+(/^en /.test(Z.t)?'':' ('+dur(Z.h)+')')+' necesitas <b>'+k+'</b> persona'+(k==1?'':'s')+'.'+(PP.act?(k<=PP.act?' Con las '+PP.act+' de ahora alcanza.':' Faltarían '+(k-PP.act)+' más.'):'')+'<br>';}
+ if(!N&&!(Z&&Z.h>0)){
+  var mx=Math.max(6,PP.act+1),rows='';
+  for(var k2=1;k2<=mx;k2++){var t=P.pend/(r1*k2);rows+='<tr'+(k2===PP.act?' style="font-weight:800"':'')+'><td>'+k2+(k2===PP.act?' ← ahora':'')+'</td><td>'+dur(t)+'</td><td>≈ '+hr(t)+'</td></tr>';}
+  h+='<table><tr><th>Personas</th><th>Tiempo</th><th>Termina</th></tr>'+rows+'</table>Para terminar en 1 h: <b>'+nec(1)+'</b> · en 2 h: <b>'+nec(2)+'</b> · en 4 h: <b>'+nec(4)+'</b> persona(s).<br>';}
+ return h+'<small>Supone que el ritmo por persona se suma. Si hay pocas impresoras o poco espacio, el resultado real puede ser más lento. Ritmo = etiquetas/hora sin pausas de más de 30 min.</small>'+aviso();}
+var COMO_SEG='Para consultar un seguimiento escríbelo (o pégalo) dentro de la pregunta. Ej.: <i>¿cómo va 1234567890?</i> o <i>estado de ABC123456</i>.<br>Te digo ruta, día, secuencia, zona esperada y si está etiquetado, escaneado en zona y aprobado, con hora y usuario. Si escribes <i>datos de</i> + el código, te muestro todo lo que hay registrado de él. Puedes poner hasta 5 a la vez.';
+var AYUDA='Soy <b>Lepus</b>. Solo leo datos, no modifico nada. Conozco <b>todo el archivo</b>:<br>• <b>un código</b>: <i>datos de 1234567890</i> (tarjeta con TMS, ruta, etiquetado, escaneos y todas las demás fuentes)<br>• <b>etiquetado</b>: cuánto falta, en cuánto termino, con cuántas personas, ritmo, ranking, avance por ruta, pendientes<br>• <b>Avance de Reprogramaciones</b>: <i>¿cómo van las repros?</i> · <i>¿cuánto falta de picking cuarentena?</i> · <i>operarios de repros</i> · <i>inventariados sin base</i><br>• <b>otras fuentes</b>: repros, sender, TMS/GPO (seller, SKU, valor), liquidaciones, no despachado, folios, CD VES, cruces, kardex, cargas…<br>&nbsp;&nbsp;Ej.: <i>cuántas repros hay</i> · <i>guías del seller Maria Reyes</i> · <i>liquidaciones por usuario</i> · <i>no despachado por estado</i><br>• <b>buscar texto</b> en todo: <i>busca Imaco</i><br>• <b>qué contiene</b>: <i>¿qué información tienes?</i><br>• usuarios: <i>¿cuántas etiquetas hizo Ana ayer?</i><br>No leo contraseñas, usuarios del sistema ni mensajes.';
+
+function saludo(){var h=new Date().getHours();return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';}
+var LAB={guia:'Guía',hora:'Hora',usuario:'Usuario',cat:'Categoría',modo:'Modo',dia:'Día',ruta:'Ruta',sec:'Secuencia',bul:'Bultos',ubic:'Ubicación',zona:'Zona',forzado:'Forzado',marca:'Marca',guiaRegistrada:'Guía registrada',seguimiento:'Seguimiento',secuencia:'Secuencia',_loteId:'Lote',_loteFecha:'Fecha de carga'};
+function fval(k,v){if(k==='_loteFecha'&&Number(v)>0)return new Date(Number(v)).toLocaleString('es-PE');if(v===true)return 'Sí';if(v===false)return 'No';if(v!==null&&typeof v==='object'){try{return JSON.stringify(v);}catch(e){return String(v);}}return String(v);}
+function campos(o,orden,skip){
+ var ks=orden.filter(function(k){return k in o;}).concat(Object.keys(o).filter(function(k){return orden.indexOf(k)<0;})),out=[];
+ ks.forEach(function(k){if(skip.indexOf(k)>-1)return;var v=o[k];if(v===''||v==null||v==='-')return;out.push('<b>'+esc(LAB[k]||k)+':</b> '+esc(fval(k,v)));});
+ return out.join(' · ');}
+function rFicha(tks){
+ return tks.map(function(tk){
+  var h=rSeg([tk],''),rows=buscarBase(tk),ev=escanesDe(tk);
+  h+='<br><br>📋 <b>Todos los datos</b>';
+  if(rows.length){h+='<br><u>Base de Ruta</u>';rows.slice(0,3).forEach(function(i){h+='<br>• '+campos(i,['seguimiento','ruta','dia','secuencia','zona'],['key']);});}
+  else h+='<br><u>Base de Ruta</u>: no está.';
+  ev.sort(function(a,b){return parsearHoraAObj(a.hora)-parsearHoraAObj(b.hora);});
+  h+='<br><u>Movimientos ('+ev.length+')</u>';
+  if(!ev.length)h+=': ninguno registrado.';
+  ev.slice(0,20).forEach(function(e,ix){h+='<br>'+(ix+1)+'. '+campos(e,['hora','usuario','cat','modo','dia','ruta','sec','zona','bul','ubic','forzado','marca','guiaRegistrada'],['key','_resp','guia','scanKey'])+(e._resp?' · <i>(respaldo)</i>':'');});
+  if(ev.length>20)h+='<br><small>… y '+(ev.length-20)+' movimientos más.</small>';
+  return h;}).join('<hr style="border:0;border-top:1px solid var(--border,#e2e8f0);margin:8px 0">');}
+function mapasEst(){
+ var et={},zn={},ap={};
+ function ez(s){return s.modo==='VALIDAR_RUTA'||(!s.modo&&s.zona&&s.zona!=='-'&&!(s.cat&&String(s.cat).indexOf('IMPRESO')===0));}
+ function a(s){if(!s||!s.guia)return;var g=s.guia;if(esEtq(s))et[g]=1;if(typeof CATS_APROBADAS_CS!=='undefined'&&CATS_APROBADAS_CS.indexOf(s.cat)>-1)ap[g]=1;}
+ scans.forEach(a);Object.keys(IDX).forEach(function(g){IDX[g].forEach(a);});
+ var vis={};
+ scans.slice().reverse().forEach(function(s){if(s&&s.guia&&ez(s)&&!vis[s.guia]){vis[s.guia]=1;zn[s.guia]=String(s.zona||'').toUpperCase();}});
+ Object.keys(IDX).forEach(function(g){if(vis[g])return;var l=IDX[g];for(var i=l.length-1;i>=0;i--){if(ez(l[i])){zn[g]=String(l[i].zona||'').toUpperCase();break;}}});
+ return{et:et,zn:zn,ap:ap};}
+function agg(f){
+ var M=mapasEst(),B=baseF(f),r={tot:B.length,et:0,zn:0,ap:0,mal:0,sz:0,B:B,M:M};
+ B.forEach(function(i){var g=i.seguimiento,ze=String(i.zona||'').toUpperCase(),def=ze&&ze!=='SIN ZONA';
+  if(M.et[g])r.et++;if(g in M.zn){r.zn++;if(def&&M.zn[g]!==ze)r.mal++;}if(M.ap[g])r.ap++;if(!def)r.sz++;});
+ return r;}
+function pc(a,t){return t?Math.round(a*100/t)+'%':'—';}
+function rEstado(f){
+ var A=agg(f);if(!A.tot)return 'No encuentro guías para <b>'+etiq(f)+'</b> en la Base de Ruta.';
+ var h='📊 <b>'+etiq(f)+'</b><br>Guías en la Base de Ruta: <b>'+A.tot+'</b><br>🏷️ Etiquetadas: <b>'+A.et+'</b> ('+pc(A.et,A.tot)+') · faltan '+(A.tot-A.et)+'<br>📡 Escaneadas en zona: <b>'+A.zn+'</b> ('+pc(A.zn,A.tot)+')<br>✔️ Aprobadas: <b>'+A.ap+'</b> ('+pc(A.ap,A.tot)+')<br>⚠️ En zona incorrecta: <b>'+A.mal+'</b><br>Sin zona definida: '+A.sz;
+ var z={};A.B.forEach(function(i){var k=String(i.zona||'SIN ZONA').toUpperCase(),o=z[k]=z[k]||{t:0,e:0};o.t++;if(A.M.et[i.seguimiento])o.e++;});
+ var zk=Object.keys(z).sort(function(x,y){return z[y].t-z[x].t;});
+ if(zk.length>1)h+='<table><tr><th>Zona esperada</th><th>Guías</th><th>Etiquetadas</th></tr>'+zk.slice(0,10).map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+z[k].t+'</td><td>'+z[k].e+'</td></tr>';}).join('')+'</table>'+(zk.length>10?'<small>y '+(zk.length-10)+' zonas más</small>':'');
+ return h+aviso();}
+function rRutas(f){
+ var B=baseF(f),M=mapasEst(),g={};
+ if(!B.length)return 'No hay Base de Ruta cargada.';
+ B.forEach(function(i){var k=(i.dia||'—')+'|'+(i.ruta||'—'),o=g[k]=g[k]||{d:i.dia||'—',r:i.ruta||'—',t:0,e:0};o.t++;if(M.et[i.seguimiento])o.e++;});
+ var ks=Object.keys(g).sort(function(a,b){return(g[b].t-g[b].e)-(g[a].t-g[a].e);});
+ return 'Avance por ruta (las que más faltan primero):<table><tr><th>Día</th><th>Ruta</th><th>Guías</th><th>Etiq.</th><th>Faltan</th><th>%</th></tr>'+ks.slice(0,15).map(function(k){var o=g[k];return '<tr><td>'+esc(o.d)+'</td><td>'+esc(o.r)+'</td><td>'+o.t+'</td><td>'+o.e+'</td><td>'+(o.t-o.e)+'</td><td>'+pc(o.e,o.t)+'</td></tr>';}).join('')+'</table>'+(ks.length>15?'<small>Mostrando 15 de '+ks.length+' rutas. Añade una ruta para ver el detalle.</small>':'')+aviso();}
+function rLista(f){
+ var et={};scans.forEach(function(s){if(esEtq(s)&&s.guia)et[s.guia]=1;});
+ var P=baseF(f).filter(function(i){return !et[i.seguimiento];});
+ if(!baseF(f).length)return 'No encuentro guías para <b>'+etiq(f)+'</b>.';
+ if(!P.length)return '✅ No falta ninguna guía por etiquetar en <b>'+etiq(f)+'</b>.';
+ P.sort(function(a,b){return String(a.ruta).localeCompare(String(b.ruta),'es',{numeric:true})||(parseFloat(a.secuencia)||0)-(parseFloat(b.secuencia)||0);});
+ return 'Faltan <b>'+P.length+'</b> por etiquetar en '+etiq(f)+'. Primeras '+Math.min(15,P.length)+':<table><tr><th>Seguimiento</th><th>Ruta</th><th>Sec.</th><th>Zona</th></tr>'+P.slice(0,15).map(function(i){return '<tr><td>'+esc(i.seguimiento)+'</td><td>'+esc(i.ruta||'—')+'</td><td>'+esc(i.secuencia||'—')+'</td><td>'+esc(i.zona||'—')+'</td></tr>';}).join('')+'</table>'+(P.length>15?'<small>y '+(P.length-15)+' más. Pide una ruta o día para acotar.</small>':'');}
+function usuarioEn(n){
+ var nm={};scans.forEach(function(s){if(s.usuario)nm[s.usuario]=1;});(RESP||[]).forEach(function(e){if(e.u&&e.u!=='?')nm[e.u]=1;});
+ var us=Object.keys(nm),pal=n.split(/[^a-z0-9]+/).filter(Boolean);
+ var full=us.filter(function(u){var x=norm(u).trim();return x.length>=3&&(' '+n.replace(/[^a-z0-9]+/g,' ')+' ').indexOf(' '+x.replace(/[^a-z0-9]+/g,' ')+' ')>-1;});
+ if(full.length)return full.sort(function(a,b){return b.length-a.length;})[0];
+ var c=us.filter(function(u){return norm(u).split(/[^a-z0-9]+/).some(function(t){return t.length>=3&&!/^(que|los|las|con|por|del|una|uno|dia|hoy|ver|hay|cuanto|ruta)$/.test(t)&&pal.indexOf(t)>-1;});});
+ return c.length===1?c[0]:null;}
+function rUsuario(u,dia){
+ var R=ritmos(),mine=R.all.filter(function(e){return e.u===u;}),hoy=mine.filter(function(e){return e.j===R.jc;}),h='👤 <b>'+esc(u)+'</b><br>';
+ if(dia){var off=dia==='anteayer'?2:dia==='ayer'?1:0,pre=obtenerJornadaLogica(new Date(Date.now()-off*86400000)).split('_')[0],dd=mine.filter(function(e){return e.j.split('_')[0]===pre;});h+='Etiquetas de <b>'+dia+'</b> ('+pre+'): <b>'+dd.length+'</b><br>';}
+ var js={};mine.forEach(function(e){js[e.j]=1;});
+ h+='Etiquetas en la jornada actual ('+R.jc.replace('_',' ')+'): <b>'+hoy.length+'</b>';
+ if(hoy.length>=MIN_N){var s=stats(hoy.map(function(e){return e.t;}));h+=' · ritmo '+f1(s.r);}
+ h+='<br>Etiquetas históricas: <b>'+mine.length+'</b> en '+Object.keys(js).length+' jornada(s)';
+ if(mine.length){var ts=mine.map(function(e){return e.t;}),ult=Math.max.apply(null,ts);h+='<br>Última etiqueta: '+new Date(ult).toLocaleString('es-PE');}
+ var cats={};scans.forEach(function(s){if(s.usuario===u){var c=s.cat||s.modo||'—';cats[c]=(cats[c]||0)+1;}});
+ var ck=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a];});
+ if(ck.length)h+='<br>Registros activos por categoría:<table><tr><th>Categoría</th><th>Cant.</th></tr>'+ck.slice(0,8).map(function(c){return '<tr><td>'+esc(c)+'</td><td>'+cats[c]+'</td></tr>';}).join('')+'</table>';
+ return h+aviso();}
+
+/* ---- comprensión flexible: typos, sinónimos, contexto, varias preguntas a la vez ---- */
+var VOC='termino terminar acabar tiempo tardo faltan pendientes quedan cuantas avance ritmo velocidad personas persona gente operarios etiquetadores trabajadores historial jornadas respaldo quien usuario usuarios rapido mejor ranking lista listar cuales muestrame etiquetadas etiquetar etiqueta etiquetas etiquetado aprobadas aprobar aprobado escaneadas escaneado incorrecta resumen general datos detalle informacion ruta rutas zona dia hoy ayer anteayer hola gracias ayuda seguimiento guia guias codigo total llevo progreso horas minutos picking cuarentena fallo anulado inventariado operarios activos fuentes busca buscar encuentra aparece columnas registros seller productos reprogramaciones sender liquidaciones despachado folios kardex cargas inventario'.split(' ');
+var SYN={acabo:'termino',acabar:'terminar',acabamos:'terminamos',finalizo:'termino',finalizar:'terminar',demoro:'tardo',demoraria:'tardo',demorar:'tardo',demora:'tardo',tardaria:'tardo',restan:'faltan',falta:'faltan',faltaria:'faltan',faltarian:'faltan',quedaron:'quedan',pendiente:'pendientes',cuantos:'cuantas',cuanto:'cuanto',etiquetados:'etiquetadas',etiquetada:'etiquetadas',empleados:'personas',empleado:'persona',compañeros:'gente',companeros:'gente',productividad:'ritmo',rendimiento:'ritmo',porcentaje:'avance',equivocada:'incorrecta',equivocadas:'incorrecta',incorrectas:'incorrecta',listado:'lista',enumera:'lista',dime:'dame',muestra:'muestrame',ensename:'muestrame',aprobadas:'aprobadas',buenas:'buenas',codigos:'codigo',informacion:'informacion',info:'informacion',rapidos:'rapido',veloz:'rapido',eficiente:'rapido'};
+function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i];}for(j=1;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));if(i>1&&j>1&&a.charAt(i-1)===b.charAt(j-2)&&a.charAt(i-2)===b.charAt(j-1))d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}return d[m][n];}
+function protegidos(){var p={};scans.forEach(function(s){if(s.usuario)norm(s.usuario).split(/[^a-z0-9]+/).forEach(function(t){p[t]=1;});});(RESP||[]).forEach(function(e){if(e.u)norm(e.u).split(/[^a-z0-9]+/).forEach(function(t){p[t]=1;});});(baseDatosRutaNube||[]).forEach(function(i){if(i.dia)p[norm(i.dia)]=1;});return p;}
+function canon(n0){
+ var pr=protegidos(),cam=[],vs={};VOC.forEach(function(w){vs[w]=1;});
+ var out=n0.split(/[^a-z0-9ñ]+/).filter(Boolean).map(function(t){
+  if(/\d/.test(t)||t.length<4||pr[t])return t;
+  if(SYN[t]&&SYN[t]!==t){cam.push([t,SYN[t]]);return SYN[t];}
+  if(vs[t])return t;
+  var mx=t.length>=8?2:t.length>=5?1:0,best=null,bd=9;
+  if(mx)VOC.forEach(function(w){if(w.charAt(0)!==t.charAt(0)||Math.abs(w.length-t.length)>mx)return;var d=lev(t,w);if(d<=mx&&d<bd){bd=d;best=w;}});
+  if(best){cam.push([t,best]);return best;}
+  return t;});
+ return{s:out.join(' '),cam:cam};}
+function rJornada(n){
+ var off=/anteayer/.test(n)?2:/ayer/.test(n)?1:0,pre=obtenerJornadaLogica(new Date(Date.now()-off*86400000)).split('_')[0],R=ritmos();
+ var ev=R.all.filter(function(e){return e.j.split('_')[0]===pre;}),nom=off===0?'hoy':off===1?'ayer':'anteayer';
+ if(!ev.length)return 'No encuentro etiquetas de '+nom+' ('+pre+').'+aviso();
+ var t={DIA:0,NOCHE:0},u={};ev.forEach(function(e){t[e.j.split('_')[1]]=(t[e.j.split('_')[1]]||0)+1;u[e.u]=(u[e.u]||0)+1;});
+ var us=Object.keys(u).sort(function(a,b){return u[b]-u[a];});
+ return 'Etiquetas de <b>'+nom+'</b> ('+pre+'): <b>'+ev.length+'</b> (turno día '+t.DIA+' · noche '+t.NOCHE+').<table><tr><th>Usuario</th><th>Etiquetas</th></tr>'+us.slice(0,6).map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+u[k]+'</td></tr>';}).join('')+'</table>'+aviso();}
+var SUG=['¿En cuánto termino de etiquetar?','¿Cuántas faltan?','¿Con cuántas personas termino en 2 horas?','¿Qué ritmo llevo?','¿Quién etiqueta más rápido?','Avance por ruta','Resumen general','Lista de pendientes','Historial de jornadas','¿Cuántas etiquetas hicimos hoy?','Datos de un código (escríbelo)'];
+function sugerir(n){
+ var tk=n.split(' ').filter(function(t){return t.length>3;}),sc=SUG.map(function(s){var c=canon(norm(s)).s.split(' ');var k=0;tk.forEach(function(t){if(c.indexOf(t)>-1)k++;});return{s:s,k:k};}).filter(function(x){return x.k>0;}).sort(function(a,b){return b.k-a.k;}).slice(0,3);
+ var base=sc.length?sc.map(function(x){return x.s;}):SUG.slice(0,3);
+ return 'No estoy seguro de haber entendido 🤔. ¿Quisiste decir…?<br>'+base.map(function(s){return '<button style="margin:3px 4px 0 0;padding:4px 9px;border:1px solid var(--border,#cbd5e1);border-radius:12px;background:var(--bg,#f1f5f9);color:inherit;cursor:pointer;font-size:12px" onclick="agPregunta(this.dataset.q)" data-q="'+esc(s).replace(/"/g,'&quot;')+'">'+esc(s)+'</button>';}).join('')+'<br><small>Escribe <i>ayuda</i> para ver todo lo que sé.</small>';}
+var LAST=null;
+
+function tmsDe(tk){try{return(typeof gpoDe==='function')?gpoDe({guia:tk}):null;}catch(e){return null;}}
+function mon(v){if(v===''||v==null)return '';var x=Number(v);return isNaN(x)?String(v):x.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function dl(pares){return '<dl class="lc-dl">'+pares.map(function(p){return '<dt>'+p[0]+'</dt><dd>'+p[1]+'</dd>';}).join('')+'</dl>';}
+function paso(ic,tit,ev,estado){return '<div class="lc-st '+estado+'">'+ic+' '+tit+'<small>'+(ev?esc(ev.hora||'')+'<br>'+esc(ev.usuario||'?'):'pendiente')+'</small></div>';}
+function ultEsc(tk){var ev=escanesDe(tk);ev.sort(function(a,b){return parsearHoraAObj(b.hora)-parsearHoraAObj(a.hora);});return ev[0]||null;}
+function directa(tk,n,d,rows,u){
+ var s=[];
+ if(/seller|vendedor|tienda/.test(n))s.push('El seller de <b>'+esc(tk)+'</b> es <b>'+esc(d&&d.s||'— (sin dato TMS)')+'</b>.');
+ if(/valor|precio|declarad|cuanto cuesta|monto/.test(n))s.push('Valor declarado: <b>'+esc(d&&mon(d.v)||'— (sin dato TMS)')+'</b>.');
+ if(/producto|sku|articulo|que es|que lleva|contenido|descripcion/.test(n)){var it=d&&d.it||[];s.push(it.length?'Producto: <b>'+esc(it[0][1]||'—')+'</b> (SKU '+esc(it[0][0]||'—')+')'+(it.length>1?' y '+(it.length-1)+' más':'')+'.':'No tengo producto/SKU para esta guía.');}
+ if(/estado tms|estado de la guia|estado del paquete|reingreso/.test(n))s.push('Estado TMS: <b>'+esc(d&&d.e||'— (sin dato TMS)')+'</b>.');
+ if(/zona|ruta|donde|ubicacion|secuencia|dia/.test(n)&&rows.length){var r=rows[0];s.push('Ruta <b>'+esc(r.ruta||'—')+'</b> · '+esc(r.dia||'—')+' · Sec. '+esc(r.secuencia||'—')+' · zona esperada <b>'+esc(r.zona||'SIN DEFINIR')+'</b>.');}
+ if(/quien|usuario|etiquet|hora|cuando/.test(n)&&u){s.push('Último escaneo: <b>'+esc(u.hora||'—')+'</b> por <b>'+esc(u.usuario||'?')+'</b> ('+esc(u.cat||'—')+').');}
+ return s.length?'<div style="margin-bottom:8px">'+s.join('<br>')+'</div>':'';}
+function tarjeta(tk,n){
+ var rows=buscarBase(tk).slice(0,3),d=tmsDe(tk),u=ultEsc(tk),ev=escanesDe(tk);
+ var g=(rows[0]&&rows[0].seguimiento)||(u&&u.guia)||tk;
+ var h='<div class="lc">'+directa(tk,n||'',d,rows,u);
+ h+='<div class="lc-h"><span class="lc-g">Guía '+esc(g)+'</span>'+(d&&d.e?'<span class="lc-chip">'+esc(d.e)+'</span>':'')+'</div>';
+ if(d){
+  h+='<div class="lc-sec">Datos TMS</div>'+dl([['Rastreo TMS',esc(d.r||g)],['Estado TMS',esc(d.e||'—')],['Seller',esc(d.s||'—')],['Valor declarado',esc(mon(d.v)||'—')]]);
+  var it=d.it||[];
+  if(it.length)h+='<table style="width:100%"><tr><th>SKU</th><th>Nombre del producto</th></tr>'+it.slice(0,6).map(function(x){return '<tr><td>'+esc(x[0]||'—')+'</td><td>'+esc(x[1]||'—')+'</td></tr>';}).join('')+'</table>'+(it.length>6?'<div class="lc-sub">y '+(it.length-6)+' productos más</div>':'');
+  if(typeof gpoMatch!=='undefined'&&gpoMatch&&typeof gpoKey==='function'&&gpoMatch[gpoKey(tk)])h+='<div class="lc-sub">✓ Coincidencia conservada.</div>';
+ }else h+='<div class="lc-sub">Sin datos TMS/GPO cargados para esta guía.</div>';
+ if(rows.length){
+  rows.forEach(function(i,ix){
+   var T=traza(i.seguimiento,i.zona);
+   h+='<div class="lc-row"><div class="lc-sec" style="margin-top:0">Base de ruta'+(rows.length>1?' · '+esc(i.seguimiento):'')+'</div>'+dl([['Ruta / Día',esc(i.ruta||'—')+' / '+esc(i.dia||'—')],['Secuencia',esc(i.secuencia||'—')],['Zona esperada','<b>'+esc(i.zona||'SIN DEFINIR')+'</b>']]);
+   h+='<div class="lc-steps">'+paso('🏷️','Etiquetado',T.et,T.et?'lc-ok':'lc-no')+paso('📡','En zona'+(T.ez?' '+esc(T.ez.zona||''):''),T.ez,T.ez?(T.ok===false?'lc-bad':'lc-ok'):'lc-no')+paso('✔️','Aprobado',T.ap,T.ap?'lc-ok':'lc-no')+'</div>';
+   h+='<div class="lc-next"><b>Siguiente paso:</b> '+sig(T)+'</div></div>';});
+ }else if(!d||ev.length){h+='<div class="lc-sub" style="margin-top:6px">No está en la Base de Ruta'+(ev.length?', pero tiene '+ev.length+' escaneo(s).':'.')+'</div>';}
+ if(u)h+='<div class="lc-sec">Último escaneo</div>'+dl([['Ruta / Día',esc(u.ruta||'—')+' / '+esc(u.dia||'—')],['Ubicación / Zona',esc(u.ubic||'—')+' / '+esc(u.zona||'—')],['Categoría',esc(u.cat||'—')],['Fecha / Usuario',esc(u.hora||'—')+' · '+esc(u.usuario||'?')+(u._resp?' (respaldo)':'')]]);
+ return h+'</div>';}
+function rSeg(tks,n){return tks.map(function(tk){return tarjeta(tk,n);}).join('<hr style="border:0;border-top:1px solid var(--border,#e2e8f0);margin:10px 0">');}
+
+/* ===== FUENTES: todo lo que contiene el archivo (solo lectura; sin usuarios, claves ni chat) ===== */
+var COLS_CRUCE=['rastreo','sku','descripcion','en_gpo','forma_entrega','estado','seller','distrito','tienda','oficina'];
+function fmtF(ms){ms=Number(ms);return ms>0?new Date(ms).toLocaleString('es-PE'):'';}
+var GVT={gpoMatch:function(){return typeof gpoMatch!=='undefined'?gpoMatch:null;},gpoBase:function(){return typeof gpoBase!=='undefined'?gpoBase:null;},cargasRutaCache:function(){return typeof cargasRutaCache!=='undefined'?cargasRutaCache:null;},cargasBaseCache:function(){return typeof cargasBaseCache!=='undefined'?cargasBaseCache:null;},db:function(){return typeof db!=='undefined'?db:null;},scansRepro:function(){return typeof scansRepro!=='undefined'?scansRepro:null;},scansSender:function(){return typeof scansSender!=='undefined'?scansSender:null;}};
+function gv(nm){try{return GVT[nm]();}catch(e){return null;}}
+var _tmsC={a:null,b:null,r:[]};
+function tmsRegs(){var gm=gv('gpoMatch')||{},gb=gv('gpoBase')||{};if(_tmsC.a===gm&&_tmsC.b===gb)return _tmsC.r;
+ var o=[],seen={};[gm,gb].forEach(function(m){Object.keys(m).forEach(function(k){if(seen[k])return;seen[k]=1;var d=m[k]||{},it=d.it||[];o.push({rastreo:d.r||k,estado:d.e||'',seller:d.s||'',valor_declarado:d.v,sku:it[0]?it[0][0]:'',producto:it[0]?it[0][1]:'',items:it.length});});});
+ _tmsC={a:gm,b:gb,r:o};return o;}
+function cargasRegs(){var o=[];[['ruta',gv('cargasRutaCache')],['base',gv('cargasBaseCache')]].forEach(function(p){Object.keys(p[1]||{}).forEach(function(k){var c=p[1][k]||{};o.push({tipo:p[0],id:k,usuario:c.usuario||'',fecha:fmtF(c.fecha),archivo:c.nombreArchivo||c.archivo||'',cantidad:c.cantidad});});});return o;}
+function cdvesRegs(){
+ var w=window,fx=[];
+ if(typeof w.cvConsultaCargas==='function')fx.push(w.cvConsultaCargas().then(function(l){return(l||[]).map(function(x){return Object.assign({origen:'carga'},x);});}));
+ if(typeof w.cvConsultaArchivos==='function')fx.push(w.cvConsultaArchivos().then(function(l){return(l||[]).map(function(x){return Object.assign({origen:'archivo guardado'},x);});}));
+ return Promise.all(fx).then(function(a){return[].concat.apply([],a).map(function(x){var o=Object.assign({},x);if(o.fecha)o.fecha=fmtF(o.fecha);return o;});});}
+var FU=[
+ {id:'escaneos',n:'Escaneos actuales',syn:[],live:function(){return scans;},enT:1},
+ {id:'ruta',n:'Base de Ruta',syn:[],live:function(){return baseDatosRutaNube||[];},enT:1},
+ {id:'tms',n:'Datos TMS / GPO (seller, SKU, producto, valor)',syn:['tms','gpo','~seller','~sellers','~sku','~skus','~producto','~productos','~valor declarado'],live:tmsRegs,enT:1},
+ {id:'base',n:'Base de inventario (Reprogramaciones)',syn:['inventario','base de inventario','base general'],live:function(){return gv('db')||[];}},
+ {id:'repros',n:'Reprogramaciones (escaneos)',syn:['repro','repros','reprogramacion','reprogramaciones'],live:function(){return gv('scansRepro')||[];}},
+ {id:'sender',n:'Sender',syn:['sender'],live:function(){return gv('scansSender')||[];}},
+ {id:'cargas',n:'Historial de cargas',syn:['cargas','carga','archivos cargados','archivos subidos','historial de cargas'],live:cargasRegs},
+ {id:'resp_repro',n:'Respaldos de Repros',syn:['respaldos de repros','respaldo de repros'],nodo:'historial_archivado_repros'},
+ {id:'liq',n:'Liquidaciones (respaldos)',syn:['liquidacion','liquidaciones'],nodo:'liquidaciones_backups'},
+ {id:'liq_reg',n:'Liquidaciones registradas',syn:['liquidaciones registradas'],nodo:'liquidaciones_registro'},
+ {id:'nodesp',n:'No despachado',syn:['no despachado','no despachados','despachado','despachados'],nodo:'no_despachado/filas'},
+ {id:'folios',n:'Folios extraídos',syn:['folios','folio','folios extraidos'],nodo:'folios_extraidos_datos'},
+ {id:'cdves',n:'CD VES',syn:['cd ves','cdves'],custom:cdvesRegs},
+ {id:'cruce',n:'Cruce GPO',syn:['cruce','cruces','cruce gpo'],nodo:'cruce_gpo',cols:COLS_CRUCE},
+ {id:'cruce_tms',n:'Cruce TMS',syn:['cruce tms'],nodo:'cruce_tms'},
+ {id:'cruce_il',n:'Cruce IL guardado',syn:['cruce il'],nodo:'datos_cruce_guardados'},
+ {id:'kardex',n:'Kardex Repro',syn:['kardex'],nodo:'kardex_reprog_cargas'},
+ {id:'tms_rep',n:'TMS Repro',syn:['tms repro','tms reprogramaciones'],nodo:'tms_reprog_cargas'},
+ {id:'rev_inv',n:'Revisión de inventario',syn:['revision de inventario','revision inventario'],nodo:'revision_inventario'},
+ {id:'zonas',n:'Zonas cerradas',syn:['zonas cerradas','zona cerrada'],nodo:'zonasCerradasIL'}];
+var ST={};
+function aplanar(v,ruta,out,d){
+ if(v==null||d>7||out.length>250000)return;
+ if(typeof v==='string'){var t=v.trim();if(t.length>1&&(t.charAt(0)==='['||t.charAt(0)==='{')){try{aplanar(JSON.parse(t),ruta,out,d+1);}catch(e){}}return;}
+ if(Array.isArray(v)){
+  if(v.length&&v.every(function(x){return x===null||typeof x!=='object';})){out.push({_ruta:ruta,_arr:v});return;}
+  v.forEach(function(x,i){aplanar(x,ruta+'/'+i,out,d+1);});return;}
+ if(typeof v==='object'){
+  var pr={},has=false,ob=[];
+  Object.keys(v).forEach(function(k){var x=v[k];
+   if(x!==null&&typeof x==='object')ob.push(k);
+   else if(typeof x==='string'&&x.length>40&&(x.charAt(0)==='['||x.charAt(0)==='{'))ob.push(k);
+   else{pr[k]=x;has=true;}});
+  if(has){pr._ruta=ruta;out.push(pr);}
+  ob.forEach(function(k){aplanar(v[k],ruta+'/'+k,out,d+1);});}}
+function normFila(r,f){if(!r._arr)return r;var o={_ruta:r._ruta};r._arr.forEach(function(x,i){o[(f.cols&&f.cols[i])||'col'+(i+1)]=x;});return o;}
+function cloud(){return FU.filter(function(f){return !f.live;});}
+function cargarFuente(f){
+ var S=ST[f.id]=ST[f.id]||{};
+ if(S.estado==='ok'||S.estado==='error')return Promise.resolve();
+ if(S.p)return S.p;
+ S.estado='cargando';
+ var work=(async function(){
+  if(f.custom)return await f.custom();
+  var v=(await rtdb.ref(f.nodo).once('value')).val(),out=[];aplanar(v,f.nodo,out,0);return out.map(function(r){return normFila(r,f);});})();
+ var tout=new Promise(function(_,rj){setTimeout(function(){rj(new Error('tardó demasiado en responder'));},45000);});
+ S.p=Promise.race([work,tout]).then(function(r){S.recs=(r||[]).slice(0,250000);S.estado='ok';S.ix=null;},function(e){S.recs=[];S.estado='error';S.err=(e&&e.message)||String(e);});
+ return S.p;}
+function cargarTodas(){return Promise.all(cloud().map(cargarFuente));}
+function recsDe(f){if(f.live)return f.live()||[];var S=ST[f.id];return(S&&S.recs)||[];}
+function textoDe(r){var a=[];Object.keys(r).forEach(function(k){if(k==='key'||k==='_ruta')return;var x=r[k];if(x==null||x==='')return;a.push(typeof x==='object'?JSON.stringify(x):String(x));});return norm(a.join(' | '));}
+function indice(f){var R=recsDe(f),S=ST[f.id]=ST[f.id]||{};if(S.ixRef!==R||S.ixLen!==R.length||!S.ix){S.ixRef=R;S.ixLen=R.length;S.ix=R.map(textoDe);S.dist=null;S.cols=null;}return S;}
+function buscarEn(fs,needle){var out=[];fs.forEach(function(f){var R=recsDe(f);if(!R.length)return;var S=indice(f),idx=[];for(var i=0;i<S.ix.length;i++)if(S.ix[i].indexOf(needle)>-1)idx.push(i);if(idx.length)out.push({f:f,R:R,idx:idx});});return out;}
+function pretty(k){return k.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ').replace(/^./,function(c){return c.toUpperCase();});}
+function filaHtml(r,max){var ks=Object.keys(r).filter(function(k){var v=r[k];return k!=='key'&&k.charAt(0)!=='_'&&v!==''&&v!=null&&v!=='-';}).slice(0,max||14);
+ return ks.map(function(k){var v=r[k];v=typeof v==='object'?JSON.stringify(v):String(v);if(v.length>70)v=v.slice(0,70)+'…';return '<b>'+esc(pretty(k))+':</b> '+esc(v);}).join(' · ');}
+function columnasDe(f){var S=indice(f);if(S.cols)return S.cols;var c={},R=S.ixRef;R.slice(0,800).forEach(function(r){Object.keys(r).forEach(function(k){if(k!=='key'&&k.charAt(0)!=='_')c[k]=(c[k]||0)+1;});});S.cols=Object.keys(c).sort(function(a,b){return c[b]-c[a];});return S.cols;}
+function distintos(f,col){var S=indice(f);S.dist=S.dist||{};if(S.dist[col]!==undefined)return S.dist[col];var m={},n=0,R=S.ixRef;
+ for(var i=0;i<R.length;i++){var v=R[i][col];if(v==null||v==='')continue;var k=norm(String(v)).replace(/[^a-z0-9ñ]+/g,' ').trim();if(k&&!(k in m)){m[k]=String(v);n++;if(n>2000){S.dist[col]=null;return null;}}}
+ S.dist[col]=m;return m;}
+function fuenteEn(n){var p=' '+n+' ',best=null,bl=0;FU.forEach(function(f){f.syn.forEach(function(s0){var w=s0.charAt(0)==='~',s=w?s0.slice(1):s0,sc=s.length+(w?0:100);if(p.indexOf(' '+s+' ')>-1&&sc>bl){best=f;bl=sc;}});});return best;}
+function nReg(f){var S=ST[f.id];if(f.live)return recsDe(f).length;return S&&S.estado==='ok'?S.recs.length:(S&&S.estado==='error'?'error':null);}
+function rFuentes(){
+ var rows=FU.map(function(f){var c=nReg(f),cols='';if(c!==null&&c!=='error'&&c>0){try{cols=columnasDe(f).slice(0,6).join(', ');}catch(e){}}
+  return '<tr><td>'+esc(f.n)+'</td><td>'+(c===null?'☁ sin leer':c==='error'?'⚠️ no se pudo':Number(c).toLocaleString('es-PE'))+'</td><td><small>'+esc(cols)+'</small></td></tr>';}).join('');
+ var pend=cloud().some(function(f){return !ST[f.id]||!ST[f.id].estado;});
+ return 'Esto es lo que puedo consultar del archivo (solo lectura):<table><tr><th>Fuente</th><th>Registros</th><th>Columnas</th></tr><tr><td>Respaldos de escaneos</td><td>'+(RESP?RESP.length.toLocaleString('es-PE'):'☁ sin leer')+'</td><td><small>guía, hora, usuario, categoría…</small></td></tr>'+rows+'</table>'+(pend?'<button style="margin-top:6px;padding:5px 10px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--bg,#f1f5f9);color:inherit;cursor:pointer;font-weight:700" onclick="agCargarTodo()">☁ Leer todas las fuentes</button><br>':'')+'<small>No leo contraseñas, usuarios del sistema ni mensajes. Pregunta por cualquiera: <i>cuántas repros hay</i>, <i>liquidaciones por usuario</i>, <i>busca Imaco</i>.</small>';}
+function rBuscarTxt(txt,n0){
+ var needle=norm(txt).replace(/\s+/g,' ').trim();
+ if(needle.length<3)return 'Dime qué buscar. Ej.: <i>busca Imaco</i> o <i>dónde aparece el seller María Reyes</i>.';
+ return cargarTodas().then(function(){
+  var res=buscarEn(FU,needle);
+  if(!res.length)return 'No encontré «<b>'+esc(txt)+'</b>» en ninguna fuente ('+FU.length+' revisadas).';
+  var tot=res.reduce(function(a,x){return a+x.idx.length;},0);
+  var h='🔎 «<b>'+esc(txt)+'</b>»: <b>'+tot.toLocaleString('es-PE')+'</b> coincidencias en '+res.length+' fuente(s).<table><tr><th>Fuente</th><th>Coincidencias</th></tr>'+res.map(function(x){return '<tr><td>'+esc(x.f.n)+'</td><td>'+x.idx.length.toLocaleString('es-PE')+'</td></tr>';}).join('')+'</table>';
+  res.sort(function(a,b){return b.idx.length-a.idx.length;}).slice(0,3).forEach(function(x){h+='<div class="lc-sec">'+esc(x.f.n)+'</div>'+x.idx.slice(0,3).map(function(i){return '• '+filaHtml(x.R[i],10);}).join('<br>');});
+  return h;});}
+function seccionOtras(tk){
+ return cargarTodas().then(function(){
+  var c=norm(core(tk)),res=buscarEn(FU.filter(function(f){return !f.enT;}),c),h='<div class="lc-sec">Otras fuentes</div>';
+  if(!res.length)return h+'<div class="lc-sub">No aparece en las demás fuentes ('+FU.filter(function(f){return !f.enT;}).length+' revisadas).</div>';
+  return h+res.map(function(x){return '<div class="lc-row" style="margin-top:4px;padding-top:4px"><b>'+esc(x.f.n)+'</b> · '+x.idx.length+' registro(s)<br>'+x.idx.slice(0,3).map(function(i){return '• '+filaHtml(x.R[i],12);}).join('<br>')+(x.idx.length>3?'<br><small>… y '+(x.idx.length-3)+' más</small>':'')+'</div>';}).join('');});}
+async function rFuente(f,n0,n){
+ await cargarFuente(f);var S=ST[f.id]||{};
+ if(S.estado==='error')return 'No pude leer <b>'+esc(f.n)+'</b>: '+esc(S.err||'error')+'. Revisa los permisos de Firebase.';
+ var R=recsDe(f);if(!R.length)return '<b>'+esc(f.n)+'</b> no tiene registros.';
+ var cols=columnasDe(f),Sx=indice(f),pad=' '+n0.replace(/[^a-z0-9ñ]+/g,' ')+' ',filt=[],usadas={};
+ function mencion0(c){var nc=norm(c.replace(/([a-z])([A-Z])/g,'$1 $2')).replace(/_/g,' ');if(n.indexOf(nc)>-1)return true;return nc.split(' ').some(function(t){return t.length>=4&&(' '+n+' ').indexOf(' '+t+' ')>-1;});}
+ var gpre=/\bpor\b|segun|agrup|cada|distribu|ranking|top/.test(n)?cols.filter(mencion0)[0]:null;
+ var synTxt=' '+f.syn.map(function(x){return x.replace(/^~/,'');}).join(' ')+' '+norm(f.n)+' ';
+ cols.forEach(function(c){if(c===gpre)return;var d=distintos(f,c);if(!d)return;var best=null;Object.keys(d).forEach(function(k){if(k.length>=3&&pad.indexOf(' '+k+' ')>-1&&synTxt.indexOf(' '+k+' ')<0&&(!best||k.length>best.length))best=k;});if(best){filt.push({c:c,k:best,v:d[best]});usadas[c]=1;}});
+ var idx=[];for(var i=0;i<R.length;i++){var ok=true;for(var j=0;j<filt.length;j++){var x=R[i][filt[j].c];if(x==null||norm(String(x)).replace(/[^a-z0-9ñ]+/g,' ').trim()!==filt[j].k){ok=false;break;}}if(ok)idx.push(i);}
+ var h='📂 <b>'+esc(f.n)+'</b>'+(filt.length?' · '+filt.map(function(x){return esc(pretty(x.c))+' = <b>'+esc(x.v)+'</b>';}).join(', '):'')+': <b>'+idx.length.toLocaleString('es-PE')+'</b> registro'+(idx.length===1?'':'s')+(filt.length?' de '+R.length.toLocaleString('es-PE'):'')+'.';
+ function mencion(c){var nc=norm(c.replace(/([a-z])([A-Z])/g,'$1 $2')).replace(/_/g,' ');if(n.indexOf(nc)>-1)return true;return nc.split(' ').some(function(t){return t.length>=4&&(' '+n+' ').indexOf(' '+t+' ')>-1;});}
+ var gcol=null;if(/\bpor\b|segun|agrup|cada|distribu|ranking|top/.test(n))gcol=cols.filter(function(c){return !usadas[c]&&mencion(c);})[0]||null;
+ var ncol=null;if(/total|suma|sumar|promedio|valor|monto|importe|precio/.test(n)){ncol=cols.filter(function(c){return mencion(c)&&idx.slice(0,50).some(function(i){return R[i][c]!==''&&!isNaN(Number(R[i][c]));});})[0]||null;}
+ if(gcol){var m={};idx.forEach(function(i){var v=R[i][gcol];v=(v==null||v==='')?'(vacío)':String(v);m[v]=(m[v]||0)+1;});var ks=Object.keys(m).sort(function(a,b){return m[b]-m[a];});
+  h+='<table><tr><th>'+esc(pretty(gcol))+'</th><th>Registros</th></tr>'+ks.slice(0,12).map(function(k){return '<tr><td>'+esc(k.slice(0,60))+'</td><td>'+m[k].toLocaleString('es-PE')+'</td></tr>';}).join('')+'</table>'+(ks.length>12?'<small>y '+(ks.length-12)+' valores más</small>':'');}
+ else if(ncol){var s=0,c=0;idx.forEach(function(i){var x=Number(R[i][ncol]);if(!isNaN(x)&&R[i][ncol]!==''){s+=x;c++;}});h+='<br>'+esc(pretty(ncol))+': suma <b>'+s.toLocaleString('es-PE',{maximumFractionDigits:2})+'</b>'+(c?' · promedio <b>'+(s/c).toLocaleString('es-PE',{maximumFractionDigits:2})+'</b>':'')+' ('+c+' valores).';}
+ else if(idx.length){h+='<br>'+idx.slice(0,5).map(function(i){return '• '+filaHtml(R[i],10);}).join('<br>')+(idx.length>5?'<br><small>… y '+(idx.length-5).toLocaleString('es-PE')+' más. Pide «por» + una columna para agrupar.</small>':'');}
+ h+='<br><small>Columnas: '+esc(cols.slice(0,12).join(', '))+(cols.length>12?'…':'')+'</small>';
+ return h;}
+
+/* ===== Avance de Reprogramaciones (mismo cálculo que el panel de la pantalla principal) ===== */
+function repData(){try{return(typeof obtenerDatosVistaRepros==='function')?obtenerDatosVistaRepros({}):null;}catch(e){return null;}}
+function pctR(g){return g.programado>0?Math.min(100,g.escaneado*100/g.programado):(g.escaneado>0?100:0);}
+function rOperRepro(){
+ var rs=gv('scansRepro')||[],ahora=Date.now(),V=12*3600000,A=15*60000,por={};
+ rs.forEach(function(r){var ts=Number(r.timestamp)||0;if(!ts||ahora-ts>V)return;var u=String(r.usuario||'SIN USUARIO').toUpperCase(),o=por[u]=por[u]||{c:{},p:ts,l:ts,k:{}};o.c[limpiarTexto(r.codigo)]=1;if(ts<o.p)o.p=ts;if(ts>o.l)o.l=ts;var c=r.resultado==='INVENTARIADO'?'INVENTARIADO':(r.categoria||'OTRO');o.k[c]=(o.k[c]||0)+1;});
+ var L=Object.keys(por).map(function(u){var o=por[u],n=Object.keys(o.c).length,h=Math.max(0.25,(o.l-o.p)/3600000);return{u:u,n:n,act:(ahora-o.l)<=A,l:o.l,r:n/h,k:o.k};}).sort(function(a,b){return(b.act-a.act)||(b.n-a.n);});
+ if(!L.length)return '👥 Nadie ha escaneado Reprogramaciones en las últimas 12 horas.';
+ var act=L.filter(function(x){return x.act;}).length;
+ function hace(ms){var m=Math.floor(ms/60000);return m<1?'ahora':m<60?'hace '+m+' min':'hace '+Math.floor(m/60)+' h '+(m%60)+' min';}
+ return '👥 Operarios escaneando Reprogramaciones · últimas 12 h: <b>'+act+'</b> activo'+(act===1?'':'s')+' (escaneó hace ≤ 15 min).<table><tr><th>Usuario</th><th>Escaneos</th><th>Estado</th><th>Ritmo</th></tr>'+L.slice(0,10).map(function(x){return '<tr title="'+esc(Object.keys(x.k).map(function(c){return c+': '+x.k[c];}).join(' · '))+'"><td>'+esc(x.u)+'</td><td>'+x.n+'</td><td>'+(x.act?'🟢 trabajando':'⚪ '+hace(ahora-x.l))+'</td><td>'+x.r.toFixed(0)+'/h</td></tr>';}).join('')+'</table>';}
+function rRepros(n0,n){
+ var D=repData();if(!D)return 'No pude leer el avance de Reprogramaciones (el módulo no está disponible en esta página).';
+ var G=Object.keys(D.grupos).map(function(k){return D.grupos[k];}),inv=D.inventariados||[];
+ if(/operari|activo|trabajando|escaneando|quien|usuario/.test(n))return rOperRepro();
+ if(/inventariad|sin base/.test(n)){
+  if(!inv.length)return 'No hay inventariados sin base en Reprogramaciones.';
+  return '📦 <b>'+inv.length+'</b> inventariado(s) sin base en Reprogramaciones.<table><tr><th>Código</th><th>Hora</th><th>Usuario</th></tr>'+inv.slice(0,10).map(function(r){return '<tr><td>'+esc(r.codigo||'—')+'</td><td>'+esc(r.hora||fmtF(r.timestamp)||'—')+'</td><td>'+esc(r.usuario||'—')+'</td></tr>';}).join('')+'</table>'+(inv.length>10?'<small>y '+(inv.length-10)+' más</small>':'');}
+ var tP=0,tE=0,tF=0;G.forEach(function(g){tP+=g.programado;tE+=g.escaneado;tF+=g.faltante;});
+ var pg=tP>0?Math.min(100,tE*100/tP):(tE>0?100:0);
+ var pal=n0.split(/[^a-z0-9]+/).filter(Boolean),best=0,sel=[];
+ G.forEach(function(g){var tk=norm(g.ruta).split(/[^a-z0-9]+/).filter(function(w){return w.length>=4;}),sc=tk.filter(function(w){return pal.indexOf(w)>-1;}).length;g._sc=sc;if(sc>best)best=sc;});
+ if(best>0)sel=G.filter(function(g){return g._sc===best;});
+ var cab='🔄 <b>Avance de Reprogramaciones</b>'+(inv.length?' · '+inv.length+' inventariado(s) sin base':'')+'<br>';
+ if(sel.length){
+  return cab+sel.map(function(g){var p=pctR(g),h='<b>'+g.cfg.icon+' '+esc(g.ruta)+'</b>: programados <b>'+g.programado+'</b> · escaneados <b>'+g.escaneado+'</b> · faltantes <b>'+g.faltante+'</b> · avance <b>'+p.toFixed(0)+'%</b>';
+   if(/falt|pendiente|cuales|lista|que guias|codigos/.test(n)){h+=g.faltante?'<br>Faltan estas guías'+(g.faltante>20?' (primeras 20)':'')+':<br><small>'+g.faltantesGuias.slice(0,20).map(esc).join(' · ')+'</small>':'<br>✅ No falta ninguna.';}
+   else{var ult=g.escaneados.slice().sort(function(a,b){return(Number(b.timestamp)||0)-(Number(a.timestamp)||0);}).slice(0,5);if(ult.length)h+='<br>Últimos escaneos:<table><tr><th>Código</th><th>Hora</th><th>Usuario</th></tr>'+ult.map(function(r){return '<tr><td>'+esc(r.codigo||'—')+'</td><td>'+esc(r.hora||'—')+'</td><td>'+esc(r.usuario||'—')+'</td></tr>';}).join('')+'</table>';}
+   return h;}).join('<hr style="border:0;border-top:1px solid var(--border,#e2e8f0);margin:8px 0">');}
+ if(!G.length)return cab+'Sin datos de Reprogramaciones todavía.';
+ G.sort(function(a,b){return(pctR(a)-pctR(b))||(b.faltante-a.faltante);});
+ var op=G.length?'':'';
+ var h=cab+'Programados <b>'+tP+'</b> · Escaneados <b>'+tE+'</b> · Faltantes <b>'+tF+'</b> · Avance <b>'+pg.toFixed(0)+'%</b><table><tr><th>Categoría / ruta</th><th>Prog.</th><th>Esc.</th><th>Falt.</th><th>Avance</th></tr>'+G.map(function(g){return '<tr><td>'+g.cfg.icon+' '+esc(g.ruta)+'</td><td>'+g.programado+'</td><td>'+g.escaneado+'</td><td>'+g.faltante+'</td><td>'+pctR(g).toFixed(0)+'%</td></tr>';}).join('')+'</table>';
+ var rs=gv('scansRepro')||[],ahora=Date.now(),us={};rs.forEach(function(r){var ts=Number(r.timestamp)||0;if(ts&&ahora-ts<=900000)us[String(r.usuario||'').toUpperCase()]=1;});
+ var na=Object.keys(us).length;
+ h+='👥 '+(na?'<b>'+na+'</b> operario'+(na===1?'':'s')+' escaneando ahora.':'Nadie ha escaneado Reprogramaciones en los últimos 15 min.')+' <small>Pregunta «operarios de repros» para el detalle.</small>';
+ return h;}
+async function cargar(force){
+ if(RESP&&!force)return;RESPEST='cargando';
+ try{var r=(await rtdb.ref('historial_archivado').once('value')).val()||{},o=[];
+  var ix={};Object.keys(r).sort().forEach(function(k){var d=(r[k]||{}).datos;if(d){var arr=Object.keys(d).map(function(x){return d[x];});arr.forEach(function(sc){if(sc&&sc.guia){var c=Object.assign({},sc);c._resp=true;(ix[c.guia]=ix[c.guia]||[]).push(c);}});o=o.concat(evs(arr));}});
+  RESP=o;IDX=ix;IDXC={};Object.keys(ix).forEach(function(g){var c=core(g);IDXC[c]=(IDXC[c]||[]).concat(ix[g]);});RESPEST='ok';}catch(e){RESP=null;IDX={};IDXC={};RESPEST='error';}}
+async function responder(q,w){
+ var n0=norm(q),cn=canon(n0),n=cn.s,f=filtro(q),tk=tokensSeg(q),notas=[];
+ cn.cam.forEach(function(c){if(c[0]!==c[1])notas.push('«'+c[0]+'» → «'+c[1]+'»');});
+ function nota(extra){var a=(extra||[]).concat(notas.length?['entendí '+notas.slice(0,3).join(', ')]:[]);return a.length?'<br><small>🧠 '+a.join(' · ')+'</small>':'';}
+ if(tk.length){await cargar();var hay=tk.some(existe);
+  var card=null;
+  if(hay&&/dato|detalle|todo|toda|informacion|info\b|ficha|movimiento|historial|que paso|completo/.test(n))card=rFicha(tk)+aviso();
+  else if(hay||!/termin|tiempo|acab|tard|falt|pendiente|quedan|cuantas|avance|ritmo|persona|gente|operari|quien|historial/.test(n))card=rSeg(tk,n)+aviso();
+  if(card!==null){if(w)w.innerHTML=card+'<div class="lc-sub">⏳ Buscando también en las demás fuentes…</div>';
+   var otras='';try{otras=await seccionOtras(tk[0]);}catch(e){otras='';}
+   return card+otras;}}
+ if(/^\W*(hola|holi|ola|hey|buenas|buenos|buen dia|buena tarde|buena noche|saludos)\W*$/.test(n))return saludo()+' 👋 ¿En qué te ayudo?';
+ if(/^\W*(gracias|muchas gracias|ok gracias|listo gracias)\W*$/.test(n))return '¡De nada! 🐇';
+ if(/como te llamas|tu nombre|quien eres|que eres/.test(n))return 'Soy <b>Lepus</b>, el agente de etiquetado. Solo leo datos, no modifico nada.';
+ if(/ayuda|que puedes|que sabes|que haces|comandos/.test(n))return AYUDA;
+ if(/fuente|que contiene|que informacion|que datos|que hay en el archivo|que modulos|que manejas|todo lo que sabes|catalogo|que puedes consultar/.test(n))return rFuentes();
+ var repW=/repro|reprogramacion|inventariad|sin base/.test(n),avW=/avance|falt|programad|escaneados|porcentaje|progreso|categoria|inventariad|sin base|operari|activo|trabajando|como va|como van|cuanto falta|estado|resumen/.test(n);
+ var grpW=false;try{var DD=repData();if(DD&&/picking|cuarentena|fallo|anulad|entrega/.test(n)){var pl=n0.split(/[^a-z0-9]+/);grpW=Object.keys(DD.grupos).some(function(k){return norm(DD.grupos[k].ruta).split(/[^a-z0-9]+/).some(function(w){return w.length>=4&&pl.indexOf(w)>-1;});});}}catch(e){}
+ if((repW&&avW&&!/\bpor (zona|ruta|usuario|dia|categoria)\b/.test(n))||(grpW&&avW)){LAST={ids:['repro'],f:f};return rRepros(n0,n);}
+ var bq=n0.match(/(?:busca|buscar|encuentra|encontrar|donde aparece|aparece|menciona|mencionan)\s+(.+)/);
+ if(bq){var nd=bq[1].replace(/\b(en|todo|todas|las|los|el|la|de|del|fuentes|archivo|el archivo|todos)\b/g,' ').replace(/\s+/g,' ').trim();if(nd)return await rBuscarTxt(nd,n0);}
+ await cargar();
+ var fx=fuenteEn(n);if(fx&&!/^\W*(ayuda)\W*$/.test(n)){LAST={ids:['fuente'],fx:fx,f:f};return await rFuente(fx,n0,n);}
+ var us=usuarioEn(n0);
+ if(us&&!/ranking|mas rapido|quien etiqueta/.test(n)){LAST={ids:['user'],us:us,f:f};var dm=n.match(/\b(anteayer|ayer|hoy)\b/);return rUsuario(us,dm?dm[1]:null)+nota();}
+ var I=[
+  {id:'pers',lab:'personas necesarias',t:/persona|gente|operari|etiquetador|trabajador|companer/.test(n)||!!nPers(n),r:function(f){return rPers(q,f);}},
+  {id:'hist',lab:'historial',t:/historial|jornadas|respaldo/.test(n),r:function(){return rHist();}},
+  {id:'users',lab:'ranking de usuarios',t:/quien|usuario|rapid|mejor|ranking/.test(n),r:function(){return rUsers();}},
+  {id:'lista',lab:'lista de pendientes',t:/lista|listar|cuales|muestrame|dame las/.test(n)&&/falt|pendiente|sin etiquetar/.test(n),r:function(f){return rLista(f);}},
+  {id:'rutas',lab:'avance por ruta',t:/por ruta|cada ruta|todas las rutas|avance de rutas|avance por ruta/.test(n),r:function(f){return rRutas(f);}},
+  {id:'estado',lab:'resumen',t:/aprobar|aprobad|aprobacion|escanead|zona incorrecta|zona equivocada|mal ubicad|resumen|general|dato|detalle|informacion|total de guias|cuantas guias hay|cuantos registros/.test(n)&&!/termin|tiempo|ritmo/.test(n),r:function(f){return rEstado(f);}},
+  {id:'jornada',lab:'etiquetas por día',t:/\b(hoy|ayer|anteayer)\b/.test(n)&&/etiqueta|cuantas|hicimos|hice|llevo|hizo/.test(n),r:function(){return rJornada(n);}},
+  {id:'eta',lab:'tiempo para terminar',t:/termin|tiempo|acab|tard/.test(n),r:function(f){return rEta(f);}},
+  {id:'ritmo',lab:'ritmo',t:/ritmo|velocidad|por hora/.test(n),r:function(){return rRutmoSafe();}},
+  {id:'pend',lab:'pendientes',t:/falt|pendiente|quedan|cuantas|avance|llevo|progreso|etiquetad/.test(n),r:function(f){return rPend(f);}}];
+ function rRutmoSafe(){return rRitmo();}
+ var DROP={pers:['eta','ritmo','pend'],eta:['ritmo','pend'],users:['ritmo'],estado:['pend'],lista:['pend'],rutas:['pend'],hist:['ritmo'],jornada:['pend']};
+ var hit=I.filter(function(x){return x.t;}),ids=hit.map(function(x){return x.id;});
+ hit=hit.filter(function(x){return !ids.some(function(o){return o!==x.id&&DROP[o]&&DROP[o].indexOf(x.id)>-1;});}).slice(0,2);
+ var extra=[];
+ if(!hit.length){
+  var hasEnt=f.r.length||f.d.length||(f.z&&f.z.length)||nPers(n)||plazo(n)||(LAST&&LAST.ids[0]==='fuente'&&n.split(' ').length<=6);
+  if(LAST&&hasEnt){
+   var ff=(f.r.length||f.d.length||(f.z&&f.z.length))?f:(LAST.f||f);
+   if(LAST.ids[0]==='user')return rUsuario(LAST.us)+nota(['seguí con tu pregunta anterior']);
+   if(LAST.ids[0]==='fuente')return await rFuente(LAST.fx,n0,n)+nota(['seguí con tu pregunta anterior']);
+   var FIL=['pers','eta','pend','lista','rutas','estado'],ant=LAST.ids.filter(function(i){return FIL.indexOf(i)>-1;});if(!ant.length&&(ff.r.length||ff.d.length||(ff.z&&ff.z.length)))ant=['pend'];
+   hit=I.filter(function(x){return ant.indexOf(x.id)>-1;});f=ff;extra.push('seguí con tu pregunta anterior');}
+  else if(/seguimiento|guia|folio|rastreo|codigo/.test(n))return COMO_SEG;
+  else return sugerir(n)+nota();}
+ LAST={ids:hit.map(function(x){return x.id;}),f:f};
+ var out=[];for(var k=0;k<hit.length;k++){out.push(await hit[k].r(f));}
+ if(hit.length>1)extra.push('respondí '+hit.map(function(x){return x.lab;}).join(' + '));
+ return out.join('<hr style="border:0;border-top:1px solid var(--border,#e2e8f0);margin:8px 0">')+nota(extra);}
+var IMG_HEAD='data:image/jpeg;base64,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',IMG_FULL='data:image/jpeg;base64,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';
+function add(c,h,t){var l=document.getElementById('agLog'),d=document.createElement('div');d.className='ag-m '+c;if(t)d.textContent=h;else d.innerHTML=h;
+ if(c==='ag-a'){var r=document.createElement('div');r.className='ag-row';var im=document.createElement('img');im.className='ag-av';im.alt='';im.src=IMG_HEAD;r.appendChild(im);r.appendChild(d);l.appendChild(r);}else l.appendChild(d);
+ l.scrollTop=l.scrollHeight;return d;}
+window.agAbrir=function(){document.getElementById('agBox').style.display='flex';var l=document.getElementById('agLog');if(!l.children.length){var w0=add('ag-a','<div style="display:flex;gap:12px;align-items:center"><img alt="" src="'+IMG_FULL+'" style="width:64px;border-radius:10px;flex:none"><div>'+saludo()+' 👋 Soy <b>Lepus</b>. ¿En qué te ayudo?</div></div>');var av0=w0.parentNode.querySelector('.ag-av');if(av0)av0.style.display='none';var c=document.getElementById('agChips');['¿En cuánto termino de etiquetar?','¿Con cuántas personas termino en 2 horas?','¿Cuántas faltan?','Avance por ruta','Resumen general','¿Qué ritmo llevo?','¿Quién etiqueta más rápido?','Historial de jornadas','¿Cómo va el avance de Reprogramaciones?','¿Qué información tienes?'].forEach(function(t){var b=document.createElement('button');b.textContent=t;b.onclick=function(){agPregunta(t);};c.appendChild(b);});}document.getElementById('agInp').focus();};
+window.agCargarTodo=async function(){var w=add('ag-a','⏳ Leyendo todas las fuentes…');await cargar();await cargarTodas();w.innerHTML=rFuentes();};
+window.agCerrar=function(){document.getElementById('agBox').style.display='none';};
+window.agRecargar=async function(){var w=add('ag-a','Leyendo respaldos…');await cargar(true);w.innerHTML=RESPEST==='ok'?'✅ Respaldos leídos: '+(RESP.length)+' etiquetas históricas.':'⚠️ No pude leer los respaldos.';};
+window.agPregunta=async function(q){add('ag-u',q,1);var w=add('ag-a','…');try{w.innerHTML=await responder(q,w);}catch(e){w.textContent='Error: '+e.message;}var L=document.getElementById('agLog'),R=w.parentNode;L.scrollTop=(R.offsetHeight>L.clientHeight-20)?Math.max(0,R.offsetTop-8):1e9;};
+window.agEnviar=function(){var i=document.getElementById('agInp'),q=i.value.trim();if(!q)return;i.value='';agPregunta(q);};
+})();
+</script>
+<!-- ===== FIN AGENTE DE ETIQUETADO ===== -->
+
 </body>
 </html>

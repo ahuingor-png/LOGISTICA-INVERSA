@@ -5956,6 +5956,17 @@
     let usuariosPermitidos = {};
     let reglasDinamicas = {};
     let usuarioActivo = "";
+
+    // Actualiza un registro de escaneos_compartidos SOLO si todavía existe.
+    // Evita "registros fantasma": un update() sobre una clave borrada/archivada
+    // por otro equipo la recrea con campos sueltos (sin guía ni usuario => "@?").
+    function updateSiExiste(key, datos) {
+        const ref = rtdb.ref("escaneos_compartidos/" + key);
+        return ref.once("value").then(sn => {
+            if (!sn.exists() || !sn.child("guia").exists()) return false;
+            return ref.update(datos).then(() => true);
+        });
+    }
     let duplicadoKey = null;
     let registrosFiltradosConsultaGlobal = [];
     let seleccionConsultaSet = new Set();
@@ -7337,7 +7348,11 @@
                 actualizacion.validadoPor = usuarioActivo;
                 actualizacion.horaValidacion = obtenerFechaYHoraActual();
             }
-            rtdb.ref("escaneos_compartidos/" + pendiente.key).update(actualizacion).then(() => {
+            updateSiExiste(pendiente.key, actualizacion).then((ok) => {
+                if (ok === false) {
+                    mostrarModalRutaAlert('warning', '⚠️ REGISTRO YA NO EXISTE', 'El registro fue eliminado o archivado por otro usuario. Vuelve a escanear el folio.', 3500);
+                    return;
+                }
                 emitirSonidoCoincidenciaRuta();
                 document.getElementById('dispLast').textContent = val;
                 if (document.getElementById('dispLastDesk')) document.getElementById('dispLastDesk').textContent = val;
@@ -7614,14 +7629,14 @@
         if (retirar) {
             const { total, escaneados } = leerProgresoBultosCS(registro);
             const nuevoTotal = Math.max(escaneados, 1);
-            rtdb.ref("escaneos_compartidos/" + key).update({
+            updateSiExiste(key, {
                 bul: nuevoTotal,
                 bultosValidados: nuevoTotal,
                 cat: registro.cat === "RUTEO IL" ? "APROBADO" : "APROBADO MULTIFOLIOS",
                 validadoPor: usuarioActivo,
                 horaValidacion: obtenerFechaYHoraActual(),
                 bultoRetiradoForzado: true
-            }).then(finalizarFila);
+            }).then(() => finalizarFila());
         } else {
             finalizarFila();
         }
@@ -8733,6 +8748,8 @@
             scans = [];
             snapshot.forEach((child) => {
                 let node = child.val();
+                // Ignorar registros fantasma (sin guía): nodos incompletos que no deben mostrarse ni contarse
+                if (!node || typeof node !== 'object' || node.guia == null || String(node.guia).trim() === '') return;
                 node.key = child.key;
                 scans.unshift(node);
             });
@@ -14190,7 +14207,7 @@
 
     function actualizarRegistro() {
         if (duplicadoKey) {
-            rtdb.ref("escaneos_compartidos/" + duplicadoKey).update({
+            updateSiExiste(duplicadoKey, {
                 bul: parseInt(document.getElementById('modBultos').value) || 1,
                 ubic: document.getElementById('modUbic').value.toUpperCase(),
                 zona: document.getElementById('modZona').value.toUpperCase(),

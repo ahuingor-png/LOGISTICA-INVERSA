@@ -1087,6 +1087,9 @@
         .hc2 .hc-del:hover { background:rgba(239,68,68,0.22); }
 
         /* ===== TRAZABILIDAD DE RUTA (pantalla dedicada dentro del admin) ===== */
+        #modalTrazabilidad .tzf-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        #modalTrazabilidad .tzf-l { display: flex; flex-direction: column; font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: var(--text-muted); gap: 2px; }
+        #modalTrazabilidad .tzf-l input { width: 120px; padding: 4px 6px; font-size: 11px; font-weight: 600; text-transform: none; color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
         #modalTrazabilidad .modal-content { padding: 0; background: var(--bg); overflow: hidden; }
         .traza-header { position: sticky; top: 0; z-index: 5; background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 14px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); flex-shrink: 0; }
         .traza-header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -3195,6 +3198,7 @@
 
             <button class="btn-header btn-search-admin" id="btnConsultarAdmin" onclick="abrirModalConsulta();">🔍 Consultar Registros</button>
             <button class="btn-header" id="btnTrazabilidad" onclick="abrirModalTrazabilidad();">🧭 Trazabilidad de Ruta</button>
+            <button class="btn-header" id="btnCuadre" onclick="abrirModalCuadre();">📑 Tracking</button>
             <button class="btn-header" id="btnCruceIL" onclick="abrirModalCruceIL();">🔀 Cruce de Datos IL</button>
             <button class="btn-header" id="btnNoDespachado" onclick="abrirModalNoDespachado();">📋 Observaciones en ruta</button>
             <button class="btn-header" id="btnCargosManuales" onclick="abrirModalCargosManuales();" title="Abrir panel de Cargos Manuales">📥 Cargos Manuales</button>
@@ -3391,6 +3395,7 @@
             <button class="btn-header" id="btnUsuariosOnlineDesk" style="display:flex; padding: 8px 12px; font-size: 12px; justify-content: space-between; align-items:center;" onclick="abrirModalUsuariosOnline();">👥 Usuarios en Línea <span id="badgeOnlineCount" style="background:rgba(255,255,255,0.25); padding:1px 7px; border-radius:10px; font-size:10px;">0</span></button>
             <button class="btn-header btn-search-admin" id="btnConsultarAdminDesk" onclick="abrirModalConsulta();" style="display:flex; padding: 8px 12px; font-size: 12px;">🔍 Consultar Registros</button>
             <button class="btn-header" id="btnTrazabilidadDesk" onclick="abrirModalTrazabilidad();" style="display:flex; padding: 8px 12px; font-size: 12px;">🧭 Trazabilidad de Ruta</button>
+            <button class="btn-header" id="btnCuadreDesk" onclick="abrirModalCuadre();" style="display:flex; padding: 8px 12px; font-size: 12px;">📑 Tracking</button>
             <button class="btn-header" id="btnLiberarZonasDesk" onclick="abrirModalLiberarZonasCS();" style="display:none; padding: 8px 12px; font-size: 12px;">🔓 Liberar Zonas (PL)</button>
             <button class="btn-header" id="btnLiquidacionDesk" onclick="abrirModalLiquidacionLQ();" style="display:none; padding: 8px 12px; font-size: 12px;">💸 Liquidación</button>
             <button class="btn-header" id="btnCruceILDesk" onclick="abrirModalCruceIL();" style="display:flex; padding: 8px 12px; font-size: 12px;">🔀 Cruce de Datos IL</button>
@@ -4966,7 +4971,8 @@
                 Por cada seguimiento de la Base de Ruta: si fue <b>etiquetado</b>, si fue <b>escaneado en su zona</b> (la que le corresponde según su ruta) y si fue <b>aprobado</b>, con hora y usuario de cada evento.
             </div>
 
-            <input type="text" id="inpBusquedaTrazabilidad" class="traza-search" oninput="renderizarTrazabilidad()" placeholder="Buscar por Guía, Ruta, Día o Zona...">
+            <input type="text" id="inpBusquedaTrazabilidad" class="traza-search" style="padding:6px 10px; font-size:12px; max-width:320px; text-align:left;" oninput="renderizarTrazabilidad()" placeholder="Buscar por Guía, Ruta, Día o Zona...">
+            <div class="tzf-row"><label class="tzf-l">Folio<input type="text" id="tzf_folio" placeholder="Filtrar..." autocomplete="off" oninput="renderizarTrazabilidad()"></label><label class="tzf-l">Día<input type="text" id="tzf_dia" placeholder="Ej: V" autocomplete="off" oninput="renderizarTrazabilidad()"></label><label class="tzf-l">Ruta<input type="text" id="tzf_ruta" placeholder="Ej: 204" autocomplete="off" oninput="renderizarTrazabilidad()"></label><label class="tzf-l">Sec.<input type="text" id="tzf_sec" placeholder="Filtrar..." autocomplete="off" oninput="renderizarTrazabilidad()"></label><label class="tzf-l">🏷️ Etiquetado<input type="text" id="tzf_etq" placeholder="Sí / No / usuario" autocomplete="off" oninput="renderizarTrazabilidad()"></label><label class="tzf-l">📦 Últ. inventario<input type="text" id="tzf_inv" placeholder="Sin / fecha / usuario" autocomplete="off" oninput="renderizarTrazabilidad()"></label><label class="tzf-l">🛍️ Producto<input type="text" id="tzf_prod" placeholder="Filtrar..." autocomplete="off" oninput="renderizarTrazabilidad()"></label></div>
 
             <div class="traza-filtros">
                 <label><input type="checkbox" id="chkTrazaSoloIncompletos" onchange="renderizarTrazabilidad()"> Solo incompletos</label>
@@ -5113,6 +5119,54 @@
         </div>
         
         <div class="history-list" id="contenedorListaBase"></div>
+    </div>
+</div>
+
+<!-- ===== TRACKING TIPO CUADRE: folios de la Base de Ruta pendientes de anclar en CD VES, con etiquetado y último inventario ===== -->
+<style>
+    #modalCuadre .modal-content { padding: 0; background: var(--bg); overflow: hidden; }
+    #modalCuadre .cuadre-body { padding: 14px 16px 30px; overflow: auto; flex: 1; }
+    #modalCuadre table.cuadre-t { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    #modalCuadre .cuadre-t th { position: sticky; top: 0; background: var(--card-bg); text-align: left; padding: 9px 10px; font-size: 10.5px; font-weight: 900; text-transform: uppercase; color: var(--text-muted); border-bottom: 2px solid var(--border); white-space: nowrap; }
+    #modalCuadre .cuadre-t td { padding: 8px 10px; border-top: 1px solid var(--border); vertical-align: top; }
+    #modalCuadre .cuadre-t td.mono { font-family: monospace; font-weight: 800; }
+    #modalCuadre .cuadre-cf { display: block; width: 100%; margin-top: 5px; padding: 4px 6px; font-size: 11px; font-weight: 600; text-transform: none; color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; box-sizing: border-box; }
+    #modalCuadre .cuadre-cf:focus { outline: none; border-color: #3f8862; }
+    #modalCuadre .cuadre-meta { display: block; font-size: 10px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+</style>
+<div id="modalCuadre" class="modal" style="z-index: 8100;">
+    <div class="modal-content">
+        <div class="traza-header">
+            <div class="traza-header-top">
+                <h4>📑 Tracking</h4>
+                <button class="traza-back-btn" onclick="cerrarModalCuadre()">← Volver al Panel</button>
+            </div>
+            <input type="text" id="inpBusquedaCuadre" class="traza-search" style="padding:6px 10px; font-size:12px; max-width:320px; text-align:left; margin-top:8px;" oninput="renderizarCuadre()" onkeyup="renderizarCuadre()" autocomplete="off" placeholder="Buscar folio, ruta o día...">
+            <div class="traza-filtros">
+                <div class="custom-filter-wrapper">
+                    <button class="custom-filter-btn" id="filtroCuadreDiaBtn" onclick="toggleDateDropdown('filtroCuadreDiaMenu', event)">📅 Día (Todos) ▼</button>
+                    <div class="custom-filter-menu" id="filtroCuadreDiaMenu"></div>
+                </div>
+                <div class="custom-filter-wrapper">
+                    <button class="custom-filter-btn" id="filtroCuadreRutaBtn" onclick="toggleDateDropdown('filtroCuadreRutaMenu', event)">🚚 Ruta (Todas) ▼</button>
+                    <div class="custom-filter-menu" id="filtroCuadreRutaMenu"></div>
+                </div>
+                <div class="custom-filter-wrapper">
+                    <button class="custom-filter-btn" id="filtroCuadreEtiqBtn" onclick="toggleDateDropdown('filtroCuadreEtiqMenu', event)">🏷️ Etiquetado (Todos) ▼</button>
+                    <div class="custom-filter-menu" id="filtroCuadreEtiqMenu"></div>
+                </div>
+                <button class="custom-filter-btn" style="background:rgba(239,68,68,0.1); color:#b2453f; border-color:rgba(239,68,68,0.3);" onclick="limpiarFiltrosCuadre()">🧹 Limpiar</button>
+                <button class="custom-filter-btn" onclick="descargarCuadre()">⬇️ Excel</button>
+                <div class="traza-pills" id="resumenCuadre"></div>
+            </div>
+        </div>
+        <div class="cuadre-body">
+            <table class="cuadre-t">
+                <thead><tr><th>Folio<input type="text" class="cuadre-cf" id="cqf_folio" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th><th>Día<input type="text" class="cuadre-cf" id="cqf_dia" placeholder="Ej: V" autocomplete="off" oninput="renderizarCuadre()"></th><th>Ruta<input type="text" class="cuadre-cf" id="cqf_ruta" placeholder="Ej: 204" autocomplete="off" oninput="renderizarCuadre()"></th><th>Sec.<input type="text" class="cuadre-cf" id="cqf_sec" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th><th>🏷️ Etiquetado<input type="text" class="cuadre-cf" id="cqf_etq" placeholder="Sí / No / usuario" autocomplete="off" oninput="renderizarCuadre()"></th><th>📦 Último inventario<input type="text" class="cuadre-cf" id="cqf_inv" placeholder="Fecha, usuario, PL..." autocomplete="off" oninput="renderizarCuadre()"></th><th>🛍️ Producto<input type="text" class="cuadre-cf" id="cqf_prod" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th></tr></thead>
+                <tbody id="cuadreTbody"></tbody>
+            </table>
+            <div class="traza-empty" id="cuadreFoot" style="margin-top:10px;"></div>
+        </div>
     </div>
 </div>
 
@@ -13364,6 +13418,7 @@
             if (!datosUsuario || !datosUsuario.permisos || !(datosUsuario.permisos.trazabilidad || datosUsuario.permisos.consultar)) return;
         }
         document.getElementById('inpBusquedaTrazabilidad').value = "";
+        document.querySelectorAll('#modalTrazabilidad .tzf-l input').forEach(i => i.value = '');
         document.getElementById('chkTrazaSoloIncompletos').checked = false;
         document.getElementById('chkTrazaSoloZonaIncorrecta').checked = false;
         document.getElementById('modalTrazabilidad').style.display = 'flex';
@@ -13441,6 +13496,7 @@
         actualizarEtiquetaMultiSelect('filtroTrazaAprobMenu', 'filtroTrazaAprobBtn', '✅ Aprobado');
         document.getElementById('chkTrazaSoloIncompletos').checked = false;
         document.getElementById('chkTrazaSoloZonaIncorrecta').checked = false;
+        document.querySelectorAll('#modalTrazabilidad .tzf-l input').forEach(i => i.value = '');
         renderizarTrazabilidad();
     }
 
@@ -13500,20 +13556,38 @@
             return;
         }
 
+        const idxCuadre = cuadreIndice();
         let items = baseDatosRutaNube.map(i => {
             const guia = i.seguimiento || "S/G";
             const t = calcularTrazabilidadGuia(guia, i.zona);
-            return { base: i, guia, t };
+            const inv = idxCuadre.inv[cuadreNorm(guia)] || null;
+            let prod = '';
+            try { const d = gpoDe({ guia }); if (d && d.it) prod = d.it.map(x => x[1] || x[0]).filter(Boolean).join(' | '); } catch (e) {}
+            return { base: i, guia, t, inv, prod };
         });
 
         if (q) {
-            items = items.filter(({ base, guia }) =>
-                guia.toUpperCase().includes(q) ||
-                (base.ruta && String(base.ruta).toUpperCase().includes(q)) ||
-                (base.dia && String(base.dia).toUpperCase().includes(q)) ||
-                (base.zona && String(base.zona).toUpperCase().includes(q))
-            );
+            // Varias búsquedas separadas por coma/espacio; si coincide exacto con una ruta, día o zona filtra solo esa
+            const toks = q.split(/[\s,;]+/).filter(Boolean);
+            const exactos = new Set();
+            baseDatosRutaNube.forEach(b => { ['ruta', 'dia', 'zona', 'secuencia'].forEach(c => { if (b[c]) exactos.add(String(b[c]).toUpperCase()); }); });
+            items = items.filter(({ base, guia }) => toks.some(t => {
+                if (exactos.has(t)) return ['ruta', 'dia', 'zona', 'secuencia'].some(c => base[c] && String(base[c]).toUpperCase() === t);
+                const tn = t.replace(/^RET/, '').replace(/DEV$/, '') || t;
+                return guia.toUpperCase().includes(tn) || cuadreNorm(guia).includes(tn);
+            }));
         }
+        // Filtros por encabezado (mismos que Tracking)
+        const nq = (v) => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+        const cf = (id, sep) => nq((document.getElementById(id) || {}).value || '').split(sep).map(x => x.trim()).filter(Boolean);
+        const cFolio = cf('tzf_folio', /[,;\s]+/), cDia = cf('tzf_dia', /[,;\s]+/), cRutaC = cf('tzf_ruta', /[,;\s]+/), cSecC = cf('tzf_sec', /[,;\s]+/), cProd = cf('tzf_prod', /[,;]+/), cEtqC = cf('tzf_etq', /[,;]+/), cInvC = cf('tzf_inv', /[,;]+/);
+        if (cFolio.length) items = items.filter(({ guia }) => cFolio.some(t => nq(guia).includes(t.replace(/^RET/, '').replace(/DEV$/, '') || t)));
+        if (cDia.length) items = items.filter(({ base }) => cDia.some(t => nq(base.dia).startsWith(t)));
+        if (cRutaC.length) items = items.filter(({ base }) => cRutaC.some(t => nq(base.ruta) === t));
+        if (cSecC.length) items = items.filter(({ base }) => cSecC.some(t => nq(base.secuencia).includes(t)));
+        if (cProd.length) items = items.filter(({ prod }) => cProd.some(t => (t === 'SIN' || t === 'NO') ? !prod : nq(prod).includes(t)));
+        if (cEtqC.length) items = items.filter(({ t: tt }) => cEtqC.some(x => x === 'SI' ? tt.etiquetado : x === 'NO' ? !tt.etiquetado : (tt.etiquetado && nq((tt.etiquetadoHora || '') + ' ' + (tt.etiquetadoUsuario || '')).includes(x))));
+        if (cInvC.length) items = items.filter(({ inv }) => cInvC.some(x => (x === 'SIN' || x === 'NO') ? !inv : x === 'SI' ? !!inv : (inv && nq((inv.hora || '') + ' ' + (inv.usuario || '') + ' ' + (inv.ubic || '') + ' ' + (inv.zona || '')).includes(x))));
         if (soloIncompletos) {
             items = items.filter(({ t }) => !(t.etiquetado && t.escaneadoZona && t.aprobado));
         }
@@ -13571,7 +13645,7 @@
             ? `<span class="traza-ok">✅ ${textoOk}</span>`
             : `<span class="traza-pend">⏳ ${textoFalta}</span>`;
 
-        cont.innerHTML = items.slice(0, 200).map(({ base, guia, t }) => {
+        cont.innerHTML = items.slice(0, 200).map(({ base, guia, t, inv, prod }) => {
             const zonaEsperada = base.zona && base.zona !== "SIN ZONA" ? base.zona : "SIN DEFINIR";
             let zonaBadge = '';
             let zonaMalClass = '';
@@ -13609,10 +13683,171 @@
                         ${chip(t.aprobado, 'Aprobado', 'Sin aprobar')}
                         <span class="traza-meta">${t.aprobado ? `${t.aprobadoHora || '-'} · ${t.aprobadoUsuario || '-'}${t.aprobadoResp ? ' · 📦 respaldo' : ''}` : ''}</span>
                     </div>
+                    <div class="traza-fila">
+                        ${inv ? `<span class="traza-ok">📦 Último inventario</span>` : `<span class="traza-pend">⏳ Sin inventario</span>`}
+                        <span class="traza-meta">${inv ? `${inv.hora || '-'} · ${inv.usuario || '-'}${inv.ubic ? ' · ' + inv.ubic : ''}${inv.zona && inv.zona !== '-' ? ' · ' + inv.zona : ''}` : ''}</span>
+                    </div>
+                    ${prod ? `<div class="traza-fila"><span style="font-weight:800;">🛍️ Producto</span><span class="traza-meta" style="max-width:70%;">${String(prod).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</span></div>` : ''}
                 </div>
             `;
         }).join('') + (items.length > 200 ? `<div class="traza-empty" style="margin-top:0;">Mostrando 200 de ${items.length} — usa el buscador para acotar.</div>` : '');
     }
+
+
+    // =====================================================================
+    // TRACKING TIPO CUADRE
+    // Base de Ruta (lo que debería estar) vs. cargas de CD VES (lo anclado).
+    // Lista los folios que NO están anclados y muestra si tuvieron etiquetado
+    // y cuándo fue su último inventario (escaneos en vivo + respaldos).
+    // =====================================================================
+    let cuadreFilas = [];
+
+    function cuadreNorm(g) { return String(g == null ? '' : g).trim().toUpperCase().replace(/^RET/, '').replace(/DEV$/, '').replace(/[^A-Z0-9]/g, ''); }
+    function cuadreEsEtiq(s) { return s.modo === 'IMPRESION_COLD' || (s.cat && String(s.cat).startsWith('IMPRESO')); }
+    // Mismo criterio que Revisión de inventario: se omiten validaciones de ruta, impresiones y CD VES
+    function cuadreEsInv(s) {
+        const modo = String(s.modo || ''), c = String(s.cat || '').toUpperCase();
+        if (modo === 'VALIDAR_RUTA' || modo === 'CONTROL_SEGURIDAD_MANUAL' || modo === 'IMPRESION_COLD' || modo === 'CD_VES') return false;
+        if (!modo && c.indexOf('RUTEO IL') === 0) return false;
+        if (c.indexOf('IMPRESO') === 0) return false;
+        if (c.replace(/[^A-Z0-9]/g, '').indexOf('CDVES') !== -1) return false;
+        return true;
+    }
+    // Índices guía -> último evento. "scans" viene del más nuevo al más viejo; los respaldos, del más viejo al más nuevo.
+    function cuadreIndice() {
+        const etq = {}, inv = {};
+        const poner = (s) => {
+            const k = cuadreNorm(s.guia); if (!k) return;
+            if (cuadreEsEtiq(s)) { if (!etq[k]) etq[k] = s; }
+            else if (cuadreEsInv(s)) { if (!inv[k]) inv[k] = s; }
+        };
+        scans.forEach(poner);
+        Object.keys(trazaRespaldosIdx || {}).forEach(g => (trazaRespaldosIdx[g] || []).slice().reverse().forEach(poner));
+        return { etq, inv };
+    }
+
+    function cuadreCalcular() {
+        const ci = window.cvCuadreAnclados ? window.cvCuadreAnclados() : { set: new Set(), filas: 0, metas: 0, cargando: false };
+        const { etq, inv } = cuadreIndice();
+        const vistos = new Set(), out = [];
+        baseDatosRutaNube.forEach(b => {
+            const k = cuadreNorm(b.seguimiento);
+            if (!k || vistos.has(k)) return;
+            vistos.add(k);
+            if (ci.set.has(k)) return; // ya anclado
+            let prod = ''; try { const d = gpoDe({ guia: b.seguimiento }); if (d && d.it) prod = d.it.map(i => i[1] || i[0]).filter(Boolean).join(' | '); } catch (e) {}
+            out.push({ folio: b.seguimiento, prod, dia: String(b.dia || '').toUpperCase(), ruta: String(b.ruta || '').toUpperCase(), sec: String(b.secuencia || ''), etq: etq[k] || null, inv: inv[k] || null });
+        });
+        out.sort((a, b) => a.ruta.localeCompare(b.ruta) || String(a.sec).localeCompare(String(b.sec), undefined, { numeric: true }) || a.folio.localeCompare(b.folio));
+        return { filas: out, ci };
+    }
+
+    function poblarFiltrosCuadre() {
+        const dias = new Set(), rutas = new Set();
+        baseDatosRutaNube.forEach(i => { if (i.dia) dias.add(String(i.dia).toUpperCase()); if (i.ruta) rutas.add(String(i.ruta).toUpperCase()); });
+        poblarMenuMultiSelect('filtroCuadreDiaMenu', 'filtroCuadreDiaBtn', dias, '📅 Día', renderizarCuadre);
+        poblarMenuMultiSelect('filtroCuadreRutaMenu', 'filtroCuadreRutaBtn', rutas, '🚚 Ruta', renderizarCuadre);
+        poblarMenuMultiSelect('filtroCuadreEtiqMenu', 'filtroCuadreEtiqBtn', ['SÍ', 'NO'], '🏷️ Etiquetado', renderizarCuadre);
+    }
+    function limpiarFiltrosCuadre() {
+        [['filtroCuadreDiaMenu', 'filtroCuadreDiaBtn', '📅 Día'], ['filtroCuadreRutaMenu', 'filtroCuadreRutaBtn', '🚚 Ruta'], ['filtroCuadreEtiqMenu', 'filtroCuadreEtiqBtn', '🏷️ Etiquetado']].forEach(([m, b, t]) => {
+            document.querySelectorAll(`#${m} input[type="checkbox"]`).forEach(c => c.checked = false);
+            actualizarEtiquetaMultiSelect(m, b, t);
+        });
+        document.getElementById('inpBusquedaCuadre').value = '';
+        document.querySelectorAll('#modalCuadre .cuadre-cf').forEach(i => i.value = '');
+        renderizarCuadre();
+    }
+
+    function cuadreFiltradas() {
+        const r = cuadreCalcular();
+        const q = document.getElementById('inpBusquedaCuadre').value.trim().toUpperCase();
+        const fDia = leerJornadasSeleccionadas('filtroCuadreDiaMenu'), fRuta = leerJornadasSeleccionadas('filtroCuadreRutaMenu'), fEtq = leerJornadasSeleccionadas('filtroCuadreEtiqMenu');
+        let f = r.filas;
+        if (q) {
+            // Varias búsquedas a la vez separadas por coma, espacio o salto de línea; busca en folio, ruta, día, sec., usuario y ubicación
+            const toks = q.split(/[\s,;]+/).filter(Boolean);
+            const exactos = new Set();
+            r.filas.forEach(x => { exactos.add(x.ruta); exactos.add(x.dia); exactos.add(String(x.sec).toUpperCase()); });
+            f = f.filter(x => toks.some(t => {
+                if (exactos.has(t)) return x.ruta === t || x.dia === t || String(x.sec).toUpperCase() === t;
+                const tn = t.replace(/^RET/, '').replace(/DEV$/, '') || t;
+                return String(x.folio).toUpperCase().includes(tn) || cuadreNorm(x.folio).includes(tn) || (x.etq && String(x.etq.usuario || '').toUpperCase().includes(t)) || (x.inv && (String(x.inv.usuario || '') + ' ' + String(x.inv.ubic || '')).toUpperCase().includes(t));
+            }));
+        }
+        // Filtros por encabezado de columna
+        const nq = (v) => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+        const cf = (id, sep) => nq((document.getElementById(id) || {}).value || '').split(sep).map(t => t.trim()).filter(Boolean);
+        const cFolio = cf('cqf_folio', /[,;\s]+/), cDia = cf('cqf_dia', /[,;\s]+/), cRuta = cf('cqf_ruta', /[,;\s]+/), cSec = cf('cqf_sec', /[,;\s]+/), cEtq = cf('cqf_etq', /[,;]+/), cInv = cf('cqf_inv', /[,;]+/), cProd = cf('cqf_prod', /[,;]+/);
+        if (cFolio.length) f = f.filter(x => cFolio.some(t => nq(x.folio).includes(t.replace(/^RET/, '').replace(/DEV$/, '') || t)));
+        if (cProd.length) f = f.filter(x => cProd.some(t => (t === 'SIN' || t === 'NO') ? !x.prod : nq(x.prod).includes(t)));
+        if (cDia.length) f = f.filter(x => cDia.some(t => nq(x.dia).startsWith(t)));
+        if (cRuta.length) f = f.filter(x => cRuta.some(t => nq(x.ruta) === t));
+        if (cSec.length) f = f.filter(x => cSec.some(t => nq(x.sec).includes(t)));
+        if (cEtq.length) f = f.filter(x => cEtq.some(t => t === 'SI' ? !!x.etq : t === 'NO' ? !x.etq : (x.etq && nq((x.etq.hora || '') + ' ' + (x.etq.usuario || '')).includes(t))));
+        if (cInv.length) f = f.filter(x => cInv.some(t => (t === 'SIN' || t === 'NO') ? !x.inv : t === 'SI' ? !!x.inv : (x.inv && nq((x.inv.hora || '') + ' ' + (x.inv.usuario || '') + ' ' + (x.inv.ubic || '') + ' ' + (x.inv.zona || '')).includes(t))));
+        if (fDia.length) f = f.filter(x => fDia.includes(x.dia));
+        if (fRuta.length) f = f.filter(x => fRuta.includes(x.ruta));
+        if (fEtq.length) f = f.filter(x => fEtq.includes(x.etq ? 'SÍ' : 'NO'));
+        return { filas: f, ci: r.ci };
+    }
+
+    function renderizarCuadre() {
+        const esc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const { filas, ci } = cuadreFiltradas();
+        cuadreFilas = filas;
+        const conEtq = filas.filter(x => x.etq).length, conInv = filas.filter(x => x.inv).length;
+        document.getElementById('resumenCuadre').innerHTML = `
+            <span class="traza-pill total">${filas.length} pendientes de anclar</span>
+            <span class="traza-pill ok">${conEtq} etiquetados</span>
+            <span class="traza-pill warn">${filas.length - conEtq} sin etiquetar</span>
+            <span class="traza-pill total">${conInv} con inventario</span>
+            ${trazaRespaldosEstado === 'cargando' ? '<span class="traza-pill total">🔄 cargando respaldos...</span>' : ''}`;
+        const foot = document.getElementById('cuadreFoot');
+        const tb = document.getElementById('cuadreTbody');
+        if (!baseDatosRutaNube.length) { tb.innerHTML = ''; foot.textContent = 'No hay registros en la Base de Ruta.'; return; }
+        if (!ci.filas) {
+            tb.innerHTML = '';
+            foot.textContent = (ci.cargando || ci.metas) ? '🔄 Cargando las cargas de CD VES...' : 'Aún no hay cargas de CD VES: sin ellas no se puede saber qué está anclado. Súbelas en el apartado CD VES.';
+            return;
+        }
+        if (!filas.length) { tb.innerHTML = ''; foot.textContent = document.getElementById('inpBusquedaCuadre').value.trim() ? 'Sin resultados: ese folio no está pendiente (ya aparece anclado en CD VES o no está en la Base de Ruta).' : 'Sin folios pendientes con estos filtros.'; return; }
+        tb.innerHTML = filas.slice(0, 500).map(x => `<tr>
+            <td class="mono">${esc(x.folio)}</td><td>${esc(x.dia || 'S/P')}</td><td>${esc(x.ruta || 'SIN PROG.')}</td><td>${esc(x.sec)}</td>
+            <td>${x.etq ? `<span class="traza-ok">✅ Sí</span><span class="cuadre-meta">${esc(x.etq.hora || '-')} · ${esc(x.etq.usuario || '-')}</span>` : '<span class="traza-pend">⏳ No</span>'}</td>
+            <td>${x.inv ? `<b>${esc(x.inv.hora || '-')}</b><span class="cuadre-meta">${esc(x.inv.usuario || '-')}${x.inv.ubic ? ' · ' + esc(x.inv.ubic) : ''}${x.inv.zona && x.inv.zona !== '-' ? ' · ' + esc(x.inv.zona) : ''}</span>` : '<span class="traza-pend">Sin inventario</span>'}</td>
+            <td>${x.prod ? esc(x.prod) : '<span class="cuadre-meta">—</span>'}</td>
+        </tr>`).join('');
+        foot.textContent = filas.length > 500 ? `Mostrando 500 de ${filas.length} — filtra por día o ruta para acotar. El Excel incluye todos.` : '';
+    }
+
+    function descargarCuadre() {
+        if (!cuadreFilas.length) { alert('No hay folios para descargar con estos filtros.'); return; }
+        const datos = cuadreFilas.map(x => ({
+            'Folio': x.folio, 'Día': x.dia, 'Ruta': x.ruta, 'Sec.': x.sec,
+            'Etiquetado': x.etq ? 'SÍ' : 'NO', 'Etiquetado (hora)': x.etq ? (x.etq.hora || '') : '', 'Etiquetado (usuario)': x.etq ? (x.etq.usuario || '') : '',
+            'Último inventario': x.inv ? (x.inv.hora || '') : '', 'Inventario (usuario)': x.inv ? (x.inv.usuario || '') : '', 'Inventario (ubicación)': x.inv ? (x.inv.ubic || '') : '', 'Producto': x.prod || ''
+        }));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(datos), 'Pendientes de anclar');
+        XLSX.writeFile(wb, 'Tracking_cuadre_' + new Date().toLocaleDateString().replace(/\//g, '-') + '.xlsx');
+    }
+
+    function abrirModalCuadre() {
+        if (!esAdmin()) {
+            let du = Object.values(usuariosPermitidos).find(u => u.nombre.toLowerCase() === usuarioActivo.toLowerCase());
+            if (!du || !du.permisos || !(du.permisos.trazabilidad || du.permisos.consultar)) return;
+        }
+        document.getElementById('inpBusquedaCuadre').value = '';
+        document.querySelectorAll('#modalCuadre .cuadre-cf').forEach(i => i.value = '');
+        document.getElementById('modalCuadre').style.display = 'flex';
+        poblarFiltrosCuadre();
+        window.__cuadreAlCambiar = () => { const m = document.getElementById('modalCuadre'); if (m && m.style.display === 'flex') renderizarCuadre(); };
+        if (window.cvCuadrePedir) window.cvCuadrePedir();
+        renderizarCuadre();
+        if (trazaRespaldosEstado !== 'listo' && trazaRespaldosEstado !== 'cargando') cargarRespaldosTrazabilidad().then(() => window.__cuadreAlCambiar());
+    }
+    function cerrarModalCuadre() { document.getElementById('modalCuadre').style.display = 'none'; }
 
     function abrirModalBaseAdmin() {
         if (!esAdmin()) {
@@ -21748,6 +21983,8 @@
         actividad: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
         capas:     '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
         papelera:  '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+        tracking:  '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+        inventario:'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
         notas:     '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
         carpeta:   '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>'
     };
@@ -21756,7 +21993,7 @@
         btnVerBaseRutaAdminDesk:'camion', btnVistaGlobalDesk:'globo', btnUsuariosOnlineDesk:'usuarios',
         btnConsultarAdminDesk:'buscar', btnTrazabilidadDesk:'ruta', btnLiberarZonasDesk:'candado',
         btnLiquidacionDesk:'billete',
-        btnCruceILDesk:'cruce', btnNoDespachadoDesk:'notas', btnCargosManualesDesk:'descarga', btnVistaReprosDesk:'sync', btnVistaSenderDesk:'sender', btnVistaCDVESDesk:'camion',
+        btnCruceILDesk:'cruce', btnNoDespachadoDesk:'notas', btnCargosManualesDesk:'descarga', btnVistaReprosDesk:'sync', btnVistaSenderDesk:'sender', btnVistaCDVESDesk:'camion', btnCuadreDesk:'tracking', btnRevisionInvDesk:'inventario',
         btnConfigImpresoraDesk:'impresora', btnEtiquetasLibresDesk:'qr', btnAdminPanelDesk:'ajustes',
         btnGrupoPanelesDesk:'barras', btnDashboardInicioMenuDesk:'tablero', btnVerDetalleHoraMenuDesk:'reloj',
         btnProductividadPausasMenuDesk:'actividad', btnDashboardGeneralMenuDesk:'capas',
@@ -23135,6 +23372,7 @@
         var n = cvDatosPedidos ? cvFilas.length : Object.keys(cvMetas).reduce(function (a, id) { return a + (cvMetas[id].filas || 0); }, 0);
         ['badgeCDVESMenu', 'badgeCDVESDesk'].forEach(function (id) { var e = $(id); if (e) e.textContent = n; });
         cvxBadge();
+        if (window.__cuadreAlCambiar) { try { window.__cuadreAlCambiar(); } catch (e) {} }
     }
 
     var CV_DROP_TXT = 'Elige el Excel o <b>arrástralo a esta ventana</b>. Cada archivo se suma a las cargas anteriores.';
@@ -24240,6 +24478,18 @@
     caEscuchar();
 
     // Arrastrar y soltar sobre el cuadro de carga
+    /* Puente para "Tracking tipo cuadre": rastreos anclados (en alguna carga y sin fecha de desanclaje por rastreo) */
+    window.cvCuadreAnclados = function () {
+        var set = new Set();
+        cvFilas.forEach(function (f) {
+            var k = cvxRastreo(f).replace(/^RET/, '').replace(/DEV$/, '').replace(/[^A-Z0-9]/g, '');
+            if (!k) return;
+            if (cvVal(f, 'fechaDeDesanclajePorRastreo')) return;
+            set.add(k);
+        });
+        return { set: set, filas: cvFilas.length, metas: Object.keys(cvMetas).length, cargando: Object.keys(cvBajando).length > 0 };
+    };
+    window.cvCuadrePedir = function () { cvDatosPedidos = true; if (cvxNubeOk()) cvBajarFaltantes(false); };
     document.addEventListener('DOMContentLoaded', function () {
         var d = document.querySelector('#modalCDVES .vr-shell'); if (!d) return;
         ['dragenter', 'dragover'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.preventDefault(); d.classList.add('drag'); }); });
@@ -25484,6 +25734,14 @@ setInterval(function () {
 .lc-next{margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(61,90,128,.12);font-size:12px}
 .lc-sub{font-size:11px;opacity:.8;margin-top:4px}
 .lc-row{border-top:1px dashed var(--border,#cbd5e1);margin-top:8px;padding-top:6px}
+.lc-fh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.lc-fh span{font-size:10px;font-weight:800;padding:1px 8px;border-radius:10px;background:rgba(61,90,128,.14)}
+.lc-rec{margin-top:6px;padding:6px 8px;border:1px solid var(--border,#cbd5e1);border-left:3px solid #3f8862;border-radius:8px;background:var(--bg,#f8fafc)}
+.lc-rec-h{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:800;font-size:11.5px;margin-bottom:4px}
+.lc-chip{font-size:10px;font-weight:800;padding:1px 7px;border-radius:10px;background:rgba(63,136,98,.16);color:#3f8862}
+.lc-kv{display:grid;grid-template-columns:max-content 1fr;gap:1px 10px;font-size:11px;line-height:1.35}
+.lc-kv>span:nth-child(odd){opacity:.65;font-weight:700}
+.lc-kv>span:nth-child(even){word-break:break-word}
 </style>
 <button id="agBtn" onclick="agAbrir()"><img alt="" src="data:image/jpeg;base64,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"> Lepus</button>
 <div id="agBox" onclick="if(event.target===this)agCerrar()"><div class="ag-card">
@@ -25857,6 +26115,18 @@ function buscarEn(fs,needle){var out=[];fs.forEach(function(f){var R=recsDe(f);i
 function pretty(k){return k.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ').replace(/^./,function(c){return c.toUpperCase();});}
 function filaHtml(r,max){var ks=Object.keys(r).filter(function(k){var v=r[k];return k!=='key'&&k.charAt(0)!=='_'&&v!==''&&v!=null&&v!=='-';}).slice(0,max||14);
  return ks.map(function(k){var v=r[k];v=typeof v==='object'?JSON.stringify(v):String(v);if(v.length>70)v=v.slice(0,70)+'…';return '<b>'+esc(pretty(k))+':</b> '+esc(v);}).join(' · ');}
+function regHtml(r){
+ var skip={key:1,guia:1,seguimiento:1,rastreo:1,folio:1,codigoguia:1};
+ var pri=['cat','estado','modo','dia','ruta','sec','secuencia','ubic','zona','fila','bul','bultos','forzado','filaanterior','filamovidapor','filamovidahora'];
+ var ks=Object.keys(r).filter(function(k){var v=r[k];return !skip[norm(k).replace(/[^a-z0-9]/g,'')]&&k!=='key'&&k.charAt(0)!=='_'&&v!==''&&v!=null&&v!=='-';});
+ function kn(k){return norm(k).replace(/[^a-z0-9]/g,'');}
+ function val(k){var v=r[k];v=typeof v==='object'?JSON.stringify(v):String(v);return v.length>90?v.slice(0,90)+'…':v;}
+ var kHora=ks.filter(function(k){return /^(hora|fecha)$/.test(kn(k));})[0],kUsu=ks.filter(function(k){return kn(k)==='usuario';})[0],kCat=ks.filter(function(k){return kn(k)==='cat'||kn(k)==='estado';})[0];
+ var rest=ks.filter(function(k){return k!==kHora&&k!==kUsu&&k!==kCat;});
+ rest.sort(function(a,b){var ia=pri.indexOf(kn(a)),ib=pri.indexOf(kn(b));return (ia<0?99:ia)-(ib<0?99:ib);});
+ var h='<div class="lc-rec"><div class="lc-rec-h">'+(kHora?'<span>'+esc(val(kHora))+'</span>':'')+(kUsu?'<span>👤 '+esc(val(kUsu))+'</span>':'')+(kCat?'<span class="lc-chip">'+esc(val(kCat))+'</span>':'')+(!kHora&&!kUsu&&!kCat?'<span>Registro</span>':'')+'</div>';
+ h+='<div class="lc-kv">'+rest.slice(0,14).map(function(k){return '<span>'+esc(pretty(k))+'</span><span>'+esc(val(k))+'</span>';}).join('')+'</div></div>';
+ return h;}
 function columnasDe(f){var S=indice(f);if(S.cols)return S.cols;var c={},R=S.ixRef;R.slice(0,800).forEach(function(r){Object.keys(r).forEach(function(k){if(k!=='key'&&k.charAt(0)!=='_')c[k]=(c[k]||0)+1;});});S.cols=Object.keys(c).sort(function(a,b){return c[b]-c[a];});return S.cols;}
 function distintos(f,col){var S=indice(f);S.dist=S.dist||{};if(S.dist[col]!==undefined)return S.dist[col];var m={},n=0,R=S.ixRef;
  for(var i=0;i<R.length;i++){var v=R[i][col];if(v==null||v==='')continue;var k=norm(String(v)).replace(/[^a-z0-9ñ]+/g,' ').trim();if(k&&!(k in m)){m[k]=String(v);n++;if(n>2000){S.dist[col]=null;return null;}}}
@@ -25876,13 +26146,13 @@ function rBuscarTxt(txt,n0){
   if(!res.length)return 'No encontré «<b>'+esc(txt)+'</b>» en ninguna fuente ('+FU.length+' revisadas).';
   var tot=res.reduce(function(a,x){return a+x.idx.length;},0);
   var h='🔎 «<b>'+esc(txt)+'</b>»: <b>'+tot.toLocaleString('es-PE')+'</b> coincidencias en '+res.length+' fuente(s).<table><tr><th>Fuente</th><th>Coincidencias</th></tr>'+res.map(function(x){return '<tr><td>'+esc(x.f.n)+'</td><td>'+x.idx.length.toLocaleString('es-PE')+'</td></tr>';}).join('')+'</table>';
-  res.sort(function(a,b){return b.idx.length-a.idx.length;}).slice(0,3).forEach(function(x){h+='<div class="lc-sec">'+esc(x.f.n)+'</div>'+x.idx.slice(0,3).map(function(i){return '• '+filaHtml(x.R[i],10);}).join('<br>');});
+  res.sort(function(a,b){return b.idx.length-a.idx.length;}).slice(0,3).forEach(function(x){h+='<div class="lc-sec">'+esc(x.f.n)+'</div>'+x.idx.slice(0,3).map(function(i){return regHtml(x.R[i]);}).join('');});
   return h;});}
 function seccionOtras(tk){
  return cargarTodas().then(function(){
   var c=norm(core(tk)),res=buscarEn(FU.filter(function(f){return !f.enT;}),c),h='<div class="lc-sec">Otras fuentes</div>';
   if(!res.length)return h+'<div class="lc-sub">No aparece en las demás fuentes ('+FU.filter(function(f){return !f.enT;}).length+' revisadas).</div>';
-  return h+res.map(function(x){return '<div class="lc-row" style="margin-top:4px;padding-top:4px"><b>'+esc(x.f.n)+'</b> · '+x.idx.length+' registro(s)<br>'+x.idx.slice(0,3).map(function(i){return '• '+filaHtml(x.R[i],12);}).join('<br>')+(x.idx.length>3?'<br><small>… y '+(x.idx.length-3)+' más</small>':'')+'</div>';}).join('');});}
+  return h+res.map(function(x){return '<div class="lc-row" style="margin-top:8px;padding-top:6px"><div class="lc-fh"><b>'+esc(x.f.n)+'</b><span>'+x.idx.length+' registro(s)</span></div>'+x.idx.slice(0,3).map(function(i){return regHtml(x.R[i]);}).join('')+(x.idx.length>3?'<div class="lc-sub">… y '+(x.idx.length-3)+' más</div>':'')+'</div>';}).join('');});}
 async function rFuente(f,n0,n){
  await cargarFuente(f);var S=ST[f.id]||{};
  if(S.estado==='error')return 'No pude leer <b>'+esc(f.n)+'</b>: '+esc(S.err||'error')+'. Revisa los permisos de Firebase.';

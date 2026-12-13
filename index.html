@@ -5381,7 +5381,7 @@
             <h4>📥 Cargar datos TMS / GPO</h4>
             <button onclick="gpoCerrarCarga()" class="gpo-btn" style="padding:4px 10px;">&times;</button>
         </div>
-        <div class="gpo-sub">Sube el Excel GPO. Se cruza la columna <b>RASTREO</b> con la guía de cada escaneo (ignora el prefijo RET / sufijo DEV) y trae <b>ESTADO_TMS, SKU, NOMBRE_PRODUCTO, NOMBRE_SELLER y VALOR_DECLARADO</b>. Las cargas se <b>suman</b>. Al eliminar una carga, las guías que coincidieron <b>conservan sus datos</b>.</div>
+        <div class="gpo-sub">Sube el Excel GPO. Se cruza la columna <b>RASTREO</b> con la guía de cada escaneo (ignora el prefijo RET / sufijo DEV) y trae <b>ESTADO_TMS, SKU, NOMBRE_PRODUCTO, NOMBRE_SELLER y VALOR_DECLARADO</b>. Las cargas se <b>suman</b>. Al eliminar una carga, tú eliges si las guías del historial <b>conservan sus datos</b>.</div>
         <div id="gpoDrop" class="gpo-drop" onclick="document.getElementById('gpoFile').click()">Haz clic o arrastra aquí el Excel (.xlsx / .xls)</div>
         <input type="file" id="gpoFile" accept=".xlsx,.xls" style="display:none" onchange="gpoLeerArchivo(this.files[0]); this.value='';">
         <div id="gpoEstado" class="gpo-sub" style="margin-top:8px; font-weight:700;"></div>
@@ -14176,16 +14176,56 @@
         }
     }
     function gpoCerrarCarga() { document.getElementById('modalGpoCarga').style.display = 'none'; }
+    const gpoSel = new Set();   // cargas marcadas
+    let gpoViendo = '';         // carga (o 'conservados') que se está mirando
     function gpoPintarCargas() {
         const e = escConsulta, ids = Object.keys(gpoCargas).sort((a, b) => (gpoCargas[b].ts || 0) - (gpoCargas[a].ts || 0));
+        Array.from(gpoSel).forEach(id => { if (!gpoCargas[id]) gpoSel.delete(id); });
+        if (gpoViendo && gpoViendo !== 'conservados' && !gpoCargas[gpoViendo]) gpoViendo = '';
+        const nCons = Object.keys(gpoMatch).length;
         document.getElementById('gpoKpis').innerHTML =
             `<span>Rastreos en base <b>${Object.keys(gpoBase).length.toLocaleString('es-PE')}</b></span>` +
-            `<span>Coincidencias conservadas <b>${Object.keys(gpoMatch).length.toLocaleString('es-PE')}</b></span>` +
+            `<span>Coincidencias conservadas <b>${nCons.toLocaleString('es-PE')}</b></span>` +
             `<span>Cargas <b>${ids.length}</b></span>`;
-        document.getElementById('gpoListaCargas').innerHTML = ids.length ? ids.map(id => {
+        const barra = ids.length ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;">
+            <label><input type="checkbox" ${gpoSel.size === ids.length ? 'checked' : ''} onchange="gpoMarcarTodas(this.checked)"> Todas</label>
+            <button class="gpo-btn dng" ${gpoSel.size ? '' : 'disabled style="opacity:.5"'} onclick="gpoEliminarCargas(Array.from(gpoSel))">Eliminar seleccionadas (${gpoSel.size})</button></div>` : '';
+        const lista = ids.length ? ids.map(id => {
             const c = gpoCargas[id];
-            return `<div class="gpo-carga"><div class="gi"><b>${e(c.nombre || id)}</b><small>${e(c.fecha || '')} · ${(c.rastreos || 0).toLocaleString('es-PE')} rastreos · ${(c.coincidencias || 0).toLocaleString('es-PE')} coincidencias · ${e(c.por || '')}</small></div><button class="gpo-btn dng" onclick="gpoEliminarCarga('${e(id)}')">Eliminar carga</button></div>`;
-        }).join('') : '<div class="gpo-sin">Aún no hay cargas.</div>';
+            return `<div class="gpo-carga"><input type="checkbox" ${gpoSel.has(id) ? 'checked' : ''} onchange="gpoMarcar('${e(id)}', this.checked)"><div class="gi"><b>${e(c.nombre || id)}</b><small>${e(c.fecha || '')} · ${(c.rastreos || 0).toLocaleString('es-PE')} rastreos · ${(c.coincidencias || 0).toLocaleString('es-PE')} coincidencias · ${e(c.por || '')}</small></div><button class="gpo-btn" onclick="gpoVer('${e(id)}')">👁 Ver</button><button class="gpo-btn dng" onclick="gpoEliminarCargas(['${e(id)}'])">Eliminar</button></div>`;
+        }).join('') : '<div class="gpo-sin">No hay cargas vigentes.</div>';
+        const cons = nCons ? `<div class="gpo-carga"><div class="gi"><b>Datos conservados en el historial</b><small>${nCons.toLocaleString('es-PE')} guías. Se siguen mostrando aunque se elimine su carga.</small></div><button class="gpo-btn" onclick="gpoVer('conservados')">👁 Ver</button><button class="gpo-btn dng" onclick="gpoBorrarConservados()">Borrar</button></div>` : '';
+        const buscado = (document.getElementById('gpoBusca') || {}).value || '';
+        document.getElementById('gpoListaCargas').innerHTML = barra + lista + cons +
+            (gpoViendo ? `<input id="gpoBusca" placeholder="Buscar guía, SKU, producto o seller…" oninput="gpoPintarDatos()" style="width:100%;box-sizing:border-box;margin-top:10px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:inherit;"><div id="gpoDatos"></div>` : '');
+        if (gpoViendo) { document.getElementById('gpoBusca').value = buscado; gpoPintarDatos(); }
+    }
+    function gpoMarcar(id, si) { if (si) gpoSel.add(id); else gpoSel.delete(id); gpoPintarCargas(); }
+    function gpoMarcarTodas(si) { gpoSel.clear(); if (si) Object.keys(gpoCargas).forEach(id => gpoSel.add(id)); gpoPintarCargas(); }
+    function gpoVer(id) { gpoViendo = gpoViendo === id ? '' : id; gpoPintarCargas(); }
+    function gpoPintarDatos() {
+        const e = escConsulta, caja = document.getElementById('gpoDatos'); if (!caja) return;
+        const q = document.getElementById('gpoBusca').value.trim().toLowerCase();
+        const regs = gpoViendo === 'conservados' ? Object.values(gpoMatch) : Object.values(gpoBase).filter(d => d.c === gpoViendo);
+        const hay = regs.filter(d => !q || [d.r, d.e, d.s, (d.it || []).map(x => x.join(' ')).join(' ')].join(' ').toLowerCase().includes(q));
+        caja.innerHTML = `<div class="gpo-sub">${hay.length.toLocaleString('es-PE')} registros${hay.length > 100 ? ' (se muestran 100; usa el buscador)' : ''}</div>
+            <div style="overflow:auto;max-height:260px;"><table style="width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap;">
+            <tr>${['Rastreo', 'Estado', 'SKU', 'Producto', 'Seller', 'Valor'].map(t => `<th style="text-align:left;padding:4px 6px;">${t}</th>`).join('')}</tr>
+            ${hay.slice(0, 100).map(d => { const it = (d.it || [])[0] || ['', '']; return `<tr>${[d.r, d.e, it[0], it[1], d.s, gpoValorFmt(d.v)].map(v => `<td style="padding:4px 6px;border-top:1px solid var(--border);max-width:200px;overflow:hidden;text-overflow:ellipsis;">${e(v == null ? '' : v)}</td>`).join('')}</tr>`; }).join('')}
+            </table></div>`;
+    }
+    async function gpoQuitar(nodo, claves) {
+        for (let i = 0; i < claves.length; i += 400) {
+            const part = {}; claves.slice(i, i + 400).forEach(k => part[k] = null);
+            await rtdb.ref(nodo).update(part);
+        }
+    }
+    async function gpoBorrarConservados() {
+        const claves = Object.keys(gpoMatch);
+        if (!claves.length || !confirm(`Se borrarán los datos TMS conservados de ${claves.length} guías. Las que sigan en una carga vigente los seguirán mostrando.\n\nNo se puede deshacer. ¿Continuar?`)) return;
+        const est = document.getElementById('gpoEstado');
+        try { await gpoQuitar('gpo_match', claves); est.textContent = '✔ Datos conservados borrados.'; }
+        catch (err) { console.error(err); est.textContent = '✖ No se pudo borrar: ' + (err && err.message ? err.message : err); }
     }
 
     async function gpoLeerArchivo(file) {
@@ -14249,19 +14289,21 @@
         }
     }
 
-    async function gpoEliminarCarga(id) {
-        const c = gpoCargas[id]; if (!c) return;
+    async function gpoEliminarCargas(ids) {
+        ids = ids.filter(id => gpoCargas[id]); if (!ids.length) return;
+        const nombres = ids.map(id => '• ' + gpoCargas[id].nombre).join('\n');
         const sinResp = !respaldosNubeCache || !Object.keys(respaldosNubeCache).length;
-        if (!confirm(`Se eliminará la carga "${c.nombre}".\n\nLas guías del historial que coincidieron CONSERVAN sus datos (Estado, SKU, Producto, Seller, Valor); se borra el resto.` + (sinResp ? '\n\n⚠ Los respaldos de la nube aún no están cargados: abre antes el Panel de Consulta si quieres conservar también las coincidencias de los respaldos.' : '') + '\n\n¿Continuar?')) return;
+        if (!confirm(`Se eliminarán estas cargas:\n${nombres}` + (sinResp ? '\n\n⚠ Los respaldos de la nube no están cargados: abre antes el Panel de Consulta si quieres conservar también sus coincidencias.' : '') + '\n\n¿Continuar?')) return;
+        const todo = confirm('¿Quitar TAMBIÉN sus datos (Estado, SKU, Seller, Valor) de las guías del historial?\n\nAceptar = quitarlos\nCancelar = conservarlos');
         const est = document.getElementById('gpoEstado');
         try {
             est.textContent = 'Conservando coincidencias…';
-            const propias = Object.keys(gpoBase).filter(k => gpoBase[k].c === id);
+            const propias = Object.keys(gpoBase).filter(k => ids.includes(gpoBase[k].c));
             const set = new Set(propias);
             const conservar = {};
             const regs = (scans || []).slice();
             try { regs.push(...((consultaArchivadosCache) || construirArchivadosConsulta())); } catch (e) {}
-            regs.forEach(s => { const k = gpoKey(s && s.guia); if (k && set.has(k)) { const { c: _c, ...d } = gpoBase[k]; conservar[k] = d; } });
+            if (!todo) regs.forEach(s => { const k = gpoKey(s && s.guia); if (k && set.has(k)) { const { c: _c, ...d } = gpoBase[k]; conservar[k] = d; } });
             const ck = Object.keys(conservar);
             for (let i = 0; i < ck.length; i += 400) {
                 const part = {}; ck.slice(i, i + 400).forEach(k => part[k] = conservar[k]);
@@ -14271,8 +14313,9 @@
                 const part = {}; propias.slice(i, i + 400).forEach(k => part[k] = null);
                 await rtdb.ref('gpo_base').update(part);
             }
-            await rtdb.ref('gpo_cargas/' + id).remove();
-            est.textContent = `✔ Carga eliminada. Se conservaron ${ck.length.toLocaleString('es-PE')} coincidencias.`;
+            if (todo) await gpoQuitar('gpo_match', propias);
+            for (const id of ids) { await rtdb.ref('gpo_cargas/' + id).remove(); gpoSel.delete(id); }
+            est.textContent = todo ? `✔ ${ids.length} carga(s) eliminada(s) con sus datos.` : `✔ ${ids.length} carga(s) eliminada(s). Se conservaron ${ck.length.toLocaleString('es-PE')} coincidencias.`;
         } catch (err) {
             console.error(err);
             est.textContent = '✖ No se pudo eliminar la carga: ' + (err && err.message ? err.message : err);
@@ -26257,10 +26300,71 @@ async function cargar(force){
  try{var r=(await rtdb.ref('historial_archivado').once('value')).val()||{},o=[];
   var ix={};Object.keys(r).sort().forEach(function(k){var d=(r[k]||{}).datos;if(d){var arr=Object.keys(d).map(function(x){return d[x];});arr.forEach(function(sc){if(sc&&sc.guia){var c=Object.assign({},sc);c._resp=true;(ix[c.guia]=ix[c.guia]||[]).push(c);}});o=o.concat(evs(arr));}});
   RESP=o;IDX=ix;IDXC={};Object.keys(ix).forEach(function(g){var c=core(g);IDXC[c]=(IDXC[c]||[]).concat(ix[g]);});RESPEST='ok';}catch(e){RESP=null;IDX={};IDXC={};RESPEST='error';}}
+// ===== Consultas nuevas: valor, ubicación, SKU, seller, TMS, antigüedad, forzados y cierre =====
+function ult(){var m={};scans.forEach(function(s){if(!s||!s.guia)return;var t=parsearHoraAObj(s.hora).getTime(),etq=esEtq(s),o=m[s.guia];
+  if(!o)o=m[s.guia]={g:s.guia,s:s,t:t,etq:etq,bf:0,be:0,sp:false};else if((o.etq&&!etq)||(o.etq===etq&&t>o.t)){o.s=s;o.t=t;o.etq=etq;}
+  if(etq)o.be+=Number(s.bul)||1;else o.bf+=Number(s.bul)||1;});
+ return Object.keys(m).map(function(k){var o=m[k],d=tmsDe(o.g)||{};o.b=o.bf||o.be;o.d=d;o.v=parseFloat(String(d.v==null?'':d.v).replace(/,/g,''))||0;
+  o.sp=scans.length&&(/SIN PROG/i.test(o.s.ruta||'')||o.s.cat==='SIN PROGRAMACIÓN');return o;});}
+function soles(v){return 'S/ '+v.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function suma(l,k){return l.reduce(function(a,o){return a+o[k];},0);}
+function tabla(cab,filas,max){max=max||15;if(!filas.length)return '';return '<table><tr>'+cab.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>'+filas.slice(0,max).map(function(f){return '<tr>'+f.map(function(c){return '<td>'+esc(c)+'</td>';}).join('')+'</tr>';}).join('')+'</table>'+(filas.length>max?'<small>… y '+(filas.length-max)+' más.</small>':'');}
+function donde(o){return o.s.ubic&&o.s.ubic!=='-'?o.s.ubic:'—';}
+function rNuevas(q,n){
+ var U=null;function u(){return U||(U=ult());}var m;
+ if(/cierre|resumen (del|de mi) (turno|dia)|para (enviar|mi jefe|el jefe)/.test(n)){
+  var jc=obtenerJornadaLogica(new Date()),J=scans.filter(function(s){return obtenerJornadaLogica(parsearHoraAObj(s.hora))===jc;}),g={},et={},fz={},sp={},us={},b=0;
+  J.forEach(function(s){if(esEtq(s))et[s.guia]=1;else{g[s.guia]=1;b+=Number(s.bul)||1;}if(s.forzado)fz[s.guia]=1;if(/SIN PROG/i.test(s.ruta||'')||s.cat==='SIN PROGRAMACIÓN')sp[s.guia]=1;var k=s.usuario||'?';(us[k]=us[k]||{})[s.guia]=1;});
+  var N=function(o){return Object.keys(o).length;};
+  if(!J.length)return 'Aún no hay movimientos en la jornada actual.';
+  var t='CIERRE DE TURNO '+jc.replace('_',' ')+'\nGuías escaneadas: '+N(g)+'\nBultos: '+b+'\nGuías etiquetadas: '+N(et)+'\nForzadas: '+N(fz)+'\nSin programación: '+N(sp)+'\n\nPor usuario (guías):\n'+Object.keys(us).sort(function(a,c){return N(us[c])-N(us[a]);}).map(function(k){return '- '+k+': '+N(us[k]);}).join('\n');
+  return '<div style="white-space:pre-wrap">'+esc(t)+'</div><button type="button" onclick="lpCopiar(this)">📋 Copiar</button>';}
+ if(/entregad/.test(n)&&/almacen|sigue|historial|inventari|figura/.test(n)){
+  var E=u().filter(function(o){return /^entregado/i.test(o.d.e||'');});
+  if(!E.length)return 'No encuentro guías con estado TMS <b>Entregado</b> en el historial de escaneos.';
+  return '⚠️ <b>'+E.length+'</b> guías figuran <b>Entregado</b> en TMS y siguen en el historial de escaneos ('+soles(suma(E,'v'))+' declarados):'+tabla(['Guía','Ubicación','Último escaneo'],E.map(function(o){return [o.g,donde(o),o.s.hora];}));}
+ if(/sin moverse|sin movimiento|antiguedad|estancad|mas de \d+ dias/.test(n)){
+  m=n.match(/(\d+) dias?/);var D=m?+m[1]:3,lim=Date.now()-D*86400000,A=u().filter(function(o){return o.t>0&&o.t<lim;}).sort(function(a,c){return a.t-c.t;});
+  if(!A.length)return '✅ Ninguna guía del historial lleva más de '+D+' días sin moverse.';
+  return '<b>'+A.length+'</b> guías llevan más de <b>'+D+'</b> días sin un escaneo nuevo:'+tabla(['Guía','Ubicación','Último'],A.map(function(o){return [o.g,donde(o),o.s.hora];}));}
+ if(/forz/.test(n)){
+  var d=new Date();if(/\bayer\b/.test(n))d.setDate(d.getDate()-1);var j=obtenerJornadaLogica(d),F=scans.filter(function(s){return s.forzado&&obtenerJornadaLogica(parsearHoraAObj(s.hora))===j;});
+  if(!F.length)return 'No hay registros forzados en la jornada '+j.replace('_',' ')+'.';
+  return '🔴 <b>'+F.length+'</b> registros forzados ('+j.replace('_',' ')+'):'+tabla(['Guía','Usuario','Hora'],F.map(function(s){return [s.guia,s.usuario||'?',s.hora];}),25);}
+ if(/valor|mas car[ao]s|cuanta plata|monto/.test(n)){
+  var V=u().filter(function(o){return o.v>0;});
+  if(/sin prog/.test(n))V=V.filter(function(o){return o.sp;});
+  if(!V.length)return 'No encuentro valor declarado para esa consulta. Revisa que el TMS esté cargado.';
+  var top=/car[ao]s|top|mayor/.test(n);m=n.match(/\b(\d{1,2})\b/);
+  V.sort(function(a,c){return c.v-a.v;});
+  return 'Valor declarado'+(/sin prog/.test(n)?' <b>sin programación</b>':' en el historial')+': <b>'+soles(suma(V,'v'))+'</b> en <b>'+V.length+'</b> guías con valor.'+(top?tabla(['Guía','Valor','Ubicación'],V.map(function(o){return [o.g,soles(o.v),donde(o)];}),m?+m[1]:10):'');}
+ m=n.match(/sku\s*(?:n[°o]\.?\s*)?:?\s*([a-z0-9\-]*\d[a-z0-9\-]*)/);
+ if(m){var k=m[1],S=u().filter(function(o){return (o.d.it||[]).some(function(x){return norm(x[0])===k;});});
+  if(!S.length)return 'No encuentro el SKU <b>'+esc(k.toUpperCase())+'</b> en el historial (según el TMS cargado).';
+  return 'SKU <b>'+esc(k.toUpperCase())+'</b> en <b>'+S.length+'</b> guías:'+tabla(['Guía','Ubicación','Zona'],S.map(function(o){return [o.g,donde(o),o.s.zona||'—'];}));}
+ m=n.match(/(?:que hay en|que contiene|contenido de|ubicacion)\s+(?:la\s+)?(?:ubicacion\s+|pallet\s+)?([a-z0-9\-]*\d[a-z0-9\-]*)/);
+ if(m){var ub=m[1].toUpperCase(),P=u().filter(function(o){return String(o.s.ubic||'').toUpperCase()===ub;});
+  if(!P.length)return 'No hay guías registradas en la ubicación <b>'+esc(ub)+'</b>.';
+  return 'En <b>'+esc(ub)+'</b>: <b>'+P.length+'</b> guías, <b>'+suma(P,'b')+'</b> bultos.'+tabla(['Guía','Producto','Bultos'],P.map(function(o){var it=(o.d.it||[])[0];return [o.g,it?it[1]:'—',o.b];}),25);}
+ m=n.match(/(?:(?:bultos|guias) (?:tiene|hay de|son de|de)|seller)\s+(.+?)\s*\??$/);
+ if(m){var nom=m[1].replace(/^(el |la )?(seller )?/,''),W=nom.length>2?u().filter(function(o){return norm(o.d.s||'').indexOf(nom)>-1;}):[];
+  if(W.length){var por={};W.forEach(function(o){var x=por[o.d.s]=por[o.d.s]||[o.d.s,0,0];x[1]++;x[2]+=o.b;});
+   return '<b>'+esc(nom)+'</b>: <b>'+W.length+'</b> guías y <b>'+suma(W,'b')+'</b> bultos en el historial.'+tabla(['Seller','Guías','Bultos'],Object.keys(por).map(function(k){return por[k];}));}
+  if(/seller/.test(n))return 'No encuentro un seller que coincida con <b>'+esc(nom)+'</b>.';}
+ return null;
+}
+window.lpCopiar=function(b){var t=b.previousElementSibling.textContent;navigator.clipboard.writeText(t).then(function(){b.textContent='✅ Copiado';},function(){b.textContent='No se pudo copiar';});};
+// datos para los efectos (rutas completas, guías en zona equivocada)
+window.lpDatos=function(){var M=mapasEst(),r={},mal=0;(baseDatosRutaNube||[]).forEach(function(i){var g=i.seguimiento,ze=String(i.zona||'').toUpperCase();
+  if(g in M.zn&&ze&&ze!=='SIN ZONA'&&M.zn[g]!==ze)mal++;
+  if(!i.ruta)return;var k=(i.dia||'')+' · ruta '+i.ruta,o=r[k]=r[k]||[0,0];o[0]++;if(M.et[g])o[1]++;});
+ return{rutas:r,mal:mal,base:(baseDatosRutaNube||[]).length,scans:scans,zonas:M};};
+
 async function responder(q,w){
  var n0=norm(q),cn=canon(n0),n=cn.s,f=filtro(q),tk=tokensSeg(q),notas=[];
  cn.cam.forEach(function(c){if(c[0]!==c[1])notas.push('«'+c[0]+'» → «'+c[1]+'»');});
  function nota(extra){var a=(extra||[]).concat(notas.length?['entendí '+notas.slice(0,3).join(', ')]:[]);return a.length?'<br><small>🧠 '+a.join(' · ')+'</small>':'';}
+ var nx=rNuevas(q,n0);if(nx!==null)return nx;
  if(tk.length){await cargar();var hay=tk.some(existe);
   var card=null;
   if(hay&&/dato|detalle|todo|toda|informacion|info\b|ficha|movimiento|historial|que paso|completo/.test(n))card=rFicha(tk)+aviso();
@@ -26316,11 +26420,11 @@ var IMG_HEAD='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAY
 function add(c,h,t){var l=document.getElementById('agLog'),d=document.createElement('div');d.className='ag-m '+c;if(t)d.textContent=h;else d.innerHTML=h;
  if(c==='ag-a'){var r=document.createElement('div');r.className='ag-row';var im=document.createElement('img');im.className='ag-av';im.alt='';im.src=IMG_HEAD;r.appendChild(im);r.appendChild(d);l.appendChild(r);}else l.appendChild(d);
  l.scrollTop=l.scrollHeight;return d;}
-window.agAbrir=function(){document.getElementById('agBox').style.display='flex';var l=document.getElementById('agLog');if(!l.children.length){var w0=add('ag-a','<div style="display:flex;gap:12px;align-items:center"><img alt="" src="'+IMG_FULL+'" style="width:64px;border-radius:10px;flex:none"><div>'+saludo()+' 👋 Soy <b>Lepus</b>. ¿En qué te ayudo?</div></div>');var av0=w0.parentNode.querySelector('.ag-av');if(av0)av0.style.display='none';var c=document.getElementById('agChips');['¿En cuánto termino de etiquetar?','¿Con cuántas personas termino en 2 horas?','¿Cuántas faltan?','Avance por ruta','Resumen general','¿Qué ritmo llevo?','¿Quién etiqueta más rápido?','Historial de jornadas','¿Cómo va el avance de Reprogramaciones?','¿Qué información tienes?'].forEach(function(t){var b=document.createElement('button');b.textContent=t;b.onclick=function(){agPregunta(t);};c.appendChild(b);});}document.getElementById('agInp').focus();};
+window.agAbrir=function(){document.getElementById('agBox').style.display='flex';var l=document.getElementById('agLog');if(!l.children.length){var w0=add('ag-a','<div style="display:flex;gap:12px;align-items:center"><img alt="" src="'+IMG_FULL+'" style="width:64px;border-radius:10px;flex:none"><div>'+saludo()+' 👋 Soy <b>Lepus</b>. ¿En qué te ayudo?</div></div>');var av0=w0.parentNode.querySelector('.ag-av');if(av0)av0.style.display='none';var c=document.getElementById('agChips');['¿En cuánto termino de etiquetar?','¿Con cuántas personas termino en 2 horas?','¿Cuántas faltan?','Avance por ruta','Resumen general','¿Qué ritmo llevo?','¿Quién etiqueta más rápido?','Historial de jornadas','Entregado pero sigue en almacén','Valor sin programación','Las 10 guías más caras','Guías sin moverse más de 3 días','¿Qué se forzó hoy?','Resumen del turno','¿Cómo va el avance de Reprogramaciones?','¿Qué información tienes?'].forEach(function(t){var b=document.createElement('button');b.textContent=t;b.onclick=function(){agPregunta(t);};c.appendChild(b);});}document.getElementById('agInp').focus();};
 window.agCargarTodo=async function(){var w=add('ag-a','⏳ Leyendo todas las fuentes…');await cargar();await cargarTodas();w.innerHTML=rFuentes();};
 window.agCerrar=function(){document.getElementById('agBox').style.display='none';};
 window.agRecargar=async function(){var w=add('ag-a','Leyendo respaldos…');await cargar(true);w.innerHTML=RESPEST==='ok'?'✅ Respaldos leídos: '+(RESP.length)+' etiquetas históricas.':'⚠️ No pude leer los respaldos.';};
-window.agPregunta=async function(q){add('ag-u',q,1);var w=add('ag-a','…');try{w.innerHTML=await responder(q,w);}catch(e){w.textContent='Error: '+e.message;}var L=document.getElementById('agLog'),R=w.parentNode;L.scrollTop=(R.offsetHeight>L.clientHeight-20)?Math.max(0,R.offsetTop-8):1e9;};
+window.agPregunta=async function(q){add('ag-u',q,1);var w=add('ag-a','<span class="lp-dots"><i>•</i><i>•</i><i>•</i></span>');await new Promise(function(r){setTimeout(r,350);});try{w.innerHTML=await responder(q,w);}catch(e){w.textContent='Error: '+e.message;}var L=document.getElementById('agLog'),R=w.parentNode;L.scrollTop=(R.offsetHeight>L.clientHeight-20)?Math.max(0,R.offsetTop-8):1e9;};
 window.agEnviar=function(){var i=document.getElementById('agInp'),q=i.value.trim();if(!q)return;i.value='';agPregunta(q);};
 })();
 </script>
@@ -26441,6 +26545,7 @@ function sugerir(){
   btn.classList.remove('lp-salta'); void btn.offsetWidth; btn.classList.add('lp-salta');
   ultima=Date.now(); hasta=ultima+VISIBLE;
 }
+btn.addEventListener('lp-despierta',despertar);
 btn.addEventListener('animationend',function(e){ if(e.target===btn) btn.classList.remove('lp-salta'); });
 document.addEventListener('keydown',function(){ tecla=Date.now(); },true);
 q.onclick=function(){ ocultar(); despertar(); window.agAbrir(); window.agPregunta(q.dataset.q); };
@@ -26456,6 +26561,80 @@ setInterval(function(){
 },500);
 window.addEventListener('resize',colocar);
 colocar();
+})();
+</script>
+<!-- ===== Lepus: efectos ===== -->
+<style>
+#agBtn .lp-badge{position:absolute;right:-4px;top:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#dc2626;color:#fff;font:800 10px/18px sans-serif;text-shadow:none}
+#agBtn.lp-alerta img{filter:drop-shadow(0 0 6px #ef4444) drop-shadow(0 0 10px #ef4444)!important}
+#lpAviso{position:fixed;z-index:10001;max-width:230px;padding:8px 12px;border-radius:12px;background:var(--card-bg,#fff);color:var(--text-main,#1e293b);border:1px solid var(--border,#cbd5e1);box-shadow:0 8px 22px rgba(0,0,0,.2);font-size:12.5px;font-weight:700;pointer-events:none;display:none}
+.lp-conf{position:fixed;width:7px;height:11px;z-index:10003;pointer-events:none}
+.lp-dots i{font-style:normal;display:inline-block;animation:lpDot 1s infinite}
+.lp-dots i:nth-child(2){animation-delay:.15s}.lp-dots i:nth-child(3){animation-delay:.3s}
+@keyframes lpDot{30%{transform:translateY(-5px)}}
+@keyframes lpHola{0%,100%{rotate:0deg}20%,60%{rotate:-12deg}40%,80%{rotate:12deg}}
+#agBtn.lp-hola{animation:lpHola 1.2s ease}
+@media (prefers-reduced-motion:reduce){.lp-dots i,#agBtn.lp-hola{animation:none}.lp-conf{display:none}}
+</style>
+<div id="lpAviso" role="status"></div>
+<script>
+(function(){
+var btn=document.getElementById('agBtn'), av=document.getElementById('lpAviso');
+if(!btn||!window.lpDatos) return;
+var badge=document.createElement('span'); badge.className='lp-badge'; badge.style.display='none'; btn.appendChild(badge);
+var tAv, tAl, vistos=null, hechas=null, base=0;
+function decir(txt,ms){
+  av.textContent=txt; av.style.display='block'; var r=btn.getBoundingClientRect();
+  av.style.left=Math.max(8,Math.min(r.left,window.innerWidth-240))+'px';
+  av.style.top=Math.max(8,r.top>av.offsetHeight+12?r.top-av.offsetHeight-8:r.bottom+8)+'px';
+  clearTimeout(tAv); tAv=setTimeout(function(){ av.style.display='none'; },ms||4000);
+}
+function animar(c,ms){ btn.classList.remove(c); void btn.offsetWidth; btn.classList.add(c); setTimeout(function(){ btn.classList.remove(c); },ms); }
+// saludo al despertar
+var dormia=false;
+new MutationObserver(function(){
+  var d=btn.classList.contains('lp-zzz');
+  if(dormia&&!d){ var h=new Date().getHours(); animar('lp-hola',1200); decir('👋 '+(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')); }
+  dormia=d;
+}).observe(btn,{attributes:true,attributeFilter:['class']});
+btn.addEventListener('pointerenter',function(){ if(btn.classList.contains('lp-zzz')) btn.dispatchEvent(new CustomEvent('lp-despierta')); });
+function confeti(){
+  var r=btn.getBoundingClientRect(), col=['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6'];
+  for(var i=0;i<60;i++){
+    var p=document.createElement('i'); p.className='lp-conf'; p.style.background=col[i%5];
+    p.style.left=(r.left+r.width/2)+'px'; p.style.top=r.top+'px'; document.body.appendChild(p);
+    if(!p.animate){ p.remove(); continue; }
+    var x=(Math.random()-.5)*260, y=-60-Math.random()*160;
+    p.animate([{transform:'none',opacity:1},{transform:'translate('+x+'px,'+y+'px) rotate(200deg)',opacity:1,offset:.5},{transform:'translate('+x*1.3+'px,120px) rotate(500deg)',opacity:0}],{duration:1600+Math.random()*700,easing:'ease-out'}).onfinish=(function(e){return function(){e.remove();};})(p);
+  }
+}
+function revisar(){
+  if(document.hidden) return;
+  var D; try{ D=window.lpDatos(); }catch(e){ return; }
+  badge.textContent=D.mal>99?'99+':D.mal; badge.style.display=D.mal?'block':'none'; badge.title=D.mal+' guías en zona equivocada';
+  // rutas recién completadas
+  var ahora={}; Object.keys(D.rutas).forEach(function(k){ var o=D.rutas[k]; if(o[0]===o[1]) ahora[k]=1; });
+  if(hechas&&base===D.base){
+    var nueva=Object.keys(ahora).filter(function(k){ return !hechas[k]; });
+    if(nueva.length&&nueva.length<=2){ btn.classList.remove('lp-zzz'); animar('lp-salta',1900); confeti(); decir('🎉 ¡Completada '+nueva[0]+'!',6000); }
+  }
+  if(D.base){ hechas=ahora; base=D.base; }
+  // registros nuevos forzados o en zona equivocada
+  if(!D.scans.length) return;
+  var nuevos=[], set={};
+  D.scans.forEach(function(s){ if(!s.key) return; set[s.key]=1; if(vistos&&!vistos[s.key]) nuevos.push(s); });
+  if(vistos&&nuevos.length<=5){
+    var esperada={}; (baseDatosRutaNube||[]).forEach(function(i){ esperada[i.seguimiento]=String(i.zona||'').toUpperCase(); });
+    nuevos.some(function(s){
+      var ze=esperada[s.guia], mal=s.modo==='VALIDAR_RUTA'&&ze&&ze!=='SIN ZONA'&&String(s.zona||'').toUpperCase()!==ze;
+      if(!s.forzado&&!mal) return false;
+      btn.classList.remove('lp-zzz'); clearTimeout(tAl); btn.classList.add('lp-alerta'); tAl=setTimeout(function(){ btn.classList.remove('lp-alerta'); },8000);
+      decir('⚠️ '+s.guia+(mal?' en zona equivocada':' forzada')+' ('+(s.usuario||'?')+')',8000); return true;
+    });
+  }
+  vistos=set;
+}
+setInterval(revisar,3000);
 })();
 </script>
 </body>

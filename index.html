@@ -2571,6 +2571,8 @@
         #vgDetCaja .vg-obs > div.hit { background: rgba(61,90,128,.16); box-shadow: inset 3px 0 0 var(--primary); }
         #vgDetCaja .vd-card > .vg-vacio { margin: auto; font-size: 13px; }
         #vgDetCaja .vd-zcab, #vgDetCaja .vd-zonas summary { display: grid; grid-template-columns: 1fr 70px 70px 16px; gap: 8px; align-items: center; padding: 8px 14px; font-size: 13px; }
+        #vgDetCaja .vd-ztot { display: grid; grid-template-columns: 1fr 70px 70px 16px; gap: 8px; align-items: center; padding: 9px 14px; font-size: 13px; font-weight: 800; position: sticky; bottom: 0; z-index: 1; background: var(--card-bg); border-top: 2px solid var(--border); }
+        #vgDetCaja .vd-ztot span:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
         #vgDetCaja .vd-zcab { position: sticky; top: 0; z-index: 1; background: var(--card-bg); font-size: 11px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border); }
         #vgDetCaja .vd-zonas summary { cursor: pointer; list-style: none; }
         #vgDetCaja .vd-zonas summary::-webkit-details-marker { display: none; }
@@ -2958,6 +2960,75 @@
         body.vp-junto #panelResumenAvanceRutasDesk #listaAvanceRutasDash { flex: 0 0 auto !important; max-height: none !important; overflow: visible !important; padding-right: 0; }
         @media (max-width: 1250px) { #panelResumenAvanceRutasDesk #listaAvanceRutasDash { max-height: none !important; } }
         @media (max-width: 700px) { #panelResumenAvanceRutasDesk #listaAvanceRutasDash { max-height: none !important; } }
+</style>
+<style id="estilosTelefono">
+/* =====================================================================
+   VISTA TELÉFONO (≤ 760px): todo en una sola columna con scroll normal
+   ===================================================================== */
+@media (max-width: 760px) {
+    html, body { height: auto !important; min-height: 100%; overflow-x: hidden !important; overflow-y: auto !important; }
+    body { display: block !important; -webkit-text-size-adjust: 100%; }
+
+    /* Cabecera: botones envueltos y sin desbordar */
+    header, .header, .app-header { flex-wrap: wrap; gap: 8px; }
+    .header-actions-wrapper { flex-wrap: wrap; }
+
+    /* Rejilla principal: una columna, alto natural */
+    .desktop-container,
+    body.is-admin .desktop-container, body.tiene-panel-izquierdo .desktop-container,
+    body.is-admin.admin-tools-oculto .desktop-container, body.tiene-panel-izquierdo.admin-tools-oculto .desktop-container,
+    body.is-admin.panel-derecho-oculto .desktop-container, body.tiene-panel-izquierdo.panel-derecho-oculto .desktop-container,
+    body.is-admin.admin-tools-oculto.panel-derecho-oculto .desktop-container,
+    body.tiene-panel-izquierdo.admin-tools-oculto.panel-derecho-oculto .desktop-container {
+        display: flex !important; flex-direction: column !important; grid-template-columns: none !important;
+        height: auto !important; overflow: visible !important; gap: 12px !important; padding: 10px !important;
+    }
+    .desktop-container > * { width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+    .desktop-panel { overflow: visible !important; height: auto !important; max-height: none !important; padding: 12px !important; }
+    .desktop-panel-body { overflow: visible !important; flex: 0 0 auto !important; }
+
+    /* Zona central (Ranking / Avance de rutas / Repros / Dashboard) apilada */
+    #zonaCentralDesk { flex-direction: column !important; overflow: visible !important; height: auto !important; gap: 12px !important; }
+    #zonaCentralDesk > .desktop-panel { flex: 0 0 auto !important; min-width: 0 !important; width: 100% !important; }
+    #panelRankingDesk, #panelResumenAvanceRutasDesk, #panelAvanceReprosDesk, #panelDashAvanceDesk { min-width: 0 !important; }
+    #panelResumenAvanceRutasDesk #filaDonaListaAvance { flex-wrap: wrap !important; min-height: 0 !important; }
+    #panelResumenAvanceRutasDesk #listaAvanceRutasDash { max-height: 60vh; }
+    #panelResumenAvanceRutasDesk #filtrosGlobalRutasRow { grid-template-columns: 1fr 1fr !important; }
+
+    /* Menú lateral: ancho completo, botones fáciles de tocar */
+    #panelMenuAdminDesk { position: static !important; }
+    #panelMenuAdminDesk .btn-header { min-height: 44px; font-size: 14px !important; }
+    #panelMenuAdminDesk .admin-group-label { min-height: 40px; display: flex; align-items: center; }
+
+    /* Columna derecha (estado de impresión / ruta) */
+    #panelDerechoColumna { min-height: 0 !important; }
+
+    /* Tablas anchas: deslizar con el dedo en lugar de cortarse */
+    .desktop-panel table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    /* Menú "Vista" (🧩): dentro de la pantalla */
+    /* Lepus más pequeño para no tapar el contenido */
+    #agBtn { transform: scale(.7); transform-origin: left bottom; opacity: .9; }
+    #menuVistaPrincipal { width: min(300px, calc(100vw - 16px)) !important; max-height: calc(100vh - 110px); overflow-y: auto; }
+    #menuVistaPrincipal .vp-fila { padding: 10px 6px; font-size: 14px; }
+    #menuVistaPrincipal .vp-btn { padding: 11px 6px; font-size: 13px; }
+
+    /* Observaciones en ruta: barra de botones con scroll horizontal y tabla deslizable */
+    #modalNoDespachado { padding: 0 !important; }
+    #modalNoDespachado > div { width: 100vw !important; max-width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important; border-radius: 0 !important; }
+    #modalNoDespachado .table-header > div > div:last-child { flex-wrap: nowrap !important; overflow-x: auto; width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    #modalNoDespachado .table-header button { flex: 0 0 auto; white-space: nowrap; min-height: 38px; }
+    #modalNoDespachado .table-header span { display: none; }
+    #modalNoDespachado .table-header { position: relative; padding-right: 54px !important; }
+    #modalNoDespachado .table-header button[onclick^="cerrarModalNoDespachado"] { position: absolute; top: 8px; right: 10px; min-height: 36px; min-width: 38px; font-size: 18px !important; }
+    #modalNoDespachado .table-header h4 span { display: inline; }
+    #ndBuscar { font-size: 16px !important; } /* evita el zoom automático del iPhone */
+
+    /* Ventanas emergentes de Observaciones (Reglas, Completar, Pegar): pantalla completa */
+    #ndReglas, #ndComp, #ndPegar { padding: 0 !important; }
+    #ndReglas > div, #ndComp > div, #ndPegar > div { width: 100vw !important; max-height: 100dvh !important; height: 100dvh; border-radius: 0 !important; }
+    #ndReglas input, #ndComp input { font-size: 16px !important; }
+}
 </style>
 </head>
 <body>
@@ -3808,23 +3879,25 @@
 
 <div id="modalNoDespachado" class="modal" style="z-index: 8950;">
     <div class="modal-content" style="max-width: 1600px; width: 98%; height: 96vh; padding: 0; overflow: hidden; position: relative;">
-        <div id="ndDropOverlay" style="display:none; position:absolute; inset:0; background:rgba(61,90,128,.9); color:#fff; z-index:50; align-items:center; justify-content:center; font-size:24px; font-weight:900; pointer-events:none; border:4px dashed #fff;">⬇ Suelta aquí el Excel</div>
+        <div id="ndDropOverlay" style="display:none; position:absolute; inset:0; background:rgba(61,90,128,.92); color:#fff; z-index:50; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px;"><div style="font-size:20px; font-weight:900; pointer-events:none;">⬇ Suelta el Excel en la zona que corresponde</div><div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center; width:100%;"><div data-nd-zona="tabla" style="flex:1; min-width:180px; max-width:300px; min-height:170px; border:3px dashed #fff; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:16px; text-align:center; transition:background .12s, transform .12s;"><div style="font-size:30px; pointer-events:none;">📋</div><div style="font-size:16px; font-weight:900; pointer-events:none;">Tabla NO_DESPACHADO</div><div style="font-size:11px; font-weight:700; opacity:.85; pointer-events:none;">Carga / actualiza la tabla</div></div><div data-nd-zona="rastreo" style="flex:1; min-width:180px; max-width:300px; min-height:170px; border:3px dashed #fff; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:16px; text-align:center; transition:background .12s, transform .12s;"><div style="font-size:30px; pointer-events:none;">🔎</div><div style="font-size:16px; font-weight:900; pointer-events:none;">TMS por NUM_RASTREO</div><div style="font-size:11px; font-weight:700; opacity:.85; pointer-events:none;">Cruza con NUM_RASTREO → llena TMS Guía</div></div><div data-nd-zona="guia" style="flex:1; min-width:180px; max-width:300px; min-height:170px; border:3px dashed #fff; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:16px; text-align:center; transition:background .12s, transform .12s;"><div style="font-size:30px; pointer-events:none;">🔎</div><div style="font-size:16px; font-weight:900; pointer-events:none;">TMS por Guía TMS</div><div style="font-size:11px; font-weight:700; opacity:.85; pointer-events:none;">Cruza con Guía TMS → llena TMS OC</div></div></div></div>
         <div class="table-header" style="padding: 10px 14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <h4 style="font-weight:900; color:var(--primary); margin:0;">📋 OBSERVACIONES EN RUTA <span id="ndEstadoNube" style="font-size:10px; font-weight:700; color:var(--text-muted); margin-left:6px;"></span></h4>
                 <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                     <button onclick="document.getElementById('ndFile').click()" style="background:var(--primary); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">⬆ Subir Excel</button>
-                    <span style="font-size:10px; font-weight:700; color:var(--text-muted);">o arrastra el archivo a esta ventana</span>
+                    <button onclick="ndAbrirPegar()" title="Pega las filas copiadas de Excel (con encabezados) y se cargan como si subieras un Excel" style="background:var(--primary); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📋 Pegar desde Excel</button>
+                    <span style="font-size:10px; font-weight:700; color:var(--text-muted);">o arrastra el archivo / pega con Ctrl+V</span>
                     <button onclick="ndExportar()" style="background:var(--success); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">⬇ Exportar filtrado</button>
-                    <button onclick="document.getElementById('ndFileTMS').click()" title="Sube el archivo TMS: busca coincidencia por rastreo/guía y llena Estado Tms, TMS Guía y TMS OC (con ESTADO_TMS) y Descripción" style="background:var(--warning); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">⬆ Subir archivo TMS</button>
+                    <button onclick="document.getElementById('ndFileTMSRas').click()" title="Archivo TMS 1: cruza con la columna NUM_RASTREO y llena TMS Guía (con ESTADO_TMS)" style="background:var(--warning); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">⬆ TMS por NUM_RASTREO</button><button onclick="document.getElementById('ndFileTMSGuia').click()" title="Archivo TMS 2: cruza con la columna Guía TMS y llena TMS OC (con ESTADO_TMS)" style="background:var(--warning); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">⬆ TMS por Guía TMS</button>
                     <button onclick="ndTogglePanelCargas()" style="background:var(--bg); border:1px solid var(--border); color:var(--text-main); padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🗂 Cargas</button>
                     <button onclick="ndCompletarNube()" title="Se ejecuta solo al abrir y al subir un Excel. Vuelve a llenar Secuencia, Ruta, Pasillo, Ubicaciones y Bultos vacíos desde Cruce de Datos IL" style="background:var(--bg); border:1px solid var(--border); color:var(--text-main); padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🔗 Actualizar desde Cruce IL</button>
+                    <button onclick="ndAbrirReglas()" title="Ver cómo se llenan las celdas y agregar / editar reglas del Comentario IL" style="background:var(--bg); border:1px solid var(--border); color:var(--text-main); padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">⚙ Reglas</button>
                     <button onclick="ndAbrirColumnas(event)" title="Elegir qué columnas ver" style="background:var(--bg); border:1px solid var(--border); color:var(--text-main); padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">👁 Columnas<span id="ndColBadge"></span></button>
                     <button id="ndBtnVista" onclick="ndToggleVista()" style="background:var(--warning); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📊 Estadísticas</button>
                     <button onclick="cerrarModalNoDespachado()" style="background:var(--bg); border:1px solid var(--border); color:var(--text-main); padding:4px 10px; border-radius:4px; font-size:12px; font-weight:700; cursor:pointer;">&times;</button>
                 </div>
             </div>
-            <input type="file" id="ndFileTMS" accept=".xlsx,.xls,.csv" style="display:none;" onchange="ndLeerTMS(this)">
+            <input type="file" id="ndFileTMSRas" accept=".xlsx,.xls,.csv" style="display:none;" onchange="ndLeerTMS(this, 'rastreo')"><input type="file" id="ndFileTMSGuia" accept=".xlsx,.xls,.csv" style="display:none;" onchange="ndLeerTMS(this, 'guia')">
             <input type="file" id="ndFile" accept=".xlsx,.xls,.csv" style="display:none;" onchange="ndLeerArchivo(this)">
         </div>
 
@@ -5322,7 +5395,7 @@
     </div>
 </div>
 
-<!-- ===== TRACKING TIPO CUADRE: folios de la Base de Ruta pendientes de anclar en CD VES, con etiquetado y último inventario ===== -->
+<!-- ===== TRACKING: todos los folios de la Base de Ruta, con etiquetado, escaneo de ruta y último inventario ===== -->
 <style>
     #modalCuadre .modal-content { padding: 0; background: var(--bg); overflow: hidden; }
     #modalCuadre .cuadre-body { padding: 14px 16px 30px; overflow: auto; flex: 1; }
@@ -5953,7 +6026,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                 <div style="font-size:11px; font-weight:900; color:var(--text-main);">👥 Usuarios registrados (<span id="contUsuariosAdmin">0</span>)</div>
             </div>
-            <input type="text" id="buscarUsuarioAdmin" oninput="renderizarListaUsuariosAdmin()" placeholder="🔍 Buscar usuario..." style="width:100%; padding:8px; margin-bottom:8px; border-radius:6px; border:1px solid var(--border); background:var(--card-bg); color:var(--text-main); font-weight:700; font-size:11px; outline:none;">
+            <input type="text" id="buscarUsuarioAdmin" oninput="renderizarListaUsuariosAdmin()" placeholder="🔍 Buscar por usuario, nombre o DNI..." style="width:100%; padding:8px; margin-bottom:8px; border-radius:6px; border:1px solid var(--border); background:var(--card-bg); color:var(--text-main); font-weight:700; font-size:11px; outline:none;">
             <div class="history-list" id="adminUsersList"></div>
         </div>
 
@@ -6156,6 +6229,8 @@
     }
 
     window.addEventListener('error', function(e) {
+        // aviso inofensivo del navegador (no es un error de la app): no se muestra
+        if (/ResizeObserver loop/i.test(e.message || '')) { e.stopImmediatePropagation(); return; }
         var det = (e.error && e.error.code ? e.error.code + ' - ' : '') + e.message;
         var donde = e.filename ? ' [' + e.filename.split('/').pop() + ':' + e.lineno + ']' : ' (línea ' + e.lineno + ')';
         mostrarBannerError('Error: ' + det + donde);
@@ -9350,14 +9425,27 @@
         reader.readAsArrayBuffer(file);
     }
 
+    // Borra TODA la Base de Ruta: registros cargados por Excel, registros añadidos
+    // a mano desde "Ver Base de Ruta", el historial de cargas (cargas_ruta) y el
+    // candado del Cruce GPO, en una sola operación atómica.
     function borrarBaseRutaCompleta() {
-        if (confirm("🚨 ¿Eliminar base central de rutas?")) {
-            const _bor = {}; _bor["inventario_ruta_il"] = null; _bor["cruce_gpo_envios"] = null; // también libera el candado del Cruce GPO
-            rtdb.ref().update(_bor).then(() => {
-                alert("Base de rutas borrada.");
-                cerrarModalAdmin();
-            }).catch(err => alert("Error: " + err.message));
-        }
+        const nReg = (baseDatosRutaNube || []).length;
+        const nCargas = Object.keys(cargasRutaCache || {}).length;
+        if (!confirm("🚨 ¿Eliminar la Base de Ruta completa?\n\nSe borrarán " + nReg + " registros (Excel cargados y registros añadidos a mano) y " + nCargas + " cargas del historial.\n\nEsta acción no se puede deshacer.")) return;
+        const _bor = {};
+        _bor["inventario_ruta_il"] = null;
+        _bor["cargas_ruta"] = null;
+        _bor["cruce_gpo_envios"] = null; // también libera el candado del Cruce GPO
+        rtdb.ref().update(_bor).then(() => {
+            baseDatosRutaNube = [];
+            cargasRutaCache = {};
+            _estadoCargaBases('', '', 'RUTA');
+            ejecutarSeguro(renderizarListaCargasRuta);
+            ejecutarSeguro(renderizarHistorialCargasSidebar);
+            if (typeof cancelarEdicionBaseRuta === 'function') ejecutarSeguro(cancelarEdicionBaseRuta);
+            alert("✅ Base de Ruta borrada por completo (registros + historial de cargas).");
+            cerrarModalAdmin();
+        }).catch(err => alert("❌ No se pudo borrar la Base de Ruta: " + err.message));
     }
 
     function cargarExcelRutaNubeAgregar(e) {
@@ -9970,10 +10058,24 @@
         reader.readAsArrayBuffer(file);
     };
 
+    // Borra TODA la Base General: registros cargados por Excel (Cargar Bases /
+    // Agregar Excel Masivo), registros añadidos a mano desde "Ver Base General"
+    // y el historial de cargas (cargas_base), en una sola operación atómica.
     function borrarBase() {
-        if (confirm("¿Eliminar base?")) {
-            rtdb.ref("inventario_base").remove();
-        }
+        const nReg = (db || []).length;
+        const nCargas = Object.keys(cargasBaseCache || {}).length;
+        if (!confirm("🚨 ¿Eliminar la Base Central completa?\n\nSe borrarán " + nReg + " registros (Excel cargados y registros añadidos a mano) y " + nCargas + " cargas del historial.\n\nEsta acción no se puede deshacer.")) return;
+        const _bor = {};
+        _bor["inventario_base"] = null;
+        _bor["cargas_base"] = null;
+        rtdb.ref().update(_bor).then(() => {
+            db = [];
+            cargasBaseCache = {};
+            _estadoCargaBases('', '', 'RF');
+            ejecutarSeguro(renderizarListaCargasBase);
+            ejecutarSeguro(renderizarHistorialCargasSidebar);
+            alert("✅ Base Central borrada por completo (registros + historial de cargas).");
+        }).catch(err => alert("❌ No se pudo borrar la Base Central: " + err.message));
     }
 
     function cargarExcelBaseAgregar(e) {
@@ -14114,10 +14216,10 @@
 
 
     // =====================================================================
-    // TRACKING TIPO CUADRE
-    // Base de Ruta (lo que debería estar) vs. cargas de CD VES (lo anclado).
-    // Lista los folios que NO están anclados y muestra si tuvieron etiquetado
-    // y cuándo fue su último inventario (escaneos en vivo + respaldos).
+    // TRACKING (solo módulo de ruta)
+    // Lista todos los folios de la Base de Ruta y muestra si tuvieron etiquetado,
+    // escaneo de ruta y cuándo fue su último inventario (escaneos en vivo + respaldos).
+    // No usa CD VES.
     // =====================================================================
     let cuadreFilas = [];
 
@@ -14158,14 +14260,13 @@
     }
 
     function cuadreCalcular() {
-        const ci = window.cvCuadreAnclados ? window.cvCuadreAnclados() : { set: new Set(), filas: 0, metas: 0, cargando: false };
+        const ci = {}; // Tracking es solo de la Base de Ruta: no depende de CD VES
         const { etq, inv, rut } = cuadreIndice();
         const vistos = new Set(), out = [];
         baseDatosRutaNube.forEach(b => {
             const k = cuadreNorm(b.seguimiento);
             if (!k || vistos.has(k)) return;
             vistos.add(k);
-            if (ci.set.has(k)) return; // ya anclado
             let prod = ''; try { const d = gpoDe({ guia: b.seguimiento }); if (d && d.it) prod = d.it.map(i => i[1] || i[0]).filter(Boolean).join(' | '); } catch (e) {}
             out.push({ folio: b.seguimiento, prod, dia: String(b.dia || '').toUpperCase(), ruta: String(b.ruta || '').toUpperCase(), sec: String(b.secuencia || ''), etq: etq[k] || null, inv: inv[k] || null, rut: rut[k] || [] });
         });
@@ -14240,7 +14341,7 @@
                 (resto.length ? `<details class="cuadre-mas"><summary>+${resto.length} escaneo(s) anterior(es)</summary>${resto.map(s => `<span class="cuadre-meta"><b>${esc(cuadreTxtRuta(s))}</b> — ${metaRuta(s)}</span>`).join('')}</details>` : '');
         };
         document.getElementById('resumenCuadre').innerHTML = `
-            <span class="traza-pill total">${filas.length} pendientes de anclar</span>
+            <span class="traza-pill total">${filas.length} en Base de Ruta</span>
             <span class="traza-pill ok">${conEtq} etiquetados</span>
             <span class="traza-pill warn">${filas.length - conEtq} sin etiquetar</span>
             <span class="traza-pill ok">${conRut} escaneados en ruta</span>
@@ -14250,12 +14351,7 @@
         const foot = document.getElementById('cuadreFoot');
         const tb = document.getElementById('cuadreTbody');
         if (!baseDatosRutaNube.length) { tb.innerHTML = ''; foot.textContent = 'No hay registros en la Base de Ruta.'; return; }
-        if (!ci.filas) {
-            tb.innerHTML = '';
-            foot.textContent = (ci.cargando || ci.metas) ? '🔄 Cargando las cargas de CD VES...' : 'Aún no hay cargas de CD VES: sin ellas no se puede saber qué está anclado. Súbelas en el apartado CD VES.';
-            return;
-        }
-        if (!filas.length) { tb.innerHTML = ''; foot.textContent = document.getElementById('inpBusquedaCuadre').value.trim() ? 'Sin resultados: ese folio no está pendiente (ya aparece anclado en CD VES o no está en la Base de Ruta).' : 'Sin folios pendientes con estos filtros.'; return; }
+        if (!filas.length) { tb.innerHTML = ''; foot.textContent = document.getElementById('inpBusquedaCuadre').value.trim() ? 'Sin resultados: ese folio no está en la Base de Ruta o no pasa los filtros elegidos.' : 'Ningún folio de la Base de Ruta pasa estos filtros.'; return; }
         tb.innerHTML = filas.slice(0, 500).map(x => `<tr>
             <td class="mono">${esc(x.folio)}</td><td>${esc(x.dia || 'S/P')}</td><td>${esc(x.ruta || 'SIN PROG.')}</td><td>${esc(x.sec)}</td>
             <td>${x.etq ? `<span class="traza-ok">✅ Sí</span><span class="cuadre-meta">${esc(x.etq.hora || '-')} · ${esc(x.etq.usuario || '-')}</span>` : '<span class="traza-pend">⏳ No</span>'}</td>
@@ -14275,7 +14371,7 @@
             'Último inventario': x.inv ? (x.inv.hora || '') : '', 'Inventario (usuario)': x.inv ? (x.inv.usuario || '') : '', 'Inventario (ubicación)': x.inv ? (x.inv.ubic || '') : '', 'Producto': x.prod || ''
         }));
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(datos), 'Pendientes de anclar');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(datos), 'Tracking');
         XLSX.writeFile(wb, 'Tracking_cuadre_' + new Date().toLocaleDateString().replace(/\//g, '-') + '.xlsx');
     }
 
@@ -14289,7 +14385,6 @@
         document.getElementById('modalCuadre').style.display = 'flex';
         poblarFiltrosCuadre();
         window.__cuadreAlCambiar = () => { const m = document.getElementById('modalCuadre'); if (m && m.style.display === 'flex') renderizarCuadre(); };
-        if (window.cvCuadrePedir) window.cvCuadrePedir();
         renderizarCuadre();
         if (trazaRespaldosEstado !== 'listo' && trazaRespaldosEstado !== 'cargando') cargarRespaldosTrazabilidad().then(() => window.__cuadreAlCambiar());
     }
@@ -15518,6 +15613,7 @@
             renderizarListaUsuariosAdmin();
             return;
         }
+        if (!valor && !confirm('¿Quitar el permiso "' + (cat ? cat[1] : permiso) + '" a ' + (u ? u.nombre : 'este usuario') + '?')) return;
         rtdb.ref("usuarios_sistema/" + key + "/permisos/" + permiso).set(!!valor).then(() => showToast());
     }
 
@@ -15543,41 +15639,195 @@
         '</div>';
     }
 
+    // ===== Lista de usuarios (Control Panel → Operarios) =====
+    // Grupos de permisos para mostrarlos ordenados (mismas claves de PERMISOS_CATALOGO)
+    const PERMISOS_GRUPOS = [
+        { t: '👁️ Consulta y visualización', k: ['historial', 'avance', 'base', 'consultar', 'trazabilidad', 'vista_global', 'usuarios_online', 'detalle_hora', 'productividad_pausas'] },
+        { t: '📂 Cargas y bases', k: ['cargar', 'cargar_ruta', 'base_ruta_admin'] },
+        { t: '🛠️ Herramientas', k: ['cruce_il', 'consola_pc', 'panel'] },
+        { t: '☁️ Respaldos', k: ['respaldos_nube', 'ver_respaldos'] },
+        { t: '⚠️ Acciones peligrosas', k: ['limpiar_historial', 'borrar_base', 'borrar_base_ruta'], peligro: true }
+    ];
+    const PERMISOS_PLANTILLAS = {
+        operario: { t: '👷 Operario', k: ['historial', 'cargar', 'cargar_ruta'] },
+        consulta: { t: '🔎 Solo consulta', k: ['historial', 'avance', 'base', 'consultar', 'trazabilidad', 'vista_global', 'detalle_hora'] },
+        supervisor: { t: '🧑‍💼 Supervisor', k: ['historial', 'avance', 'base', 'consultar', 'cargar', 'cargar_ruta', 'base_ruta_admin', 'trazabilidad', 'cruce_il', 'vista_global', 'usuarios_online', 'detalle_hora', 'productividad_pausas', 'ver_respaldos'] }
+    };
+    let filtroUsuariosAdmin = 'todos';
+    function uaEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function uaFiltro(f) { filtroUsuariosAdmin = f; renderizarListaUsuariosAdmin(); }
+
     function renderizarListaUsuariosAdmin() {
         const container = document.getElementById('adminUsersList');
-        if(!container) return;
+        if (!container) return;
         const inputBuscar = document.getElementById('buscarUsuarioAdmin');
-        const filtro = inputBuscar ? inputBuscar.value.trim().toLowerCase() : "";
-
-        let keys = Object.keys(usuariosPermitidos);
+        const filtro = inputBuscar ? inputBuscar.value.trim().toLowerCase() : '';
+        const todos = Object.keys(usuariosPermitidos);
         const contador = document.getElementById('contUsuariosAdmin');
-        if (contador) contador.textContent = keys.length;
+        if (contador) contador.textContent = todos.length;
 
-        if (filtro) {
-            keys = keys.filter(k => (usuariosPermitidos[k].nombre || "").toLowerCase().includes(filtro));
-        }
+        const peligrosos = PERMISOS_CATALOGO.filter(x => x[2]).map(x => x[0]);
+        const tipo = k => { const p = (usuariosPermitidos[k] || {}).permisos || {}; return { maestra: !!p.admin_total, n: PERMISOS_CATALOGO.filter(x => p[x[0]]).length, peligro: peligrosos.some(x => p[x]) }; };
+        const cuenta = { todos: todos.length, maestra: 0, peligro: 0, sin: 0 };
+        todos.forEach(k => { const t = tipo(k); if (t.maestra) cuenta.maestra++; if (t.peligro && !t.maestra) cuenta.peligro++; if (!t.n && !t.maestra) cuenta.sin++; });
 
-        if (keys.length === 0) {
-            container.innerHTML = `<div style="text-align:center; padding:14px; font-size:11px; font-weight:700; color:var(--text-muted);">${filtro ? 'Sin resultados para "' + filtro + '"' : 'No hay usuarios registrados'}</div>`;
+        let keys = todos.filter(k => {
+            const u = usuariosPermitidos[k], t = tipo(k);
+            if (filtro && ![u.nombre, u.nombreCompleto, u.dni].some(v => String(v || '').toLowerCase().includes(filtro))) return false;
+            if (filtroUsuariosAdmin === 'maestra') return t.maestra;
+            if (filtroUsuariosAdmin === 'peligro') return t.peligro && !t.maestra;
+            if (filtroUsuariosAdmin === 'sin') return !t.n && !t.maestra;
+            return true;
+        });
+        // llave maestra primero, luego por nombre
+        keys.sort((a, b) => (tipo(b).maestra - tipo(a).maestra) || String(usuariosPermitidos[a].nombre || '').localeCompare(String(usuariosPermitidos[b].nombre || '')));
+
+        const chip = (id, txt, n) => `<button onclick="uaFiltro('${id}')" style="font-size:10.5px; font-weight:800; padding:5px 10px; border-radius:20px; cursor:pointer; border:1px solid ${filtroUsuariosAdmin === id ? 'var(--primary)' : 'var(--border)'}; background:${filtroUsuariosAdmin === id ? 'var(--primary)' : 'var(--card-bg)'}; color:${filtroUsuariosAdmin === id ? '#fff' : 'var(--text-main)'};">${txt} <span style="opacity:.75;">${n}</span></button>`;
+        const barra = `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">${chip('todos', 'Todos', cuenta.todos)}${chip('maestra', '🔑 Llave maestra', cuenta.maestra)}${chip('peligro', '⚠️ Con permisos peligrosos', cuenta.peligro)}${chip('sin', '🚫 Sin permisos', cuenta.sin)}</div>`;
+
+        if (!keys.length) {
+            container.innerHTML = barra + `<div style="text-align:center; padding:14px; font-size:11px; font-weight:700; color:var(--text-muted);">${filtro ? 'Sin resultados para "' + uaEsc(filtro) + '"' : 'No hay usuarios en este filtro'}</div>`;
             return;
         }
-        
-        container.innerHTML = keys.map(k => {
-            const u = usuariosPermitidos[k];
-            const esMaestra = !!(u.permisos && u.permisos.admin_total);
+        const btn = (bg, bd, fg) => `font-size:11px; font-weight:800; padding:6px 10px; border-radius:6px; border:1px solid ${bd}; background:${bg}; color:${fg}; cursor:pointer; white-space:nowrap;`;
+        container.innerHTML = barra + keys.map(k => {
+            const u = usuariosPermitidos[k], p = u.permisos || {}, t = tipo(k);
+            const chips = t.maestra
+                ? '<span style="font-size:10px; font-weight:800; padding:3px 8px; border-radius:10px; background:rgba(245,158,11,0.15); color:#b45309;">🔑 Acceso total (todos los permisos)</span>'
+                : (t.n ? PERMISOS_CATALOGO.filter(x => p[x[0]]).map(x => `<span title="Clic para quitar" onclick="cambiarPermisoUsuario('${k}', '${x[0]}', false)" style="cursor:pointer; font-size:10px; font-weight:700; padding:3px 8px; border-radius:10px; background:${x[2] ? 'rgba(239,68,68,0.1)' : 'rgba(59,130,246,0.1)'}; color:${x[2] ? 'var(--danger)' : 'var(--primary)'};">${x[1]} <b style="opacity:.55;">×</b></span>`).join('')
+                    : '<span style="font-size:10px; font-weight:700; color:var(--text-muted);">Sin permisos asignados</span>');
+            const ini = String(u.nombre || '?').replace(/^@/, '').charAt(0).toUpperCase();
             return `
-                <div class="admin-user-item">
-                    <div style="display:flex; justify-content:space-between; width:100%; align-items:center; gap:6px; flex-wrap:wrap;">
-                        <span style="font-size:12px; font-weight:700; color:var(--primary);">${esMaestra ? '🔑' : '👤'} ${u.nombre}${esMaestra ? ' <span style=\"font-size:9px; color:#b45309; font-weight:900;\">(LLAVE MAESTRA)</span>' : ''}<br><span style="font-size:9px; font-weight:600; color:var(--text-muted);">${u.nombreCompleto || ''}${u.dni ? ' · DNI: ' + u.dni : ''}</span></span>
-                        <div style="display:flex; gap:4px;">
-                            <button onclick="toggleLlaveMaestraUsuario('${k}', ${!esMaestra})" style="font-size:10px; font-weight:800; padding:4px 8px; border-radius:4px; border:1px solid ${esMaestra ? 'var(--danger)' : '#b9852f'}; background:${esMaestra ? 'rgba(239,68,68,0.1)' : 'rgba(245,158,11,0.12)'}; color:${esMaestra ? 'var(--danger)' : '#b45309'}; cursor:pointer;">${esMaestra ? '🔓 Quitar Llave' : '🔑 Dar Llave Maestra'}</button>
-                            <button class="btn-del-user" onclick="borrarUsuarioSistema('${k}')">Baja</button>
+                <div class="admin-user-item" style="flex-direction:row; align-items:flex-start; gap:12px; padding:12px; border:1px solid var(--border); margin-bottom:8px;">
+                    <div style="flex:0 0 38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:15px; color:#fff; background:${t.maestra ? 'linear-gradient(135deg,#b9852f,#d97706)' : 'var(--primary)'};">${t.maestra ? '🔑' : uaEsc(ini)}</div>
+                    <div style="flex:1; min-width:0;">
+                        <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:flex-start;">
+                            <div style="min-width:0;">
+                                <div style="font-size:13px; font-weight:800; color:var(--primary);">${uaEsc(u.nombre)}${t.maestra ? ' <span style="font-size:9px; color:#b45309; font-weight:900;">LLAVE MAESTRA</span>' : ''}</div>
+                                <div style="font-size:10.5px; font-weight:600; color:var(--text-muted);">${uaEsc(u.nombreCompleto || '')}${u.dni ? ' · DNI: ' + uaEsc(u.dni) : ''}</div>
+                            </div>
+                            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                                <button onclick="abrirEditorUsuario('${k}')" style="${btn('var(--primary)', 'var(--primary)', '#fff')}">✏️ Editar usuario y permisos</button>
+                                <button onclick="toggleLlaveMaestraUsuario('${k}', ${!t.maestra})" style="${t.maestra ? btn('rgba(239,68,68,0.08)', 'var(--danger)', 'var(--danger)') : btn('rgba(245,158,11,0.12)', '#b9852f', '#b45309')}">${t.maestra ? '🔓 Quitar llave' : '🔑 Dar llave'}</button>
+                                <button onclick="borrarUsuarioSistema('${k}')" style="${btn('var(--card-bg)', 'rgba(239,68,68,0.4)', 'var(--danger)')}">Baja</button>
+                            </div>
                         </div>
+                        <div style="font-size:10px; font-weight:800; color:var(--text-muted); margin:8px 0 4px;">🔐 PERMISOS (${t.maestra ? 'todos' : t.n + '/' + PERMISOS_CATALOGO.length})${!t.maestra && t.n ? ' <span style="font-weight:600;">· clic en uno para quitarlo</span>' : ''}</div>
+                        <div style="display:flex; flex-wrap:wrap; gap:4px;">${chips}</div>
                     </div>
-                    ${htmlPermisosUsuario(k, u)}
-                </div>
-            `;
+                </div>`;
         }).join('');
+    }
+
+    // ===== Editor de usuario: datos + permisos, se guarda todo junto =====
+    function abrirEditorUsuario(k) {
+        const u = usuariosPermitidos[k]; if (!u) return;
+        const p = u.permisos || {};
+        window._ue = { k, perm: Object.fromEntries(PERMISOS_CATALOGO.map(x => [x[0], !!p[x[0]]]).concat([['admin_total', !!p.admin_total]])), orig: null };
+        window._ue.orig = JSON.stringify({ nombre: u.nombre || '', nc: u.nombreCompleto || '', dni: String(u.dni || ''), perm: window._ue.perm });
+        const prev = document.getElementById('uaEditor'); if (prev) prev.remove();
+        const box = document.createElement('div');
+        box.id = 'uaEditor';
+        box.style.cssText = 'position:fixed; inset:0; z-index:9300; background:rgba(15,23,42,.6); display:flex; align-items:center; justify-content:center; padding:12px;';
+        const inp = 'width:100%; padding:9px 10px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text-main); font-weight:700; font-size:13px; box-sizing:border-box; margin-top:4px;';
+        const lab = 'display:block; font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase;';
+        const b2 = 'font-size:11px; font-weight:800; padding:6px 10px; border-radius:6px; border:1px solid var(--border); background:var(--card-bg); color:var(--text-main); cursor:pointer;';
+        const otros = Object.keys(usuariosPermitidos).filter(x => x !== k).sort((a, b) => String(usuariosPermitidos[a].nombre).localeCompare(String(usuariosPermitidos[b].nombre)));
+        box.innerHTML = `<div style="background:var(--card-bg); color:var(--text-main); border-radius:12px; width:min(760px,100%); max-height:94vh; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,.4);">
+            <div style="padding:14px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <b style="font-size:15px;">✏️ Editar usuario · <span style="color:var(--primary);">${uaEsc(u.nombre)}</span></b>
+                <button onclick="cerrarEditorUsuario()" style="${b2}">&times;</button></div>
+            <div style="overflow:auto; flex:1; padding:14px 16px;">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px;">
+                    <label style="${lab}">Usuario (para ingresar)<input id="ueNombre" style="${inp}" value="${uaEsc(u.nombre)}" oninput="ueMarcar()" autocomplete="off"></label>
+                    <label style="${lab}">Nombre completo<input id="ueNC" style="${inp}" value="${uaEsc(u.nombreCompleto || '')}" oninput="ueMarcar()" autocomplete="off"></label>
+                    <label style="${lab}">DNI (contraseña)<input id="ueDni" style="${inp}" value="${uaEsc(u.dni || '')}" inputmode="numeric" oninput="ueMarcar()" autocomplete="off"></label>
+                </div>
+                <label style="display:flex; align-items:center; gap:10px; margin-top:12px; padding:10px 12px; border-radius:8px; border:1px solid #b9852f; background:rgba(245,158,11,0.1); cursor:pointer; font-size:12px; font-weight:900; color:#b45309;">
+                    <input type="checkbox" id="ueMaestra" ${p.admin_total ? 'checked' : ''} onchange="_ue.perm.admin_total=this.checked; ueRender()" style="width:18px; height:18px;"> 🔑 LLAVE MAESTRA (acceso total, igual que el administrador)</label>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:14px 0 8px;">
+                    <b style="font-size:12px; margin-right:auto;">🔐 Permisos <span id="ueCuenta" style="font-weight:700; color:var(--text-muted);"></span></b>
+                    <button style="${b2}" onclick="uePonerTodos(true)">✅ Dar todos</button>
+                    <button style="${b2}" onclick="uePonerTodos(false)">🚫 Quitar todos</button>
+                    <select id="uePlantilla" onchange="ueAplicarPlantilla(this.value); this.value=''" style="${b2}"><option value="">📋 Plantilla…</option>${Object.keys(PERMISOS_PLANTILLAS).map(x => `<option value="${x}">${PERMISOS_PLANTILLAS[x].t}</option>`).join('')}</select>
+                    <select onchange="ueCopiarDe(this.value); this.value=''" style="${b2}"><option value="">👥 Copiar de…</option>${otros.map(x => `<option value="${x}">${uaEsc(usuariosPermitidos[x].nombre)}</option>`).join('')}</select>
+                </div>
+                <div id="uePermisos"></div>
+            </div>
+            <div style="padding:10px 16px; border-top:1px solid var(--border); display:flex; gap:8px; justify-content:flex-end; align-items:center;">
+                <span id="ueEstado" style="font-size:11px; font-weight:800; color:var(--text-muted); margin-right:auto;"></span>
+                <button onclick="cerrarEditorUsuario()" style="${b2} padding:8px 14px;">Cancelar</button>
+                <button id="ueGuardar" onclick="guardarEditorUsuario()" style="font-size:12px; font-weight:800; padding:8px 16px; border-radius:6px; border:none; background:var(--success); color:#fff; cursor:pointer;">💾 Guardar cambios</button></div></div>`;
+        document.body.appendChild(box);
+        box.addEventListener('click', e => { if (e.target === box) cerrarEditorUsuario(); });
+        ueRender();
+    }
+    function ueEstadoActual() {
+        return JSON.stringify({ nombre: document.getElementById('ueNombre').value.trim(), nc: document.getElementById('ueNC').value.trim(), dni: document.getElementById('ueDni').value.trim(), perm: _ue.perm });
+    }
+    function ueMarcar() { const e = document.getElementById('ueEstado'); if (e) e.textContent = ueEstadoActual() !== _ue.orig ? '● Cambios sin guardar' : ''; }
+    function ueRender() {
+        const P = _ue.perm, maestra = P.admin_total;
+        const n = PERMISOS_CATALOGO.filter(x => P[x[0]]).length;
+        document.getElementById('ueCuenta').textContent = maestra ? '(la llave maestra ya da acceso a todo)' : '(' + n + ' de ' + PERMISOS_CATALOGO.length + ')';
+        const et = Object.fromEntries(PERMISOS_CATALOGO.map(x => [x[0], x[1]]));
+        document.getElementById('uePermisos').innerHTML = PERMISOS_GRUPOS.map((g, gi) => {
+            const on = g.k.filter(x => P[x]).length;
+            return `<div style="border:1px solid ${g.peligro ? 'rgba(239,68,68,0.35)' : 'var(--border)'}; border-radius:10px; padding:10px 12px; margin-bottom:8px; ${maestra ? 'opacity:.5;' : ''}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                    <b style="font-size:11.5px; color:${g.peligro ? 'var(--danger)' : 'var(--text-main)'};">${g.t} <span style="font-weight:700; color:var(--text-muted);">${on}/${g.k.length}</span></b>
+                    <button ${maestra ? 'disabled' : ''} onclick="ueGrupo(${gi}, ${on < g.k.length})" style="font-size:10px; font-weight:800; padding:3px 8px; border-radius:4px; border:1px solid var(--border); background:var(--bg); color:var(--text-main); cursor:pointer;">${on < g.k.length ? 'Marcar grupo' : 'Quitar grupo'}</button></div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:6px;">${g.k.map(x => `
+                    <label style="display:flex; align-items:center; gap:8px; padding:7px 9px; border-radius:7px; cursor:pointer; font-size:12px; font-weight:700; border:1px solid ${P[x] ? (g.peligro ? 'var(--danger)' : 'var(--primary)') : 'var(--border)'}; background:${P[x] ? (g.peligro ? 'rgba(239,68,68,0.08)' : 'rgba(59,130,246,0.08)') : 'var(--bg)'}; color:${g.peligro ? 'var(--danger)' : 'var(--text-main)'};">
+                        <input type="checkbox" ${P[x] ? 'checked' : ''} ${maestra ? 'disabled' : ''} onchange="ueCambiar('${x}', this.checked, this)" style="width:16px; height:16px;"> ${et[x]}</label>`).join('')}</div></div>`;
+        }).join('');
+        ueMarcar();
+    }
+    function ueCambiar(x, v, el) {
+        const cat = PERMISOS_CATALOGO.find(c => c[0] === x);
+        if (v && cat && cat[2] && !confirm('⚠️ "' + cat[1] + '" es una acción destructiva. ¿Darlo a este usuario?')) { el.checked = false; return; }
+        _ue.perm[x] = v; ueRender();
+    }
+    function ueGrupo(gi, v) {
+        const g = PERMISOS_GRUPOS[gi];
+        if (v && g.peligro && !confirm('⚠️ Vas a dar todas las acciones peligrosas (borrar bases / historial). ¿Continuar?')) return;
+        g.k.forEach(x => _ue.perm[x] = v); ueRender();
+    }
+    function uePonerTodos(v) {
+        if (v && !confirm('¿Dar TODOS los permisos, incluidas las acciones peligrosas?')) return;
+        PERMISOS_CATALOGO.forEach(x => _ue.perm[x[0]] = v); ueRender();
+    }
+    function ueAplicarPlantilla(id) {
+        const pl = PERMISOS_PLANTILLAS[id]; if (!pl) return;
+        PERMISOS_CATALOGO.forEach(x => _ue.perm[x[0]] = pl.k.includes(x[0])); ueRender();
+    }
+    function ueCopiarDe(k) {
+        const o = usuariosPermitidos[k]; if (!o) return;
+        const p = o.permisos || {};
+        PERMISOS_CATALOGO.forEach(x => _ue.perm[x[0]] = !!p[x[0]]); _ue.perm.admin_total = !!p.admin_total;
+        document.getElementById('ueMaestra').checked = _ue.perm.admin_total; ueRender();
+    }
+    function cerrarEditorUsuario(forzar) {
+        if (!forzar && window._ue && document.getElementById('ueNombre') && ueEstadoActual() !== _ue.orig && !confirm('Hay cambios sin guardar. ¿Cerrar sin guardar?')) return;
+        const b = document.getElementById('uaEditor'); if (b) b.remove(); window._ue = null;
+    }
+    function guardarEditorUsuario() {
+        const k = _ue.k, u = usuariosPermitidos[k]; if (!u) return cerrarEditorUsuario(true);
+        const nombre = document.getElementById('ueNombre').value.trim().toLowerCase().replace(/\s+/g, '');
+        const nc = document.getElementById('ueNC').value.trim().toUpperCase();
+        const dni = document.getElementById('ueDni').value.trim();
+        if (!nombre) return alert('El usuario no puede quedar vacío.');
+        if (!dni) return alert('El DNI (contraseña) no puede quedar vacío.');
+        const limpio = v => String(v || '').toLowerCase().replace(/^@/, '');
+        if (Object.keys(usuariosPermitidos).some(x => x !== k && limpio(usuariosPermitidos[x].nombre) === limpio(nombre))) return alert('Ya existe otro usuario llamado "' + nombre + '".');
+        if (ueEstadoActual() === _ue.orig) return cerrarEditorUsuario(true);
+        const cambioNombre = limpio(nombre) !== limpio(u.nombre);
+        if (cambioNombre && !confirm('El usuario cambiará de "' + u.nombre + '" a "' + nombre + '". Tendrá que ingresar con el nuevo nombre. ¿Continuar?')) return;
+        const upd = { nombre, nombreCompleto: nc, dni };
+        Object.keys(_ue.perm).forEach(x => { upd['permisos/' + x] = !!_ue.perm[x]; });
+        const b = document.getElementById('ueGuardar'); b.disabled = true; b.textContent = '⏳ Guardando...';
+        rtdb.ref('usuarios_sistema/' + k).update(upd).then(() => { showToast(); cerrarEditorUsuario(true); })
+            .catch(err => { alert('No se pudo guardar: ' + err.message); b.disabled = false; b.textContent = '💾 Guardar cambios'; });
     }
 
     function toggleLlaveMaestraUsuario(key, otorgar) {
@@ -15701,14 +15951,16 @@
     //    no_despachado/columnas        orden de columnas del Excel
     //    no_despachado/lotes/{id}      historial de cargas
     // =====================================================================
-    const ND = { filas: {}, columnas: [], lotes: {}, pendiente: null, filtros: {}, anchos: {}, busqueda: '', limite: 5000, escuchando: false, dragInit: false, _cols: [], ocultas: new Set(), vista: 'tabla', charts: {}, statsCustom: '' };
+    const ND = { filas: {}, columnas: [], lotes: {}, pendiente: null, filtros: {}, filtrosTxt: {}, anchos: {}, busqueda: '', limite: 5000, escuchando: false, dragInit: false, _cols: [], ocultas: new Set(), vista: 'tabla', charts: {}, statsCustom: '' };
     ND.ocultas = ndCargarOcultas();
     ND.mostradas = ndCargarMostradas();
     const ND_VISIBLES = ['vueltas','transportista','bu','nruta','tipodevolucion','numeroorder','numrastreo','guiatms','estadodecarga','responsable','motivonocarga','comentarioil','ubicaciones','bultos','estadotms','descripcion','archivo'];
     const ND_FILTROS = [['vueltas','Vuelta'],['transportista','Transportista'],['bu','BU'],['nruta','N° Ruta'],['tipodevolucion','Tipo devolución'],['estadodecarga','Estado de carga'],['responsable','Responsable'],['motivonocarga','Motivo no carga'],['estadotms','Estado TMS'],['ubicaciones','Ubicación'],['archivo','Archivo cargado']];
 
     // Encabezados que SIEMPRE debe tener la tabla (en este orden). Si el Excel no trae alguno, se agrega vacío.
-    const ND_ENCABEZADOS = ['Volver a rutear?','Estado de carga','Responsable','Motivo no carga','Comentario IL','Secuencia','Ruta','Pasillo','Ubicaciones','Bultos','Obs Inv Ruta','Concatenar','Estado Tms','OC','TMS Guía','TMS OC','Descripción'];
+    const ND_ENCABEZADOS = ['Volver a rutear?','Estado de carga','Responsable','Motivo no carga','Comentario IL','Secuencia','Ruta','Pasillo','Ubicaciones','Bultos','Obs Inv Ruta','Estado Tms','TMS Guía','TMS OC','Descripción'];
+    // Columnas eliminadas de la vista (aunque existan en el Excel o en la nube)
+    const ND_COLS_QUITADAS = ['concatenar', 'oc'];
     function ndEsEncabezado(c) { const n = ndNorm(c); return ND_ENCABEZADOS.some(h => ndNorm(h) === n); }
     // pone primero los encabezados requeridos (en su orden) y después el resto de columnas del Excel
     function ndOrdenarCols(cols) {
@@ -15748,6 +16000,7 @@
         if (!ND.dragInit) { ND.dragInit = true; ndInitDragDrop(); }
         if (!ND.escuchando) {
             ND.escuchando = true;
+            ndReglasEscuchar();
             document.getElementById('ndEstadoNube').textContent = '⏳ conectando...';
             rtdb.ref('no_despachado/filas').on('value', snap => { ND.filas = snap.val() || {}; ndUnificarColumnas(); document.getElementById('ndEstadoNube').textContent = '☁ sincronizado'; ndRenderTodo(); if (!ND._autoCruce && Object.keys(ND.filas).length) { ND._autoCruce = true; ndCompletarNube(true); } }, err => { document.getElementById('ndEstadoNube').textContent = '⚠ sin acceso a la nube'; alert('No se pudo leer la nube (no_despachado): ' + err.message + '\n\nRevisa las Reglas de Firebase.'); });
             ndVivoEscuchar();
@@ -15807,6 +16060,12 @@
                     // encabezados que el Excel no trae: quedan vacíos (o conservan lo que ya había en la nube)
                     agregadas.forEach(h => { o[h] = (ND.filas[clave] && ND.filas[clave][h]) || ''; });
                     if (ND.filas[clave] && ND.filas[clave]._ubiCruce) o._ubiCruce = ND.filas[clave]._ubiCruce;
+                    // lo editado a mano se conserva al volver a subir el Excel
+                    const man = ND.filas[clave] && ND.filas[clave]._manual;
+                    if (man) {
+                        o._manual = Object.assign({}, man);
+                        Object.keys(man).forEach(mc => { const dest = cols.find(x => ndNorm(x) === ndNorm(mc)) || mc; o[dest] = man[mc]; });
+                    }
                     if (filas[clave]) repetidas++;
                     o._n = n++;
                     filas[clave] = o;
@@ -15955,7 +16214,7 @@
         if (!col) return '';
         let n = 0;
         Object.values(filasObj).forEach(f => {
-            if (!ndVacio(f[col])) return;
+            if (!ndSinUbicacion(f[col])) return;
             n++;
             const cods = ndCodigosFila(f, cols);
             const m = !cods.some(c => mapa[c]) ? 'no están en el Cruce IL cargado'
@@ -15976,6 +16235,11 @@
         }
         return '';
     }
+    const ND_POR_UBICAR = 'POR UBICAR';
+    // Cruce IL tiene el folio pero todavía sin ubicación
+    function ndEsPorUbicar(r, alias) { return alias.some(a => r[a] != null && String(r[a]).trim().toUpperCase() === ND_POR_UBICAR); }
+    // celda de Ubicaciones sin una ubicación real (vacía, "-" o POR UBICAR)
+    function ndSinUbicacion(v) { const u = String(v == null ? '' : v).trim().toUpperCase(); return !u || u === '-' || u === ND_POR_UBICAR; }
     function ndCodigosFila(f, cols) {
         const out = [];
         for (const n of ['numrastreo', 'rastreo', 'codigoseguimiento', 'guiatms']) {
@@ -15988,7 +16252,8 @@
     function ndVacio(v) { return String(v == null ? '' : v).trim() === ''; }
 
     // llena las celdas vacías de filasObj con lo que haya en el mapa del Cruce IL
-    function ndAplicarCruce(filasObj, cols, mapa, ubis) {
+    function ndAplicarCruce(filasObj, cols, mapa, ubis, opt) {
+        opt = opt || {};
         const colDe = {};
         ND_CRUCE_CAMPOS.forEach(c => { colDe[c.n] = cols.find(x => ndNorm(x) === c.n); });
         let llenadas = 0, encontradas = 0, ubicadas = 0;
@@ -16005,15 +16270,48 @@
             const r = u ? Object.assign({}, base, { 'UBICACIÓN': u.zona, 'BULTOS': u.bultos, 'CATEGORÍA': u.categoria }) : base;
             if (base) encontradas++;
             if (r) {
-                if (colDe.ubicaciones && ndVacio(f[colDe.ubicaciones]) && ndGetAlias(r, ND_CRUCE_CAMPOS.find(c => c.n === 'ubicaciones').alias)) ubicadas++;
+                if (colDe.ubicaciones && ndSinUbicacion(f[colDe.ubicaciones]) && ndGetAlias(r, ND_CRUCE_CAMPOS.find(c => c.n === 'ubicaciones').alias)) ubicadas++;
                 ND_CRUCE_CAMPOS.forEach(c => {
                     const col = colDe[c.n];
                     if (!col) return;
                     const ubic = ['ubicaciones', 'bultos', 'obsinvruta'].includes(c.n);
-                    const v = ndGetAlias(r, c.alias), antes = String(f[col] == null ? '' : f[col]).trim();
+                    let v = ndGetAlias(r, c.alias);
+                    const antes = String(f[col] == null ? '' : f[col]).trim();
                     const marca = (f._ubiCruce || {})[c.n];
+                    // si en Cruce IL la ubicación dice POR UBICAR, también se muestra así (solo en una celda vacía)
+                    if (!v && c.n === 'ubicaciones' && ndEsPorUbicar(r, c.alias)) {
+                        if (antes) return;
+                        v = ND_POR_UBICAR;
+                    }
+                    // Comentario IL es un reflejo del Cruce IL: si allí hay comentario, siempre se muestra el de allí (nuevo o editado)
+                    // Si allí se borra, también se borra aquí (para todo folio que esté en Cruce IL).
+                    if (c.n === 'comentarioil') {
+                        const crudo = !!(base && base.codigoSeguimiento); // fila real del Cruce IL (no el mapa liviano de la actualización en vivo)
+                        const marcar = val => {
+                            if (marca === val) return;
+                            f._ubiCruce = Object.assign({}, f._ubiCruce, { comentarioil: val || null });
+                            if (!val) delete f._ubiCruce.comentarioil;
+                            (cambios[k] = cambios[k] || {})['_ubiCruce/comentarioil'] = val || null;
+                        };
+                        // comentario editado a mano: solo se cambia si al actualizar se eligió reemplazar las ediciones
+                        if (ndEsManual(f, col)) {
+                            if (!crudo || v === antes) return;
+                            if (!opt.reemplazarManual) { ND._conflictosConservados = (ND._conflictosConservados || 0) + 1; return; }
+                            ndQuitarManual(f, ND_COLS_EDIT.map(n => cols.find(x => ndNorm(x) === n)).filter(Boolean), cambios, k);
+                        }
+                        if (v) {
+                            if (v !== antes) { f[col] = v; (cambios[k] = cambios[k] || {})[col] = v; llenadas++; }
+                            marcar(v);
+                        } else if (crudo && antes) { // espejo exacto: el folio está en Cruce IL y allí ya no tiene comentario
+                            f[col] = ''; (cambios[k] = cambios[k] || {})[col] = ''; llenadas++;
+                            marcar(null);
+                        }
+                        return;
+                    }
+                    // POR UBICAR puesto por Cruce IL se reemplaza en cuanto aparece la ubicación real
+                    const reemplazaPorUbicar = c.n === 'ubicaciones' && antes.toUpperCase() === ND_POR_UBICAR && marca === antes && v && v !== ND_POR_UBICAR;
                     // lo vacío se llena; lo ya llenado solo se reemplaza si lo puso Cruce IL (no a mano ni desde el Excel) y hay un escaneo de hoy
-                    if (!v || (antes && !(ubic && deHoy && (marca === antes || v === antes)))) return;
+                    if (!v || (antes && !reemplazaPorUbicar && !(ubic && deHoy && (marca === antes || v === antes)))) return;
                     if (ubic && marca !== v) {
                         f._ubiCruce = Object.assign({}, f._ubiCruce, { [c.n]: v });
                         (cambios[k] = cambios[k] || {})['_ubiCruce/' + c.n] = v;
@@ -16025,31 +16323,240 @@
                 sin.push(k);
             }
         });
-        // Concatenar = num_rastreo + "," (se llena aunque no haya coincidencia en Cruce IL)
-        const colConc = cols.find(x => ndNorm(x) === 'concatenar');
-        const colRas = cols.find(x => ndNorm(x) === 'numrastreo');
-        if (colConc && colRas) {
-            Object.keys(filasObj).forEach(k => {
-                const f = filasObj[k];
-                const ras = String(f[colRas] == null ? '' : f[colRas]).trim();
-                if (!ras || !ndVacio(f[colConc])) return;
-                const v = ras.replace(/,+$/, '') + ',';
-                f[colConc] = v; (cambios[k] = cambios[k] || {})[colConc] = v; llenadas++;
-            });
-        }
-        // OC = Guía TMS de la misma fila + "," al final
-        const colOC = cols.find(x => ndNorm(x) === 'oc');
-        const colGuia = cols.find(x => ndNorm(x) === 'guiatms');
-        if (colOC && colGuia) {
-            Object.keys(filasObj).forEach(k => {
-                const f = filasObj[k];
-                const g = String(f[colGuia] == null ? '' : f[colGuia]).trim();
-                if (!g || !ndVacio(f[colOC])) return;
-                const v = g.replace(/,+$/, '') + ',';
-                f[colOC] = v; (cambios[k] = cambios[k] || {})[colOC] = v; llenadas++;
-            });
-        }
+        llenadas += ndAplicarReglasComentario(filasObj, cols, cambios);
         return { llenadas, encontradas, ubicadas, sin, cambios };
+    }
+
+    // ---------- Volver a rutear? / Estado de carga / Responsable / Motivo no carga según el Comentario IL ----------
+    // Cada regla busca la frase dentro del Comentario IL (sin importar mayúsculas, tildes ni espacios). Gana la primera que coincide.
+    // Si el comentario no coincide con ninguna y la fila tiene ubicación del Cruce IL (escaneada) → No / Despachado.
+    const ND_REGLAS_COM_BASE = [
+        { si: 'doffa enviado a cdves',   v: ['No', 'No despachado', 'Almacen', 'Guía devolución entregada'] },
+        { si: 'entregado al seller',     v: ['No', 'No despachado', 'Planificacion IL', 'Guía devolución entregada'] },
+        { si: 'ruteado',                 v: ['No', 'No despachado', 'Planificacion IL', 'Error de ruteo'] },
+        { si: 'enviado cd ves',          v: ['No', 'No despachado', 'Planificacion IL', 'Error de ruteo'] },
+        { si: 'por enviar',              v: ['No', 'No despachado', 'Almacen', 'Restricción custodias'] },
+        { si: 'validar reprogramacion',  v: ['Sí', 'No despachado', 'Transporte IL', 'Cancelación de servicio'] },
+        { si: 'reprogramada',            v: ['Sí', 'No despachado', 'Planificacion IL', 'Cancelación de servicio'] },
+        { si: 'movil no se presento',    v: ['Sí', 'No despachado', 'Transporte IL', 'Cancelación de servicio'] },
+        { si: 'validar en inventario',   v: ['Por confirmar', 'No despachado', 'Almacen', 'Sin ubicar'] },
+        { si: 'revisar inventario',      v: ['Sí', 'No despachado', 'Almacen', 'Error operativo'] },
+        { si: 'revision il',             v: ['Sí', 'No despachado', 'Almacen', 'Sin ubicar'] },
+        { si: 'posible siniestro',       v: ['Por confirmar', 'No despachado', 'Almacen', 'Sin ubicar'] },
+        { si: 'capacidad',               v: ['Sí', 'No despachado', 'Planificacion IL', 'Capacidad UT'] }
+    ];
+    // Reglas en uso: las predeterminadas de arriba, o las que se guardaron desde "⚙ Reglas" (nube: nd_reglas_comentario)
+    let ND_REGLAS_COM = ND_REGLAS_COM_BASE.map(r => ({ si: r.si, v: r.v.slice() }));
+    const ND_REGLA_ESCANEADO = ['No', 'Despachado', '', ''];
+    const ND_COLS_REGLA = ['volverarutear', 'estadodecarga', 'responsable', 'motivonocarga'];
+    function ndReglaComentario(com, ubic) {
+        const c = ndNorm(com);
+        if (c) { const r = ND_REGLAS_COM.find(x => c.includes(ndNorm(x.si))); if (r) return r.v; }
+        const u = String(ubic == null ? '' : ubic).trim().toUpperCase();
+        return u && u !== '-' && u !== 'POR UBICAR' ? ND_REGLA_ESCANEADO : null;
+    }
+    // Llena las 4 columnas. Lo escrito a mano (o traído en el Excel) no se pisa: solo se cambia una celda vacía
+    // o una que llenó esta misma regla antes (marca _autoCom), así se corrige sola si cambia el comentario.
+    function ndAplicarReglasComentario(filasObj, cols, cambios) {
+        const col = n => cols.find(x => ndNorm(x) === n);
+        const colCom = col('comentarioil'), colUbi = col('ubicaciones');
+        const destino = ND_COLS_REGLA.map(col);
+        if (!colCom && !colUbi) return 0;
+        let n = 0;
+        Object.keys(filasObj).forEach(k => {
+            const f = filasObj[k];
+            const vals = ndReglaComentario(colCom ? f[colCom] : '', colUbi ? f[colUbi] : '');
+            const marca = Object.assign({}, f._autoCom);
+            let cambioMarca = false;
+            destino.forEach((c, i) => {
+                if (!c) return;
+                const key = ND_COLS_REGLA[i];
+                const antes = String(f[c] == null ? '' : f[c]).trim();
+                if (ndEsManual(f, c)) return;                     // editado a mano: se respeta
+                const previa = marca[key];
+                const puesta = previa !== undefined && antes === String(previa);
+                if (antes && !puesta) return;                    // valor a mano: se respeta
+                const v = vals ? vals[i] : '';
+                if (v !== antes) { f[c] = v; (cambios[k] = cambios[k] || {})[c] = v; n++; }
+                if (vals && v) { if (previa !== v) { marca[key] = v; cambioMarca = true; } }
+                else if (previa !== undefined) { delete marca[key]; cambioMarca = true; }
+            });
+            if (cambioMarca) {
+                f._autoCom = marca;
+                (cambios[k] = cambios[k] || {})._autoCom = Object.keys(marca).length ? marca : null;
+            }
+        });
+        return n;
+    }
+
+    // =====================================================================
+    //  ⚙ REGLAS: explica cómo se llenan las celdas y permite agregar / editar
+    //  las reglas del Comentario IL. Se guardan en la nube (nd_reglas_comentario)
+    //  y aplican para todos los usuarios.
+    // =====================================================================
+    const ND_REGLAS_NODO = 'nd_reglas_comentario';
+    function ndReglasLimpias(lista) {
+        return (lista || []).filter(r => r && String(r.si || '').trim())
+            .map(r => { const v = Array.isArray(r.v) ? r.v : Object.values(r.v || {}); return { si: String(r.si).trim(), v: [0, 1, 2, 3].map(i => String(v[i] == null ? '' : v[i]).trim()) }; });
+    }
+    function ndReglasEscuchar() {
+        if (ND._reglasRef) return;
+        ND._reglasRef = rtdb.ref(ND_REGLAS_NODO);
+        ND._reglasRef.on('value', snap => {
+            const val = snap.val();
+            const lista = val && val.lista ? ndReglasLimpias(Array.isArray(val.lista) ? val.lista : Object.values(val.lista)) : null;
+            ND_REGLAS_COM = lista && lista.length ? lista : ND_REGLAS_COM_BASE.map(r => ({ si: r.si, v: r.v.slice() }));
+            ND._reglasInfo = val && val.lista ? { ts: val.ts || 0, por: val.por || '' } : null;
+            // otro usuario cambió las reglas: se vuelven a aplicar a la tabla
+            clearTimeout(ND._reglasTimer);
+            ND._reglasTimer = setTimeout(() => { if (ND.escuchando && Object.keys(ND.filas || {}).length) ndReaplicarReglas().catch(e => console.warn('Reglas:', e)); }, 1200);
+        }, e => console.warn('Reglas Comentario IL:', e));
+    }
+    async function ndReaplicarReglas() {
+        if (!Object.keys(ND.filas || {}).length) return 0;
+        const cols = ndColumnasActivas().map(c => c.key).filter(k => k[0] !== '_');
+        const cambios = {};
+        const n = ndAplicarReglasComentario(ND.filas, cols, cambios);
+        const upd = {};
+        Object.keys(cambios).forEach(k => Object.keys(cambios[k]).forEach(c => { upd['no_despachado/filas/' + k + '/' + c] = cambios[k][c]; }));
+        if (Object.keys(upd).length) await ndEscribirUpd(upd);
+        ndRenderTabla();
+        return n;
+    }
+
+    const ND_RG_COLS = ['Volver a rutear?', 'Estado de carga', 'Responsable', 'Motivo no carga'];
+    function ndAbrirReglas() {
+        ND._rg = { lista: ND_REGLAS_COM.map(r => ({ si: r.si, v: r.v.slice() })), cambios: false };
+        const prev = document.getElementById('ndReglas'); if (prev) prev.remove();
+        const box = document.createElement('div');
+        box.id = 'ndReglas';
+        box.style.cssText = 'position:fixed; inset:0; z-index:9200; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:12px;';
+        const btn = (bg, fg) => 'background:' + bg + '; color:' + fg + '; border:' + (bg === 'var(--bg)' ? '1px solid var(--border)' : 'none') + '; padding:8px 14px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;';
+        const inp = 'padding:6px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg); color:var(--text-main); font-size:12px; font-weight:700; box-sizing:border-box;';
+        const li = 'margin:0 0 6px;';
+        const info = ND._reglasInfo ? 'Reglas personalizadas · guardadas ' + new Date(ND._reglasInfo.ts).toLocaleString('es-PE') : 'Usando las reglas predeterminadas';
+        box.innerHTML = '<div style="background:var(--card-bg); color:var(--text-main); border-radius:12px; width:min(1100px,100%); max-height:94vh; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,.4);">' +
+            '<div style="padding:14px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; gap:10px; align-items:flex-start;"><div><b style="font-size:14px;">⚙ Reglas de llenado · Observaciones en ruta</b>' +
+            '<div style="font-size:11px; color:var(--text-muted); margin-top:3px;">' + ndEsc(info) + '. Lo que guardes aquí aplica para todos los usuarios.</div></div>' +
+            '<button onclick="ndCerrarReglas()" style="' + btn('var(--bg)', 'var(--text-main)') + ' padding:4px 10px;">&times;</button></div>' +
+            '<div style="overflow:auto; flex:1; padding:12px 16px;">' +
+            '<details style="border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin-bottom:12px; font-size:12px;"><summary style="font-weight:900; cursor:pointer;">📖 ¿Cómo se llena cada celda?</summary><div style="margin-top:8px; line-height:1.5;">' +
+            '<p style="' + li + '"><b>1. Búsqueda en Cruce de Datos IL.</b> Cada fila se busca por <b>NUM_RASTREO</b>, luego <b>RASTREO</b>, <b>CÓDIGO SEGUIMIENTO</b> y <b>Guía TMS</b> (gana el primero que exista en el cruce).</p>' +
+            '<p style="' + li + '"><b>2. Secuencia, Ruta, Pasillo.</b> Se copian del Cruce IL <b>solo si la celda está vacía</b>. Nunca se pisa lo que trae el Excel o lo editado a mano. Si el rastreo no está en el cruce, se abre la ventana “Sin coincidencia” para capturarlos.</p>' +
+            '<p style="' + li + '"><b>3. Ubicaciones, Bultos y Obs Inv Ruta (Categoría).</b> Única fuente: Cruce IL. Prioridad: la ubicación escaneada <b>hoy</b> en el Tablero → la que Cruce IL guardó en los últimos ' + ND_DIAS_UBIC + ' días. Se descartan las de CD VES y los folios retirados desde el Panel de Consulta. Si ya tenía un valor puesto por Cruce IL y hay escaneo de hoy, se actualiza.</p>' +
+            '<p style="' + li + '"><b>4. POR UBICAR.</b> Si en Cruce IL la ubicación dice POR UBICAR, aquí también (solo en celda vacía). Se reemplaza sola en cuanto aparece la ubicación real.</p>' +
+            '<p style="' + li + '"><b>5. Comentario IL.</b> Es un espejo del Cruce IL: si allí hay comentario se muestra el de allí; si allí se borra, aquí también. Si lo editaste a mano, al pulsar “Actualizar desde Cruce IL” te pregunta si reemplazarlo.</p>' +
+            '<p style="' + li + '"><b>6. Volver a rutear? / Estado de carga / Responsable / Motivo no carga.</b> Se buscan las frases de la tabla de abajo dentro del Comentario IL (sin importar mayúsculas, tildes, espacios ni signos). <b>Gana la primera regla que coincide</b>, por eso el orden importa.</p>' +
+            '<p style="' + li + '"><b>7. Sin regla que coincida.</b> Si la fila tiene ubicación real (no vacía, ni “-”, ni POR UBICAR) → <b>No / Despachado</b> (Responsable y Motivo vacíos). Si no, las 4 celdas quedan vacías.</p>' +
+            '<p style="margin:0;"><b>8. Ediciones a mano.</b> Lo escrito a mano o traído en el Excel no se pisa. Solo se cambian celdas vacías o las que llenó la misma regla antes (así se corrigen solas si cambia el comentario).</p>' +
+            '</div></details>' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;"><b style="font-size:12px;">📝 Reglas del Comentario IL <span style="font-weight:700; color:var(--text-muted);">(se evalúan de arriba hacia abajo)</span></b>' +
+            '<div style="display:flex; gap:6px;"><button onclick="ndRgAgregar()" style="' + btn('var(--primary)', '#fff') + '">＋ Agregar regla</button><button onclick="ndRgRestaurar()" style="' + btn('var(--bg)', 'var(--text-main)') + '">↺ Restaurar predeterminadas</button></div></div>' +
+            '<div id="ndRgTabla"></div>' +
+            '<div style="margin-top:12px; border:1px dashed var(--border); border-radius:8px; padding:10px 12px;"><b style="font-size:12px;">🧪 Probar un comentario</b>' +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;"><input id="ndRgPruebaCom" placeholder="Escribe un Comentario IL…" oninput="ndRgProbar()" style="' + inp + ' flex:2; min-width:220px;"><input id="ndRgPruebaUbi" placeholder="Ubicación (opcional)" oninput="ndRgProbar()" style="' + inp + ' flex:1; min-width:140px;"></div>' +
+            '<div id="ndRgPruebaRes" style="font-size:12px; margin-top:6px; font-weight:700; color:var(--text-muted);">—</div></div>' +
+            '</div>' +
+            '<div style="padding:10px 16px; border-top:1px solid var(--border); display:flex; gap:8px; justify-content:flex-end; align-items:center;"><span id="ndRgEstado" style="font-size:11px; font-weight:800; color:var(--text-muted); margin-right:auto;"></span>' +
+            '<button onclick="ndCerrarReglas()" style="' + btn('var(--bg)', 'var(--text-main)') + '">Cancelar</button>' +
+            '<button id="ndRgBtnOk" onclick="ndRgGuardar()" style="' + btn('var(--success)', '#fff') + '">💾 Guardar y aplicar</button></div></div>' +
+            ND_RG_COLS.map((c, i) => '<datalist id="ndRgDl' + i + '"></datalist>').join('');
+        document.body.appendChild(box);
+        ndRgRender();
+    }
+    function ndCerrarReglas() {
+        if (ND._rg && ND._rg.cambios && !confirm('Hay cambios sin guardar en las reglas. ¿Cerrar de todas formas?')) return;
+        const b = document.getElementById('ndReglas'); if (b) b.remove();
+        ND._rg = null;
+    }
+    function ndRgRender() {
+        const R = ND._rg; if (!R) return;
+        // sugerencias de valores (lo que ya usan las reglas)
+        ND_RG_COLS.forEach((c, i) => {
+            const set = new Set(ND_REGLAS_COM_BASE.map(r => r.v[i]).concat(R.lista.map(r => r.v[i])).filter(Boolean));
+            const dl = document.getElementById('ndRgDl' + i); if (dl) dl.innerHTML = Array.from(set).map(v => '<option value="' + ndEsc(v) + '">').join('');
+        });
+        const borde = '1px solid var(--border)';
+        const th = 'position:sticky; top:0; background:var(--border); border:' + borde + '; padding:6px 8px; font-size:10px; text-align:left; text-transform:uppercase;';
+        const td = 'border:' + borde + '; padding:3px;';
+        const inp = 'padding:5px 6px; border:1px solid var(--border); border-radius:5px; background:var(--bg); color:var(--text-main); font-size:12px; width:100%; box-sizing:border-box;';
+        const mini = 'background:var(--bg); border:1px solid var(--border); color:var(--text-main); border-radius:4px; padding:2px 7px; font-size:11px; font-weight:800; cursor:pointer;';
+        const filas = R.lista.map((r, i) => '<tr><td style="' + td + ' text-align:center; font-size:11px; font-weight:800; color:var(--text-muted);">' + (i + 1) + '</td>' +
+            '<td style="' + td + '"><input style="' + inp + ' font-weight:800;" value="' + ndEsc(r.si) + '" placeholder="frase a buscar" oninput="ndRgSet(' + i + ',-1,this.value)"></td>' +
+            r.v.map((v, j) => '<td style="' + td + '"><input style="' + inp + '" list="ndRgDl' + j + '" value="' + ndEsc(v) + '" oninput="ndRgSet(' + i + ',' + j + ',this.value)"></td>').join('') +
+            '<td style="' + td + ' white-space:nowrap; text-align:center;"><button style="' + mini + '" title="Subir" onclick="ndRgMover(' + i + ',-1)"' + (i ? '' : ' disabled') + '>▲</button> <button style="' + mini + '" title="Bajar" onclick="ndRgMover(' + i + ',1)"' + (i < R.lista.length - 1 ? '' : ' disabled') + '>▼</button> <button style="' + mini + ' color:var(--danger);" title="Eliminar" onclick="ndRgQuitar(' + i + ')">🗑</button></td></tr>').join('');
+        if (window.innerWidth <= 760) { ndRgRenderTarjetas(R, inp, mini); return; }
+        const fija = '<tr style="opacity:.75;"><td style="' + td + ' text-align:center; font-size:11px;">—</td><td style="' + td + ' padding:6px 8px; font-size:11px; font-style:italic;">(ninguna coincide y tiene ubicación real)</td>' +
+            ND_REGLA_ESCANEADO.map(v => '<td style="' + td + ' padding:6px 8px; font-size:12px;">' + (ndEsc(v) || '<span style="color:var(--text-muted);">vacío</span>') + '</td>').join('') + '<td style="' + td + ' font-size:10px; text-align:center; color:var(--text-muted);">fija</td></tr>';
+        document.getElementById('ndRgTabla').innerHTML = '<div style="overflow:auto; max-height:46vh; border-radius:6px;"><table style="border-collapse:collapse; width:100%; min-width:820px;"><thead><tr><th style="' + th + ' width:34px;">#</th><th style="' + th + '">Si el Comentario IL contiene…</th>' +
+            ND_RG_COLS.map(c => '<th style="' + th + '">' + ndEsc(c) + '</th>').join('') + '<th style="' + th + ' width:110px;"></th></tr></thead><tbody>' +
+            (filas || '<tr><td colspan="7" style="' + td + ' padding:12px; text-align:center; font-size:12px; color:var(--text-muted);">Sin reglas. Usa “＋ Agregar regla”.</td></tr>') + fija + '</tbody></table></div>';
+        const e = document.getElementById('ndRgEstado'); if (e) e.textContent = R.cambios ? '● Cambios sin guardar' : '';
+        ndRgProbar();
+    }
+    // En el teléfono cada regla se muestra como una tarjeta (sin tabla ancha)
+    function ndRgRenderTarjetas(R, inp, mini) {
+        const lab = 'display:block; font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-top:6px;';
+        const tarjetas = R.lista.map((r, i) => '<div style="border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px; background:var(--bg);">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><b style="font-size:12px; color:var(--text-muted);">Regla #' + (i + 1) + '</b><span style="white-space:nowrap;">' +
+            '<button style="' + mini + ' padding:6px 10px;" onclick="ndRgMover(' + i + ',-1)"' + (i ? '' : ' disabled') + '>▲</button> <button style="' + mini + ' padding:6px 10px;" onclick="ndRgMover(' + i + ',1)"' + (i < R.lista.length - 1 ? '' : ' disabled') + '>▼</button> <button style="' + mini + ' padding:6px 10px; color:var(--danger);" onclick="ndRgQuitar(' + i + ')">🗑</button></span></div>' +
+            '<label style="' + lab + '">Si el Comentario IL contiene…<input style="' + inp + ' font-weight:800; margin-top:3px;" value="' + ndEsc(r.si) + '" placeholder="frase a buscar" oninput="ndRgSet(' + i + ',-1,this.value)"></label>' +
+            '<div style="display:grid; grid-template-columns:1fr 1fr; gap:0 8px;">' + r.v.map((v, j) => '<label style="' + lab + '">' + ndEsc(ND_RG_COLS[j]) + '<input style="' + inp + ' margin-top:3px;" list="ndRgDl' + j + '" value="' + ndEsc(v) + '" oninput="ndRgSet(' + i + ',' + j + ',this.value)"></label>').join('') + '</div></div>').join('');
+        const fija = '<div style="border:1px dashed var(--border); border-radius:10px; padding:10px; font-size:12px; opacity:.8;"><b>Sin regla y con ubicación real</b> → ' + ND_RG_COLS.map((n, j) => ndEsc(n) + ': <b>' + (ndEsc(ND_REGLA_ESCANEADO[j]) || 'vacío') + '</b>').join(' · ') + '</div>';
+        document.getElementById('ndRgTabla').innerHTML = (tarjetas || '<div style="padding:12px; text-align:center; font-size:12px; color:var(--text-muted);">Sin reglas. Usa “＋ Agregar regla”.</div>') + fija;
+        const e = document.getElementById('ndRgEstado'); if (e) e.textContent = R.cambios ? '● Cambios sin guardar' : '';
+        ndRgProbar();
+    }
+    function ndRgMarcar() { ND._rg.cambios = true; const e = document.getElementById('ndRgEstado'); if (e) e.textContent = '● Cambios sin guardar'; ndRgProbar(); }
+    function ndRgSet(i, j, v) { const r = ND._rg.lista[i]; if (j < 0) r.si = v; else r.v[j] = v; ndRgMarcar(); }
+    function ndRgAgregar() {
+        ND._rg.lista.push({ si: '', v: ['', 'No despachado', '', ''] });
+        ND._rg.cambios = true; ndRgRender();
+        const ins = document.querySelectorAll(window.innerWidth <= 760 ? '#ndRgTabla > div' : '#ndRgTabla tbody tr'); const ult = ins[ins.length - 2];
+        if (ult) { ult.scrollIntoView({ block: 'nearest' }); const x = ult.querySelector('input'); if (x) x.focus(); }
+    }
+    function ndRgQuitar(i) { const r = ND._rg.lista[i]; if (r.si && !confirm('¿Eliminar la regla "' + r.si + '"?')) return; ND._rg.lista.splice(i, 1); ND._rg.cambios = true; ndRgRender(); }
+    function ndRgMover(i, d) { const L = ND._rg.lista, j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; ND._rg.cambios = true; ndRgRender(); }
+    function ndRgRestaurar() {
+        if (!confirm('¿Reemplazar la lista por las reglas predeterminadas? (se aplica al pulsar Guardar)')) return;
+        ND._rg.lista = ND_REGLAS_COM_BASE.map(r => ({ si: r.si, v: r.v.slice() })); ND._rg.cambios = true; ndRgRender();
+    }
+    function ndRgProbar() {
+        const out = document.getElementById('ndRgPruebaRes'); if (!out || !ND._rg) return;
+        const com = document.getElementById('ndRgPruebaCom').value, ubi = document.getElementById('ndRgPruebaUbi').value;
+        if (!com.trim() && !ubi.trim()) { out.innerHTML = '—'; return; }
+        const c = ndNorm(com), L = ND._rg.lista;
+        const idx = c ? L.findIndex(x => { const k = ndNorm(x.si); return k && c.includes(k); }) : -1;
+        const u = ubi.trim().toUpperCase();
+        const vals = idx >= 0 ? L[idx].v.map(v => String(v).trim()) : (u && u !== '-' && u !== 'POR UBICAR' ? ND_REGLA_ESCANEADO : null);
+        const origen = idx >= 0 ? 'Regla #' + (idx + 1) + ' “' + ndEsc(L[idx].si) + '”' : (vals ? 'Sin regla · tiene ubicación → Despachado' : 'Ninguna regla coincide');
+        out.innerHTML = '<span style="color:var(--primary);">' + origen + '</span>' + (vals ? ' → ' + ND_RG_COLS.map((n, i) => ndEsc(n) + ': <b style="color:var(--text-main);">' + (ndEsc(vals[i]) || '—') + '</b>').join(' · ') : ' → las 4 celdas quedan vacías');
+    }
+    async function ndRgGuardar() {
+        const R = ND._rg; if (!R) return;
+        const lista = ndReglasLimpias(R.lista);
+        if (R.lista.some(r => !String(r.si || '').trim() && r.v.some(v => String(v).trim()))) return alert('Hay reglas con valores pero sin frase. Escribe la frase o elimínalas.');
+        if (lista.some(r => ndNorm(r.si).length < 3)) return alert('Cada frase debe tener al menos 3 letras o números, para no coincidir con cualquier comentario.');
+        const vistos = {}, dup = [];
+        lista.forEach(r => { const k = ndNorm(r.si); if (vistos[k]) dup.push(r.si); vistos[k] = 1; });
+        if (dup.length) return alert('Frases repetidas: ' + dup.join(', ') + '\nSolo se usaría la primera. Elimina las repetidas.');
+        // aviso: una frase que contiene a otra de más arriba nunca se aplicaría
+        const tapadas = lista.map((r, i) => ({ r, a: lista.slice(0, i).find(x => ndNorm(r.si).includes(ndNorm(x.si))) })).filter(x => x.a);
+        if (tapadas.length && !confirm('Estas reglas nunca se aplicarán porque una regla de más arriba ya coincide antes:\n\n' + tapadas.map(x => '• "' + x.r.si + '" (la tapa "' + x.a.si + '")').join('\n') + '\n\nSube esas reglas para que funcionen. ¿Guardar de todas formas?')) return;
+        const b = document.getElementById('ndRgBtnOk'); b.disabled = true; b.textContent = '⏳ Guardando...';
+        try {
+            const usuario = (typeof currentUser !== 'undefined' && currentUser && (currentUser.email || currentUser.nombre)) || '';
+            await rtdb.ref(ND_REGLAS_NODO).set({ lista, ts: Date.now(), por: String(usuario) });
+            ND_REGLAS_COM = lista;
+            clearTimeout(ND._reglasTimer);
+            const n = await ndReaplicarReglas();
+            R.cambios = false;
+            ndCerrarReglas();
+            alert('Reglas guardadas (' + lista.length + '). ' + n + ' celda(s) actualizadas en la tabla.');
+        } catch (err) {
+            alert('No se pudo guardar: ' + err.message + '\n\nSi dice "permission denied", agrega el nodo "' + ND_REGLAS_NODO + '" a las Reglas de Firebase.');
+            b.disabled = false; b.textContent = '💾 Guardar y aplicar';
+        }
     }
 
     async function ndEscribirUpd(upd) {
@@ -16099,11 +16606,26 @@
         // se cargó otro cruce: se vuelve a leer completo, sin abrir ventanas
         ND._alCruce = () => { if (primera) { primera = false; return; } ndCompletarNube('vivo'); };
         ND._refCruce.on('value', ND._alCruce, e => console.warn('Cruce en vivo:', e));
+        // alguien agregó o editó un comentario en Cruce IL: se vuelve a leer (varias ediciones seguidas se juntan)
+        ND._refCom = rtdb.ref('datos_cruce_guardados/ultimoComentario/fecha');
+        let primeraCom = true;
+        ND._alCom = () => {
+            if (primeraCom) { primeraCom = false; return; }
+            clearTimeout(ND._comTimer);
+            ND._comTimer = setTimeout(function reintentar() {
+                if (!ND.escuchando) return;
+                if (ND._cruzandoNube) { ND._comTimer = setTimeout(reintentar, 2000); return; }
+                ndCompletarNube('vivo');
+            }, 3000);
+        };
+        ND._refCom.on('value', ND._alCom, e => console.warn('Comentarios en vivo:', e));
     }
     function ndVivoDetener() {
         clearTimeout(ND._vivoTimer);
         if (ND._refUbic) { ND._refUbic.off('value', ndVivoProgramar); ND._refUbic = null; }
-        if (ND._refCruce) { ND._refCruce.off('value', ND._alCruce); ND._refCruce = null; } // solo el propio: el Avance de Rutas escucha el mismo nodo
+        if (ND._refCruce) { ND._refCruce.off('value', ND._alCruce); ND._refCruce = null; }
+        clearTimeout(ND._comTimer);
+        if (ND._refCom) { ND._refCom.off('value', ND._alCom); ND._refCom = null; } // solo el propio: el Avance de Rutas escucha el mismo nodo
     }
     function ndVivoProgramar() { clearTimeout(ND._vivoTimer); ND._vivoTimer = setTimeout(ndVivoActualizar, 800); }
     async function ndVivoActualizar() {
@@ -16133,7 +16655,18 @@
             const [mapa, hist] = await Promise.all([ndCargarMapaCruce(), ndCargarUbicCruce()]);
             if (!Object.keys(mapa).length) return auto ? null : alert('Cruce de Datos IL no tiene datos cargados todavía.');
             const cols = ndColumnasActivas().map(c => c.key).filter(k => k[0] !== '_');
-            const r = ndAplicarCruce(ND.filas, cols, mapa, hist.ubis);
+            // ediciones a mano de Comentario IL que esta actualización cambiaría: se pregunta (solo con el botón)
+            let reemplazarManual = false;
+            if (!auto) {
+                const conf = ndConflictosManual(ND.filas, cols, mapa);
+                if (conf.length) {
+                    reemplazarManual = confirm('Hay ' + conf.length + ' comentario(s) editado(s) a mano que Cruce de Datos IL tiene distinto.\n\n' +
+                        conf.slice(0, 6).map(x => '• ' + x.cod + ': "' + x.manual + '" → "' + (x.cruce || '(vacío)') + '"').join('\n') + (conf.length > 6 ? '\n…' : '') +
+                        '\n\n¿Reemplazar tus ediciones con lo de Cruce IL?\n\nAceptar = reemplazar con Cruce IL\nCancelar = conservar mis ediciones');
+                }
+            }
+            ND._conflictosConservados = 0;
+            const r = ndAplicarCruce(ND.filas, cols, mapa, hist.ubis, { reemplazarManual });
             const upd = {};
             Object.keys(r.cambios).forEach(k => Object.keys(r.cambios[k]).forEach(c => { upd['no_despachado/filas/' + k + '/' + c] = r.cambios[k][c]; }));
             await ndEscribirUpd(upd);
@@ -16217,8 +16750,9 @@
     // ---------- Copiar una columna como texto (respeta filtros y orden de la tabla) ----------
     function ndCopiarColumna(i) {
         const c = (ND._cols || [])[i]; if (!c) return;
-        const filas = ndFilasFiltradas().slice(0, ND.limite);
-        const texto = filas.map(f => ndVal(f, c.key).replace(/[\r\n\t]+/g, ' ')).join('\n');
+        // todas las filas filtradas, sin vacíos; cada valor termina en una sola coma
+        const filas = ndFilasFiltradas().map(f => String(ndVal(f, c.key)).replace(/[\r\n\t]+/g, ' ').trim()).filter(v => v);
+        const texto = filas.map(v => v.replace(/,+$/, '') + ',').join('\n');
         const ok = () => { const e = document.getElementById('ndEstadoNube'); if (e) e.textContent = '📋 ' + filas.length + ' filas de "' + c.label + '" copiadas'; };
         const respaldo = () => { const ta = document.createElement('textarea'); ta.value = texto; ta.style.cssText = 'position:fixed;opacity:0;'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { alert('No se pudo copiar.'); } ta.remove(); };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, respaldo); else respaldo();
@@ -16227,7 +16761,11 @@
     // ---------- Archivo TMS: llena TMS Guía, TMS OC y Descripción por coincidencia ----------
     // clave de cruce tolerante: mayúsculas, sin espacios ni comas sobrantes
     function ndKeyTMS(v) { return String(v == null ? '' : v).replace(/[\s,;]+/g, '').toUpperCase(); }
-    function ndLeerTMS(input) {
+    function ndLeerTMS(input, modo) {
+        // modo 'rastreo': cruza con NUM_RASTREO y llena TMS Guía · modo 'guia': cruza con Guía TMS y llena TMS OC
+        modo = modo === 'guia' ? 'guia' : 'rastreo';
+        const colTabla = modo === 'guia' ? 'guiatms' : 'numrastreo';
+        const nombreArch = modo === 'guia' ? 'Archivo TMS por Guía TMS' : 'Archivo TMS por NUM_RASTREO';
         const file = input.files && input.files[0];
         if (!file) return;
         if (!Object.keys(ND.filas).length) { input.value = ''; return alert('Primero carga la tabla de Observaciones en ruta.'); }
@@ -16254,26 +16792,27 @@
                 Object.keys(ND.filas).forEach(k => {
                     const f = ND.filas[k];
                     // la coincidencia usa solo las columnas num_rastreo y Guía TMS de la tabla
-                    const cods = ['numrastreo', 'guiatms'].map(n => cols.find(x => ndNorm(x) === n)).filter(Boolean)
+                    const cods = [colTabla].map(n => cols.find(x => ndNorm(x) === n)).filter(Boolean)
                         .map(c => ndKeyTMS(f[c])).filter(Boolean);
                     const hit = cods.find(c => mapa[c]);
                     if (!hit) { sin++; return; }
                     enc++;
                     const r = mapa[hit];
-                    [[cG, hEst], [cO, hEst], [cD, hDesc], [cE, hEst]].forEach(([lista, h]) => {
+                    [[modo === 'guia' ? cO : cG, hEst, false], [cD, hDesc, true], [cE, hEst, true]].forEach(([lista, h, soloVacia]) => {
                         if (!h) return;
                         const v = String(r[h] == null ? '' : r[h]).trim();
                         // se escribe en TODAS las columnas con ese nombre (ej. "TMS Guía" y "TMS_GUÍA" si existen ambas)
                         lista.forEach(col => {
+                            if (soloVacia && !ndVacio(f[col])) return;
                             if (v && v !== String(f[col] == null ? '' : f[col]).trim()) { upd['no_despachado/filas/' + k + '/' + col] = v; f[col] = v; celdas++; porCol[col] = (porCol[col] || 0) + 1; }
                         });
                     });
                 });
                 await ndEscribirUpd(upd);
                 ndRenderTabla();
-                const detalle = '\n\nColumna del archivo usada para el estado: ' + (hEst || '(no encontrada)') + '\nColumnas de la tabla destino encontradas: ' + [cG, cO, cD, cE].map(l => l.length ? l.map(c => c + ' (' + (porCol[c] || 0) + ' llenadas)').join(' + ') : '—').join(' · ') + '\nEncabezados del archivo: ' + heads.join(', ');
+                const detalle = '\n\nCruce por la columna ' + (modo === 'guia' ? 'Guía TMS' : 'NUM_RASTREO') + ' de la tabla.\nColumna del archivo usada para el estado: ' + (hEst || '(no encontrada)') + '\nColumnas de la tabla destino encontradas: ' + [modo === 'guia' ? cO : cG, cD, cE].map(l => l.length ? l.map(c => c + ' (' + (porCol[c] || 0) + ' llenadas)').join(' + ') : '—').join(' · ') + '\nEncabezados del archivo: ' + heads.join(', ');
                 const muestra = detalle + (enc ? '' : '\n\nColumnas del archivo usadas para cruzar: ' + clavesX.join(', ') + '\nEjemplo en el archivo: ' + Object.keys(mapa).slice(0, 3).join(' | ') + '\nEjemplo en la tabla: ' + Object.values(ND.filas).slice(0, 3).map(f => ndKeyTMS(f[cols.find(x => ndNorm(x) === 'numrastreo')])).join(' | '));
-                alert('Archivo TMS: ' + enc + ' con coincidencia, ' + celdas + ' celdas llenadas, ' + sin + ' sin coincidencia.' +
+                alert(nombreArch + ': ' + enc + ' con coincidencia, ' + celdas + ' celdas llenadas, ' + sin + ' sin coincidencia.' +
                     (hDesc ? '' : '\n⚠ No encontré columna de Descripción.') + (hEst ? '' : '\n⚠ No encontré columna ESTADO_TMS.') + muestra);
             } catch (err) { alert('No se pudo leer el archivo TMS: ' + err.message); }
             input.value = '';
@@ -16292,6 +16831,7 @@
         // columnas que quedaron de cargas antiguas y ya no tienen ningún dato: no se listan
         if (ND.conDatos) cols = cols.filter(c => ND.conDatos.has(c) || ndEsEncabezado(c));
         ND_ENCABEZADOS.forEach(h => { if (!cols.some(c => ndNorm(c) === ndNorm(h))) cols.push(h); });
+        cols = cols.filter(c => !ND_COLS_QUITADAS.includes(ndNorm(c)));
         const lista = cols.map(c => ({ key: c, label: c, n: ndNorm(c) }));
         lista.push({ key: '_archivo', label: 'Archivo', n: 'archivo' });
         return lista;
@@ -16305,13 +16845,16 @@
         let arr = Object.values(ND.filas);
         const act = Object.entries(ND.filtros).filter(([k, v]) => k !== excluir && Array.isArray(v)).map(([k, v]) => [k, new Set(v)]);
         if (act.length) arr = arr.filter(f => act.every(([k, set]) => set.has(ndVal(f, k))));
+        // filtros escritos bajo cada encabezado: "contiene" (sin importar mayúsculas, tildes ni espacios)
+        const txt = Object.entries(ND.filtrosTxt || {}).filter(([k, v]) => k !== excluir && ndNorm(v)).map(([k, v]) => [k, ndNorm(v)]);
+        if (txt.length) arr = arr.filter(f => txt.every(([k, q]) => ndNorm(k === '_archivo' ? f._archivo : ndVal(f, k)).includes(q)));
         if (q) arr = arr.filter(f => ndNorm(Object.keys(f).filter(k => k[0] !== '_').map(k => f[k]).join(' ')).includes(q));
         arr.sort((a, b) => (b._ts || 0) - (a._ts || 0) || (a._n || 0) - (b._n || 0));
         return arr;
     }
 
     function ndBuscarCambio(v) { ND.busqueda = v; ndRenderTabla(); ndRenderFiltros(); }
-    function ndLimpiarFiltros() { ND.filtros = {}; ND.busqueda = ''; ND.limite = 5000; document.getElementById('ndBuscar').value = ''; ndCerrarPop(); ndRenderTodo(); }
+    function ndLimpiarFiltros() { ND.filtros = {}; ND.filtrosTxt = {}; ND.busqueda = ''; ND.limite = 5000; document.getElementById('ndBuscar').value = ''; ndCerrarPop(); ndRenderTodo(); }
     function ndMasFilas() { ND.limite += 5000; ndRenderTabla(); }
     function ndRenderTodo() { ndRenderFiltros(); ndRenderTabla(); ndRenderPanelCargas(); }
 
@@ -16319,11 +16862,23 @@
     function ndRenderFiltros() {
         const cont = document.getElementById('ndFiltros');
         if (!cont) return;
-        cont.innerHTML = Object.entries(ND.filtros).filter(([, v]) => Array.isArray(v)).map(([k, v]) =>
+        const chipsTxt = Object.entries(ND.filtrosTxt || {}).filter(([, v]) => String(v).trim()).map(([k, v]) =>
+            '<span style="background:var(--warning); color:#fff; font-size:10px; font-weight:800; padding:3px 4px 3px 9px; border-radius:12px; display:inline-flex; gap:5px; align-items:center;">' + ndEsc(k === '_archivo' ? 'Archivo' : k) + ': “' + ndEsc(v) + '”' +
+            '<button onclick="ndQuitarFiltroTxt(decodeURIComponent(\'' + encodeURIComponent(k) + '\'))" style="background:rgba(255,255,255,.25); border:none; color:#fff; width:16px; height:16px; border-radius:50%; cursor:pointer; font-size:11px; line-height:1;">&times;</button></span>').join('');
+        cont.innerHTML = chipsTxt + Object.entries(ND.filtros).filter(([, v]) => Array.isArray(v)).map(([k, v]) =>
             '<span style="background:var(--primary); color:#fff; font-size:10px; font-weight:800; padding:3px 4px 3px 9px; border-radius:12px; display:inline-flex; gap:5px; align-items:center;">' + ndEsc(k === '_archivo' ? 'Archivo' : k) + ': ' + v.length + ' valor(es)' +
             '<button onclick="ndQuitarFiltro(decodeURIComponent(\'' + encodeURIComponent(k) + '\'))" style="background:rgba(255,255,255,.25); border:none; color:#fff; width:16px; height:16px; border-radius:50%; cursor:pointer; font-size:11px; line-height:1;">&times;</button></span>').join('');
     }
     function ndQuitarFiltro(k) { delete ND.filtros[k]; ndRenderTodo(); }
+    function ndQuitarFiltroTxt(k) { delete ND.filtrosTxt[k]; ndRenderTodo(); }
+    // casilla de filtro bajo el encabezado: filtra mientras se escribe
+    function ndFiltroTxtInput(el) {
+        const k = decodeURIComponent(el.dataset.k);
+        if (el.value.trim()) ND.filtrosTxt[k] = el.value; else delete ND.filtrosTxt[k];
+        ND._focoTxt = { k, pos: el.selectionStart };
+        clearTimeout(ND._txtTimer);
+        ND._txtTimer = setTimeout(() => { ND.limite = 5000; ndRenderFiltros(); ndRenderTabla(); }, 250);
+    }
 
     // ---------- Tabla estilo Excel ----------
     function ndAnchoDe(c) { return ND.anchos[c.key] || (c.n === 'descripcion' ? 300 : (c.n === 'comentarioil' || c.n === 'motivonocarga' || c.n === 'concatenar' || c.n === 'tipodevolucion') ? 190 : 125); }
@@ -16357,19 +16912,36 @@
                 const activo = Array.isArray(ND.filtros[c.key]);
                 return '<th style="position:sticky; top:0; z-index:3; background:var(--border); color:var(--text-main); border:' + borde + '; padding:5px 6px; font-size:10px; text-align:left; text-transform:uppercase; letter-spacing:.3px; overflow:hidden;">' +
                     '<div style="display:flex; align-items:center; gap:4px;"><span title="' + ndEsc(c.label) + '" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + ndEsc(c.label) + '</span>' +
-                    (c.n === 'concatenar' || c.n === 'oc' ? '<button onclick="ndCopiarColumna(' + i + ')" title="Copiar esta columna como texto (una fila por línea) para pegarla en Excel" style="flex:none; border:1px solid var(--border); background:var(--card-bg); color:var(--text-main); height:20px; border-radius:4px; font-size:10px; cursor:pointer; padding:0 4px;">📋</button>' : '') + '<button onclick="ndAbrirFiltro(event,' + i + ')" title="Filtrar" style="flex:none; border:1px solid ' + (activo ? 'var(--primary)' : 'var(--border)') + '; background:' + (activo ? 'var(--primary)' : 'var(--card-bg)') + '; color:' + (activo ? '#fff' : 'var(--text-main)') + '; width:20px; height:20px; border-radius:4px; font-size:9px; cursor:pointer; padding:0;">' + (activo ? '⧩' : '▼') + '</button>' +
+                    (ND_COLS_EDIT.includes(c.n) ? '<button onclick="event.stopPropagation(); ndAbrirEditor(\'' + c.n + '\')" title="Editar esta columna (masivo o fila por fila) en las filas filtradas" style="flex:none; border:1px solid var(--primary); background:var(--primary); color:#fff; height:20px; border-radius:4px; font-size:10px; cursor:pointer; padding:0 5px;">✏</button>' : '') +
+                    (c.n === 'numrastreo' || c.n === 'guiatms' ? '<button onclick="ndCopiarColumna(' + i + ')" title="Copiar esta columna con una coma al final de cada valor (una fila por línea)" style="flex:none; border:1px solid var(--border); background:var(--card-bg); color:var(--text-main); height:20px; border-radius:4px; font-size:10px; cursor:pointer; padding:0 4px;">📋</button>' : '') + '<button onclick="ndAbrirFiltro(event,' + i + ')" title="Filtrar" style="flex:none; border:1px solid ' + (activo ? 'var(--primary)' : 'var(--border)') + '; background:' + (activo ? 'var(--primary)' : 'var(--card-bg)') + '; color:' + (activo ? '#fff' : 'var(--text-main)') + '; width:20px; height:20px; border-radius:4px; font-size:9px; cursor:pointer; padding:0;">' + (activo ? '⧩' : '▼') + '</button>' +
                     '<button onclick="ndOcultarCol(' + i + ')" title="Ocultar esta columna" style="flex:none; border:1px solid var(--border); background:var(--card-bg); color:var(--text-muted); width:20px; height:20px; border-radius:4px; font-size:9px; cursor:pointer; padding:0;">✕</button></div>' +
                     '<span onmousedown="ndIniciarResize(event,' + i + ')" style="position:absolute; top:0; right:0; bottom:0; width:6px; cursor:col-resize;"></span></th>';
+            }).join('') + '</tr>' +
+            '<tr class="ndFilaTxt"><th style="position:sticky; left:0; z-index:4; background:var(--border); border:' + borde + '; padding:2px; font-size:10px; color:var(--text-muted);">🔎</th>' +
+            cols.map(c => {
+                const v = (ND.filtrosTxt || {})[c.key] || '';
+                return '<th style="position:sticky; z-index:3; background:var(--border); border:' + borde + '; padding:2px 3px;">' +
+                    '<input data-k="' + encodeURIComponent(c.key) + '" value="' + ndEsc(v) + '" placeholder="Filtrar…" oninput="ndFiltroTxtInput(this)" onkeydown="if(event.key===\'Escape\'){this.value=\'\';ndFiltroTxtInput(this);}" autocomplete="off" spellcheck="false" style="width:100%; box-sizing:border-box; padding:3px 6px; border:1px solid ' + (v ? 'var(--warning)' : 'var(--border)') + '; border-radius:4px; background:' + (v ? 'rgba(185,133,47,.12)' : 'var(--card-bg)') + '; color:var(--text-main); font-size:10px; font-weight:600;"></th>';
             }).join('') + '</tr>';
         const cuerpo = filtradas.slice(0, ND.limite).map((f, i) =>
             '<tr style="' + (i % 2 ? 'background:rgba(100,116,139,0.07);' : '') + '"><td style="position:sticky; left:0; z-index:1; background:var(--border); color:var(--text-muted); border:' + borde + '; padding:3px 4px; font-size:10px; text-align:center;">' + (i + 1) + '</td>' +
-            cols.map(c => { const v = ndVal(f, c.key); return '<td title="' + ndEsc(v) + '" style="border:' + borde + '; padding:3px 7px; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + ndEsc(v) + '</td>'; }).join('') + '</tr>'
+            cols.map(c => { const v = ndVal(f, c.key); const man = ND_COLS_EDIT.includes(c.n) && ndEsManual(f, c.key); return '<td title="' + ndEsc(v) + (man ? ' (editado a mano)' : '') + '" style="border:' + borde + '; padding:3px 7px; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;' + (man ? ' box-shadow:inset 3px 0 0 var(--warning);' : '') + '">' + ndEsc(v) + '</td>'; }).join('') + '</tr>'
         ).join('');
         const mas = filtradas.length > ND.limite ? '<div style="padding:10px; text-align:center;"><button onclick="ndMasFilas()" style="background:var(--primary); color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">Mostrar más filas</button></div>' : '';
         const sinRes = filtradas.length ? '' : '<div style="padding:30px; text-align:center; color:var(--text-muted); font-weight:700;">Ningún registro coincide con los filtros.</div>';
         const scrollX = wrap.scrollLeft, scrollY = wrap.scrollTop;
+        // si se está escribiendo en un filtro, se mantiene el cursor aunque la tabla se repinte (ej. sincronización de la nube)
+        const act = document.activeElement;
+        if (!ND._focoTxt && act && act.closest && act.closest('tr.ndFilaTxt') && wrap.contains(act)) ND._focoTxt = { k: decodeURIComponent(act.dataset.k), pos: act.selectionStart };
         wrap.innerHTML = '<table id="ndTabla" style="border-collapse:separate; border-spacing:0; table-layout:fixed; width:' + anchoTotal + 'px;">' + colgroup + '<thead>' + th + '</thead><tbody>' + cuerpo + '</tbody></table>' + sinRes + mas;
         wrap.scrollLeft = scrollX; wrap.scrollTop = scrollY;
+        const fila1 = wrap.querySelector('thead tr');
+        if (fila1) { const h = fila1.offsetHeight; wrap.querySelectorAll('tr.ndFilaTxt th').forEach(t => { t.style.top = h + 'px'; }); }
+        if (ND._focoTxt) {
+            const el = wrap.querySelector('tr.ndFilaTxt input[data-k="' + encodeURIComponent(ND._focoTxt.k) + '"]');
+            if (el) { el.focus({ preventScroll: true }); const p = Math.min(ND._focoTxt.pos == null ? el.value.length : ND._focoTxt.pos, el.value.length); el.setSelectionRange(p, p); wrap.scrollLeft = scrollX; }
+            ND._focoTxt = null;
+        }
     }
 
     // redimensionar columnas arrastrando el borde del encabezado
@@ -16440,6 +17012,234 @@
     }
     function ndPopLimpiar() { delete ND.filtros[ND._pop.key]; ndCerrarPop(); ndRenderTodo(); }
 
+    // ---------- Pegar desde Excel: el texto copiado (con encabezados) se convierte en un Excel y entra igual que un archivo subido ----------
+    function ndParsearPegado(texto) {
+        texto = String(texto || '').replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+        if (!texto.trim()) return [];
+        const filas = []; let fila = [], celda = '', comillas = false;
+        for (let i = 0; i < texto.length; i++) {
+            const ch = texto[i];
+            if (comillas) {
+                if (ch === '"') { if (texto[i + 1] === '"') { celda += '"'; i++; } else comillas = false; }
+                else celda += ch;
+            } else if (ch === '"' && celda === '') comillas = true;     // celda de Excel con saltos de línea viene entre comillas
+            else if (ch === '\t') { fila.push(celda); celda = ''; }
+            else if (ch === '\n') { fila.push(celda); filas.push(fila); fila = []; celda = ''; }
+            else celda += ch;
+        }
+        fila.push(celda); filas.push(fila);
+        return filas.map(r => r.map(v => v.replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '').trim()))
+            .filter(r => r.some(v => v !== ''));
+    }
+    function ndPegadoResumen() {
+        const ta = document.getElementById('ndPegarTxt'), info = document.getElementById('ndPegarInfo'), btn = document.getElementById('ndPegarOk');
+        const m = ndParsearPegado(ta.value);
+        const ok = m.length >= 2 && m[0].length >= 2;
+        const tieneClave = ok && m[0].some(h => ['numrastreo', 'numeroorder'].includes(ndNorm(h)));
+        info.innerHTML = !m.length ? 'Pega aquí las filas copiadas de Excel, <b>incluyendo la fila de encabezados</b>.'
+            : !ok ? '<span style="color:var(--danger);">No se reconoce como tabla: copia desde Excel con los encabezados y al menos una fila.</span>'
+            : '✅ ' + (m.length - 1) + ' filas · ' + m[0].length + ' columnas' + (tieneClave ? '' : ' · <span style="color:var(--warning);">⚠ no veo la columna num_rastreo ni numero_order</span>');
+        btn.disabled = !ok; btn.style.opacity = ok ? '1' : '.5';
+    }
+    function ndAbrirPegar(texto) {
+        let box = document.getElementById('ndPegar');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'ndPegar';
+            box.style.cssText = 'position:fixed; inset:0; z-index:9200; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:12px;';
+            box.innerHTML = '<div style="background:var(--card-bg); color:var(--text-main); border-radius:12px; width:min(900px,100%); max-height:92vh; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,.4);">' +
+                '<div style="padding:14px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;"><b style="font-size:14px;">📋 Pegar desde Excel</b>' +
+                '<button onclick="ndCerrarPegar()" style="background:var(--bg); border:1px solid var(--border); color:var(--text-main); padding:4px 10px; border-radius:4px; font-size:12px; font-weight:700; cursor:pointer;">&times;</button></div>' +
+                '<div style="padding:12px 16px; display:flex; flex-direction:column; gap:8px; min-height:0;">' +
+                '<textarea id="ndPegarTxt" oninput="ndPegadoResumen()" spellcheck="false" placeholder="Vueltas\tTransportista\tBU\tN° Ruta\t...&#10;1ERA VUELTA\tACJ\tF.com\t213\t..." style="width:100%; height:46vh; box-sizing:border-box; resize:vertical; padding:10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-main); font-family:ui-monospace,Consolas,monospace; font-size:11px; white-space:pre; overflow:auto;"></textarea>' +
+                '<div id="ndPegarInfo" style="font-size:12px; font-weight:700; color:var(--text-muted);"></div></div>' +
+                '<div style="padding:12px 16px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px;">' +
+                '<button onclick="ndCerrarPegar()" style="background:var(--bg); border:1px solid var(--border); color:var(--text-main); padding:8px 14px; border-radius:6px; font-size:12px; font-weight:800; cursor:pointer;">Cancelar</button>' +
+                '<button id="ndPegarOk" onclick="ndCargarPegado()" style="background:var(--primary); color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size:12px; font-weight:800; cursor:pointer;">Cargar tabla</button></div></div>';
+            box.addEventListener('mousedown', e => { if (e.target === box) ndCerrarPegar(); });
+            document.body.appendChild(box);
+        }
+        const ta = document.getElementById('ndPegarTxt');
+        ta.value = typeof texto === 'string' ? texto : '';
+        ndPegadoResumen();
+        setTimeout(() => ta.focus(), 30);
+    }
+    function ndCerrarPegar() { const b = document.getElementById('ndPegar'); if (b) b.remove(); }
+    function ndCargarPegado() {
+        const m = ndParsearPegado(document.getElementById('ndPegarTxt').value);
+        if (m.length < 2 || m[0].length < 2) return alert('Pega las filas de Excel incluyendo la fila de encabezados.');
+        const ancho = Math.max(...m.map(r => r.length));
+        const aoa = m.map(r => { const x = r.slice(); while (x.length < ancho) x.push(''); return x; }); // todo como texto: se conservan los ceros a la izquierda
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Pegado');
+        const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        const d = new Date(), p = n => String(n).padStart(2, '0');
+        const nombre = 'Pegado_' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '_' + p(d.getHours()) + '-' + p(d.getMinutes()) + '.xlsx';
+        const file = new File([buf], nombre, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        ndCerrarPegar();
+        ndLeerArchivo({ files: [file], value: '' });
+    }
+    // Ctrl+V con la ventana abierta (fuera de un cuadro de texto): abre el pegado con lo copiado
+    document.addEventListener('paste', e => {
+        const modal = document.getElementById('modalNoDespachado');
+        if (!modal || getComputedStyle(modal).display === 'none' || document.getElementById('ndPegar')) return;
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        const txt = e.clipboardData && e.clipboardData.getData('text/plain');
+        if (!txt || txt.indexOf('\t') < 0) return;
+        e.preventDefault();
+        ndAbrirPegar(txt);
+    });
+
+    // =====================================================================
+    //  EDICIÓN A MANO: Volver a rutear?, Estado de carga, Responsable, Motivo no carga, Comentario IL
+    //  Se edita sobre las filas filtradas: masivo (un valor para todas) o fila por fila.
+    //  Lo editado queda marcado en _manual y no lo pisan las reglas ni el Cruce IL
+    //  (al usar "Actualizar desde Cruce IL" se pregunta si reemplazar o conservar).
+    // =====================================================================
+    const ND_COLS_EDIT = ['volverarutear', 'estadodecarga', 'responsable', 'motivonocarga', 'comentarioil'];
+    function ndEsManual(f, col) {
+        const m = f && f._manual;
+        return !!m && Object.prototype.hasOwnProperty.call(m, col) && String(m[col] == null ? '' : m[col]).trim() === String(f[col] == null ? '' : f[col]).trim();
+    }
+    function ndQuitarManual(f, colsQuitar, cambios, k) {
+        if (!f._manual) return;
+        colsQuitar.forEach(c => { if (Object.prototype.hasOwnProperty.call(f._manual, c)) { delete f._manual[c]; (cambios[k] = cambios[k] || {})['_manual/' + c] = null; } });
+    }
+    function ndConflictosManual(filasObj, cols, mapa) {
+        const colCom = cols.find(x => ndNorm(x) === 'comentarioil');
+        if (!colCom) return [];
+        const alias = ND_CRUCE_CAMPOS.find(c => c.n === 'comentarioil').alias;
+        const out = [];
+        Object.keys(filasObj).forEach(k => {
+            const f = filasObj[k];
+            if (!ndEsManual(f, colCom)) return;
+            const cods = ndCodigosFila(f, cols);
+            const hit = cods.find(c => mapa[c]);
+            const base = hit ? mapa[hit] : null;
+            if (!base || !base.codigoSeguimiento) return;
+            const v = ndGetAlias(base, alias), antes = String(f[colCom] == null ? '' : f[colCom]).trim();
+            if (v !== antes) out.push({ k, cod: cods[0] || k, manual: antes, cruce: v });
+        });
+        return out;
+    }
+
+    function ndAbrirEditor(nFoco) {
+        const todas = ndColumnasActivas();
+        const editables = ND_COLS_EDIT.map(n => todas.find(c => c.n === n)).filter(Boolean);
+        if (!editables.length) return alert('No encontré las columnas editables en la tabla.');
+        const filtradas = ndFilasFiltradas();
+        if (!filtradas.length) return alert('No hay filas filtradas para editar.');
+        const claveDe = new Map(Object.entries(ND.filas).map(([k, f]) => [f, k]));
+        const ctxN = ['numrastreo', 'guiatms', 'transportista', 'nruta', 'tipodevolucion'];
+        const ctx = ctxN.map(n => todas.find(c => c.n === n)).filter(Boolean);
+        const filas = filtradas.map(f => ({ k: claveDe.get(f), f })).filter(x => x.k);
+        // valores ya usados en cada columna (sugerencias)
+        const sugerencias = editables.map(c => { const set = new Set(); Object.values(ND.filas).forEach(f => { const v = ndVal(f, c.key).trim(); if (v) set.add(v); }); return Array.from(set).sort().slice(0, 80); });
+        ND._ed = { editables, filas, foco: Math.max(0, editables.findIndex(c => c.n === nFoco)), vals: filas.map(x => editables.map(c => ndVal(x.f, c.key))) };
+        ND._ed.orig = ND._ed.vals.map(r => r.slice());
+
+        const prev = document.getElementById('ndEd'); if (prev) prev.remove();
+        const box = document.createElement('div');
+        box.id = 'ndEd';
+        box.style.cssText = 'position:fixed; inset:0; z-index:9200; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:12px;';
+        const inp = 'width:100%; box-sizing:border-box; padding:5px 7px; border:1px solid var(--border); border-radius:5px; background:var(--bg); color:var(--text-main); font-size:11px; font-weight:600;';
+        const th = 'position:sticky; top:0; z-index:2; background:var(--border); color:var(--text-main); padding:6px; font-size:10px; text-align:left; text-transform:uppercase; white-space:nowrap;';
+        const dl = editables.map((c, j) => '<datalist id="ndEdDl' + j + '">' + sugerencias[j].map(v => '<option value="' + ndEsc(v) + '">').join('') + '</datalist>').join('');
+        const masivo = editables.map((c, j) =>
+            '<div style="display:flex; flex-direction:column; gap:4px; min-width:150px; flex:1; padding:8px; border-radius:8px; border:1px solid ' + (j === ND._ed.foco ? 'var(--primary)' : 'var(--border)') + ';">' +
+            '<b style="font-size:10px; text-transform:uppercase;">' + ndEsc(c.label) + '</b>' +
+            '<input id="ndEdM' + j + '" list="ndEdDl' + j + '" placeholder="Valor para todas" style="' + inp + '" onkeydown="if(event.key===\'Enter\')ndEdMasivo(' + j + ')">' +
+            '<div style="display:flex; gap:4px;"><button onclick="ndEdMasivo(' + j + ')" style="flex:1; background:var(--primary); color:#fff; border:none; padding:5px; border-radius:5px; font-size:10px; font-weight:800; cursor:pointer;">Aplicar a todas</button>' +
+            '<button onclick="ndEdMasivo(' + j + ', true)" title="Vaciar esta columna en todas las filas" style="background:var(--bg); border:1px solid var(--border); color:var(--text-main); padding:5px 7px; border-radius:5px; font-size:10px; font-weight:800; cursor:pointer;">Vaciar</button></div></div>').join('');
+        const cab = '<tr><th style="' + th + ' width:34px;">#</th>' + ctx.map(c => '<th style="' + th + '">' + ndEsc(c.label) + '</th>').join('') +
+            editables.map((c, j) => '<th style="' + th + (j === ND._ed.foco ? ' background:var(--primary); color:#fff;' : '') + ' min-width:150px;">✏ ' + ndEsc(c.label) + '</th>').join('') + '</tr>';
+        const cuerpo = filas.map((x, i) => '<tr style="' + (i % 2 ? 'background:rgba(100,116,139,0.07);' : '') + '"><td style="padding:3px 6px; font-size:10px; color:var(--text-muted);">' + (i + 1) + '</td>' +
+            ctx.map(c => '<td style="padding:3px 6px; font-size:11px; white-space:nowrap; max-width:190px; overflow:hidden; text-overflow:ellipsis;" title="' + ndEsc(ndVal(x.f, c.key)) + '">' + ndEsc(ndVal(x.f, c.key)) + '</td>').join('') +
+            editables.map((c, j) => '<td style="padding:2px 4px;"><input data-i="' + i + '" data-j="' + j + '" list="ndEdDl' + j + '" value="' + ndEsc(ND._ed.vals[i][j]) + '" oninput="ndEdCelda(this)" onpaste="ndEdPegar(event, this)" onkeydown="ndEdTecla(event, this)" style="' + inp + '"></td>').join('') + '</tr>').join('');
+        box.innerHTML = '<div style="background:var(--card-bg); color:var(--text-main); border-radius:12px; width:min(1400px,100%); height:min(92vh,900px); display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,.4);">' +
+            '<div style="padding:12px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:10px;"><div><b style="font-size:14px;">✏ Editar columnas</b> <span style="font-size:11px; font-weight:700; color:var(--text-muted);">· ' + filas.length + ' fila(s) filtrada(s)</span></div>' +
+            '<button onclick="ndEdCerrar()" style="background:var(--bg); border:1px solid var(--border); color:var(--text-main); padding:4px 10px; border-radius:4px; font-size:12px; font-weight:700; cursor:pointer;">&times;</button></div>' +
+            '<div style="padding:10px 16px; border-bottom:1px solid var(--border);"><div style="font-size:11px; font-weight:800; margin-bottom:6px;">⚡ Llenado masivo (aplica a las ' + filas.length + ' filas de abajo)</div><div style="display:flex; gap:8px; flex-wrap:wrap;">' + masivo + '</div>' +
+            '<div style="font-size:10px; font-weight:600; color:var(--text-muted); margin-top:6px;">Fila por fila: escribe en cada celda. También puedes pegar una columna copiada de Excel en una celda y se reparte hacia abajo. Enter / ↑ ↓ para moverte.</div></div>' +
+            '<div id="ndEdScroll" style="flex:1; overflow:auto; min-height:0;">' + dl + '<table style="border-collapse:collapse; width:100%;"><thead>' + cab + '</thead><tbody>' + cuerpo + '</tbody></table></div>' +
+            '<div style="padding:10px 16px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px;"><span id="ndEdInfo" style="font-size:12px; font-weight:800; color:var(--text-muted);">Sin cambios</span>' +
+            '<div style="display:flex; gap:8px;"><button onclick="ndEdCerrar()" style="background:var(--bg); border:1px solid var(--border); color:var(--text-main); padding:8px 14px; border-radius:6px; font-size:12px; font-weight:800; cursor:pointer;">Cancelar</button>' +
+            '<button id="ndEdOk" onclick="ndEdGuardar()" style="background:var(--success); color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size:12px; font-weight:800; cursor:pointer;">💾 Guardar cambios</button></div></div></div>';
+        document.body.appendChild(box);
+        ndEdInfo();
+        setTimeout(() => { const m = document.getElementById('ndEdM' + ND._ed.foco); if (m) m.focus(); }, 30);
+    }
+    function ndEdPintar(el, i, j) {
+        const cambio = ND._ed.vals[i][j] !== ND._ed.orig[i][j];
+        el.style.background = cambio ? 'rgba(185,133,47,.18)' : 'var(--bg)';
+        el.style.borderColor = cambio ? 'var(--warning)' : 'var(--border)';
+    }
+    function ndEdCambios() { let n = 0; ND._ed.vals.forEach((r, i) => r.forEach((v, j) => { if (v.trim() !== ND._ed.orig[i][j].trim()) n++; })); return n; }
+    function ndEdInfo() { const n = ndEdCambios(); const e = document.getElementById('ndEdInfo'); if (e) e.textContent = n ? n + ' celda(s) con cambios sin guardar' : 'Sin cambios'; }
+    function ndEdCelda(el) { const i = +el.dataset.i, j = +el.dataset.j; ND._ed.vals[i][j] = el.value; ndEdPintar(el, i, j); ndEdInfo(); }
+    function ndEdPonerValor(i, j, v) {
+        ND._ed.vals[i][j] = v;
+        const el = document.querySelector('#ndEd input[data-i="' + i + '"][data-j="' + j + '"]');
+        if (el) { el.value = v; ndEdPintar(el, i, j); }
+    }
+    function ndEdMasivo(j, vaciar) {
+        const m = document.getElementById('ndEdM' + j);
+        const v = vaciar ? '' : String(m.value || '').trim();
+        const col = ND._ed.editables[j].label;
+        if (!vaciar && !v) return alert('Escribe el valor que quieres poner en "' + col + '".');
+        if (vaciar && !confirm('¿Vaciar "' + col + '" en las ' + ND._ed.filas.length + ' filas?')) return;
+        ND._ed.filas.forEach((x, i) => ndEdPonerValor(i, j, v));
+        ndEdInfo();
+    }
+    function ndEdPegar(e, el) {
+        const t = e.clipboardData && e.clipboardData.getData('text/plain');
+        if (!t || !/[\r\n]/.test(t.replace(/[\r\n]+$/, ''))) return;   // una sola línea: pegado normal
+        e.preventDefault();
+        const lineas = t.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n').map(l => l.split('\t')[0].trim());
+        const i0 = +el.dataset.i, j = +el.dataset.j;
+        lineas.forEach((v, d) => { if (i0 + d < ND._ed.filas.length) ndEdPonerValor(i0 + d, j, v); });
+        ndEdInfo();
+    }
+    function ndEdTecla(e, el) {
+        const i = +el.dataset.i, j = +el.dataset.j;
+        let ni = null;
+        if (e.key === 'Enter' || e.key === 'ArrowDown') ni = i + 1; else if (e.key === 'ArrowUp') ni = i - 1;
+        if (ni === null) return;
+        const sig = document.querySelector('#ndEd input[data-i="' + ni + '"][data-j="' + j + '"]');
+        if (sig) { e.preventDefault(); sig.focus(); sig.select(); }
+    }
+    function ndEdCerrar(forzar) {
+        if (!forzar && ND._ed && ndEdCambios() && !confirm('Tienes cambios sin guardar. ¿Cerrar sin guardar?')) return;
+        const b = document.getElementById('ndEd'); if (b) b.remove();
+        ND._ed = null;
+    }
+    async function ndEdGuardar() {
+        const ed = ND._ed; if (!ed) return;
+        const upd = {}; let n = 0;
+        ed.filas.forEach((x, i) => ed.editables.forEach((c, j) => {
+            const v = ed.vals[i][j].trim();
+            if (v === ed.orig[i][j].trim()) return;
+            const base = 'no_despachado/filas/' + x.k + '/';
+            upd[base + c.key] = v;
+            upd[base + '_manual/' + c.key] = v;
+            x.f[c.key] = v;
+            x.f._manual = Object.assign({}, x.f._manual, { [c.key]: v });
+            n++;
+        }));
+        if (!n) return ndEdCerrar(true);
+        const btn = document.getElementById('ndEdOk'); if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
+        try {
+            await ndEscribirUpd(upd);
+            ndEdCerrar(true);
+            ndRenderTabla();
+            const e = document.getElementById('ndEstadoNube'); if (e) e.textContent = '✏ ' + n + ' celda(s) editadas';
+        } catch (err) {
+            alert('No se pudo guardar: ' + (err && err.message ? err.message : err));
+            if (btn) { btn.disabled = false; btn.textContent = '💾 Guardar cambios'; }
+        }
+    }
+
     // ---------- Arrastrar y soltar el Excel ----------
     function ndInitDragDrop() {
         const modal = document.getElementById('modalNoDespachado');
@@ -16447,15 +17247,21 @@
         let n = 0;
         const esArchivo = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
         modal.addEventListener('dragenter', e => { if (!esArchivo(e)) return; e.preventDefault(); n++; ov.style.display = 'flex'; });
-        modal.addEventListener('dragover', e => { if (esArchivo(e)) e.preventDefault(); });
+        const zonaDe = e => e.target && e.target.closest ? e.target.closest('[data-nd-zona]') : null;
+        const marcar = z => ov.querySelectorAll('[data-nd-zona]').forEach(d => { const on = d === z; d.style.background = on ? 'rgba(255,255,255,.22)' : ''; d.style.transform = on ? 'scale(1.03)' : ''; });
+        modal.addEventListener('dragover', e => { if (!esArchivo(e)) return; e.preventDefault(); marcar(zonaDe(e)); });
         modal.addEventListener('dragleave', e => { if (!esArchivo(e)) return; n = Math.max(0, n - 1); if (!n) ov.style.display = 'none'; });
         modal.addEventListener('drop', e => {
             if (!esArchivo(e)) return;
-            e.preventDefault(); n = 0; ov.style.display = 'none';
+            e.preventDefault(); n = 0;
+            const z = zonaDe(e); const zona = z ? z.getAttribute('data-nd-zona') : '';
+            marcar(null); ov.style.display = 'none';
             const f = e.dataTransfer.files && e.dataTransfer.files[0];
             if (!f) return;
             if (!/\.(xlsx|xls|csv)$/i.test(f.name)) { alert('Suelta un archivo Excel (.xlsx, .xls) o .csv'); return; }
-            ndLeerArchivo({ files: [f], value: '' });
+            if (!zona) { alert('Suelta el archivo sobre una de las tres zonas: Tabla NO_DESPACHADO, TMS por NUM_RASTREO o TMS por Guía TMS.'); return; }
+            if (zona === 'rastreo' || zona === 'guia') ndLeerTMS({ files: [f], value: '' }, zona);
+            else ndLeerArchivo({ files: [f], value: '' });
         });
         document.addEventListener('click', ndCerrarPop);
     }
@@ -16989,9 +17795,10 @@
         const guias = new Set(), esGuia = {};
         let hayColumna = false;
         Object.values(filas || {}).forEach(f => Object.keys(f || {}).forEach(k => {
-            if (esGuia[k] === undefined) esGuia[k] = k[0] !== '_' && ndNorm(k) === 'guiatms';
+            // Guía TMS y también NUM_RASTREO: en fallos de entrega la guía es otra (ej. RET…) y la ruta trae el rastreo
+            if (esGuia[k] === undefined) esGuia[k] = k[0] !== '_' && (ndNorm(k) === 'guiatms' || ndNorm(k) === 'numrastreo');
             if (!esGuia[k]) return;
-            hayColumna = true;
+            if (ndNorm(k) === 'guiatms') hayColumna = true;
             // una celda puede traer varias guías separadas por coma
             String(f[k] == null ? '' : f[k]).split(/[,;|\r\n]+/).forEach(v => { const g = limpiarTexto(v); if (g) guias.add(g); });
         }));
@@ -17022,8 +17829,14 @@
         // solo los escaneados en ruta con ubicación: los faltantes y los "con comentario" ya tienen su propia lista
         const ubicados = new Set();
         Object.keys(g.zonas || {}).forEach(z => { if (z && z !== '-' && z !== 'SIN ZONA') g.zonas[z].guias.forEach(it => ubicados.add(limpiarTexto(it.guia))); });
-        const hallados = (g.programadosGuias || []).filter(c => VGOBS.guias.has(limpiarTexto(c)) && ubicados.has(limpiarTexto(c)));
-        return hallados.length ? { lista: hallados } : aviso('Ningún seguimiento escaneado de esta ruta está en Observaciones.');
+        const escaneados = (g.programadosGuias || []).filter(c => ubicados.has(limpiarTexto(c)));
+        // también acepta la guía con o sin el prefijo/sufijo RET (RET2401… = 2401…, 6000…RET = 6000…)
+        const sinRet = t => t.replace(/^RET/, '').replace(/RET$/, '');
+        const esta = c => { const t = limpiarTexto(c), r = sinRet(t); return VGOBS.guias.has(t) || VGOBS.guias.has(r) || VGOBS.guias.has('RET' + r) || VGOBS.guias.has(r + 'RET'); };
+        const hallados = escaneados.filter(esta);
+        // escaneados en ruta que NO aparecen en Observaciones (ni por Guía TMS ni por NUM_RASTREO)
+        const noEstan = escaneados.filter(c => !esta(c));
+        return hallados.length ? { lista: hallados, noEstan } : Object.assign(aviso('Ningún seguimiento escaneado de esta ruta está en Observaciones.'), { noEstan });
     }
 
     // Copia en UNA COLUMNA y con formato de TEXTO: Excel respeta los ceros a la
@@ -21451,7 +22264,7 @@
             if (datosOrdenados.length === 0) {
                 listaBarra.innerHTML = '<div class="resumen-vacio">No hay rutas para los filtros seleccionados.</div>';
             } else {
-                listaBarra.innerHTML = datosOrdenados.map(d => {
+                const filasHtml = datosOrdenados.map(d => {
                     const pctTxt = d.pct.toFixed(0);
                     // 0% = sin iniciar (gris); no se pinta rojo para no alarmar con todo en cero
                     const color = d.pct >= 100 ? '#16a34a' : (d.pct >= 50 ? '#b9852f' : (d.pct > 0 ? '#b2453f' : '#94a3b8'));
@@ -21464,9 +22277,28 @@
                         <span style="font-size:11px; font-weight:700; text-align:right; color:var(--warning);">${d.comentadas.length ? d.comentadas.length + ' com.' : ''}</span>
                         <span style="font-size:11px; font-weight:700; text-align:right; color:${d.faltante > 0 ? 'var(--danger)' : 'var(--success)'};">${d.faltante > 0 ? d.faltante + ' falt.' : '✓ listo'}</span>
                     </div>`;
-                }).join('');
+                });
+                // Desglosable: se ven las primeras AV_RUTAS_VISIBLES; el resto se abre con el botón (se recuerda en este dispositivo)
+                const AV_RUTAS_VISIBLES = 5;
+                const resto = filasHtml.length - AV_RUTAS_VISIBLES;
+                let abierto = false; try { abierto = localStorage.getItem('av_rutas_desglosado') === '1'; } catch (e) {}
+                listaBarra.innerHTML = filasHtml.slice(0, AV_RUTAS_VISIBLES).join('') + (resto > 0 ?
+                    `<div id="avRutasResto" style="display:${abierto ? 'flex' : 'none'}; flex-direction:column; gap:6px;">${filasHtml.slice(AV_RUTAS_VISIBLES).join('')}</div>
+                    <button type="button" id="avRutasBtnDesglose" onclick="avRutasDesglosar()" data-resto="${resto}" style="margin-top:2px; padding:8px 10px; border:1px dashed var(--border); border-radius:8px; background:var(--bg); color:var(--primary); font-size:11.5px; font-weight:800; cursor:pointer; width:100%;">${abierto ? '▲ Ver solo las ' + AV_RUTAS_VISIBLES + ' primeras' : '▼ Ver ' + resto + ' ruta' + (resto === 1 ? '' : 's') + ' más'}</button>` : '');
             }
         }
+    }
+
+    // Abre / cierra el resto de "Rutas ordenadas por menor avance"
+    function avRutasDesglosar() {
+        const r = document.getElementById('avRutasResto'), b = document.getElementById('avRutasBtnDesglose');
+        if (!r || !b) return;
+        const abrir = r.style.display === 'none';
+        r.style.display = abrir ? 'flex' : 'none';
+        const n = +b.dataset.resto;
+        b.textContent = abrir ? '▲ Ver solo las 5 primeras' : '▼ Ver ' + n + ' ruta' + (n === 1 ? '' : 's') + ' más';
+        try { localStorage.setItem('av_rutas_desglosado', abrir ? '1' : '0'); } catch (e) {}
+        if (!abrir) document.getElementById('listaAvanceRutasDash').scrollTop = 0;
     }
 
     // Filtro rápido de la tabla (buscador + Todas/Con faltantes/Completas): lo usan la tabla, Excel e impresión
@@ -21585,9 +22417,11 @@
         const tCom = g.comentadas.length ? lista('vd_com', g.comentadas.map(c => `<div><span>${ndEsc(c.guia)}</span><em class="warn">${ndEsc(c.com)}${c.por ? `<br>✍️ ${ndEsc(c.por)}` : ''}</em></div>`).join('')) : vacio('Ninguno con comentario.');
         const tZon = zonas.length ? `<div id="vd_zonas" class="vd-lista vd-zonas"><div class="vd-zcab"><span>Zona</span><span>Seguim.</span><span>Bultos</span><span></span></div>${zonas.map(z => `
                 <details data-z="${ndEsc(z)}"><summary><b>${ndEsc(z)}</b><span>${g.zonas[z].folios}</span><span>${g.zonas[z].bultos}</span><i>▶</i></summary>
-                    <div class="vg-obs">${g.zonas[z].guias.map(it => `<div><span>${ndEsc(it.guia)}</span><em>${ndEsc(it.cat || '-')}</em></div>`).join('')}</div></details>`).join('')}</div>` : vacio('Sin escaneos registrados aún.');
+                    <div class="vg-obs">${g.zonas[z].guias.map(it => `<div><span>${ndEsc(it.guia)}</span><em>${ndEsc(it.cat || '-')}</em></div>`).join('')}</div></details>`).join('')}<div class="vd-ztot"><span>Total</span><span>${zonas.reduce((a, z) => a + (Number(g.zonas[z].folios) || 0), 0)}</span><span>${zonas.reduce((a, z) => a + (Number(g.zonas[z].bultos) || 0), 0)}</span><span></span></div></div>` : vacio('Sin escaneos registrados aún.');
         const o = vgObsHallados(g);
         const tObs = o.aviso ? vacio(o.aviso) : lista('vd_obs', o.lista.map(c => `<div><span>${ndEsc(c)}</span><em class="ok">Escaneado</em></div>`).join(''));
+        const noEstan = o.noEstan || [];
+        const tNoObs = noEstan.length ? lista('vd_noobs', noEstan.map(c => `<div><span>${ndEsc(c)}</span><em class="bad">No está en Observaciones</em></div>`).join('')) : vacio('✅ Todos los escaneados están en Observaciones.');
         return `
             <div class="vd-cab">
                 <div class="vd-tit"><h4 id="vgDetTitulo">Ruta ${ndEsc(g.ruta)}</h4><span class="vg-dia">${ndEsc(g.dia)}</span><small>${ndEsc(sec)}</small><span class="vg-badge ${badge[0]}">${badge[1]}</span>${badgeReescaneoRutaRV(g.ruta)}</div>
@@ -21603,7 +22437,7 @@
             </div>
             <div class="vd-grid">
                 <div class="vd-col">${tarjeta('k-bad', 'Faltantes', g.sinComentarioGuias.length, 'vd_falt', tFalt, 'falt')}${tarjeta('k-ok', 'Zonas escaneadas', zonas.length, '', tZon)}</div>
-                <div class="vd-col">${tarjeta('k-warn', 'Con comentario (sin escanear)', g.comentadas.length, 'vd_com', tCom, 'com')}${tarjeta('k-pri', 'En observaciones de ruta (Guía TMS)', o.lista.length, 'vd_obs', tObs)}</div>
+                <div class="vd-col">${tarjeta('k-warn', 'Con comentario (sin escanear)', g.comentadas.length, 'vd_com', tCom, 'com')}${tarjeta('k-pri', 'En observaciones de ruta (Guía TMS)', o.lista.length, 'vd_obs', tObs)}${noEstan.length ? tarjeta('k-bad', 'Escaneados que NO están en Observaciones', noEstan.length, 'vd_noobs', tNoObs) : ''}</div>
             </div>`;
     }
 
@@ -25832,6 +26666,9 @@ setInterval(function () {
         m.style.right = Math.max(8, window.innerWidth - r.right - 6) + 'px';
         m.style.left = 'auto';
         m.classList.add('abierto');
+        // en pantallas angostas (teléfono) el menú no debe salirse por la izquierda
+        var mr = m.getBoundingClientRect();
+        if (mr.left < 8) { m.style.right = 'auto'; m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - mr.width - 8)) + 'px'; }
     };
 
     window.vpCambiar = function (k, visible) {
@@ -27338,7 +28175,11 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tabl
             else if (grupo && grupo.tagName === 'BUTTON' && grupo !== t.firstElementChild) { var g = document.createElement('div'); g.style.cssText = 'display:flex; gap:6px;'; t.replaceChild(g, grupo); g.appendChild(b); g.appendChild(grupo); }
             else t.appendChild(b);
             // en cuadros angostos queda solo el ícono, para que el título no se parta
-            if (window.ResizeObserver) new ResizeObserver(function () { var x = b.querySelector('.btn-img-txt'); if (x) x.style.display = t.clientWidth < 950 ? 'none' : ''; }).observe(t);
+            // (se cambia en el siguiente cuadro y solo si hace falta, para no provocar el aviso "ResizeObserver loop")
+            if (window.ResizeObserver) { var rafImg = 0; new ResizeObserver(function () {
+                cancelAnimationFrame(rafImg);
+                rafImg = requestAnimationFrame(function () { var x = b.querySelector('.btn-img-txt'); if (!x) return; var d = t.clientWidth < 950 ? 'none' : ''; if (x.style.display !== d) x.style.display = d; });
+            }).observe(t); }
         });
     }
     function botonesGraficos() {
@@ -27356,6 +28197,65 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tabl
     }
     function iniciar() { botonesPaneles(); var fr = document.getElementById('iframeTableroIL'); if (fr) { fr.addEventListener('load', botonesGraficos); botonesGraficos(); } }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
+</script>
+
+<style id="estilosPantallaConMenu">
+/* Pantallas abiertas desde el menú lateral: se abren a su derecha y el menú sigue visible para navegar */
+.pantalla-con-menu { left: var(--menu-der, 0px) !important; right: 0 !important; width: auto !important; max-width: none !important; }
+.pantalla-con-menu > .modal-content, .pantalla-con-menu > div:first-child { max-width: 100% !important; }
+</style>
+<script>
+/* Menú lateral siempre visible al navegar: cada pantalla (módulo) que se abre desde el menú ocupa
+   solo el espacio a la derecha del menú, y al elegir otra opción se cierra la anterior.
+   Excepción: Cruce de Datos IL se abre a pantalla completa (el menú desaparece). En teléfono no aplica. */
+(function () {
+    var EXCLUIDAS = ['modalCruceIL', 'modalGatekeeper', 'modalBienvenida'];
+    function menu() { return document.getElementById('panelMenuAdminDesk'); }
+    function activo() { var m = menu(); return !!m && m.offsetParent !== null && window.innerWidth > 760; }
+    function visible(el) { return el.style.display !== 'none' && getComputedStyle(el).display !== 'none'; }
+    function candidatas() { return Array.prototype.slice.call(document.querySelectorAll('body > [id^="modal"], .modal')).filter(function (el) { return EXCLUIDAS.indexOf(el.id) < 0; }); }
+    function medir() {
+        var m = menu(); if (!m) return;
+        var r = m.getBoundingClientRect();
+        document.documentElement.style.setProperty('--menu-der', Math.round(r.right + 8) + 'px');
+    }
+    function cerrar(el) {
+        var b = el.querySelector('[onclick^="cerrar"]');
+        try { if (b) b.click(); else el.style.display = 'none'; } catch (e) { el.style.display = 'none'; }
+        if (visible(el)) el.style.display = 'none';
+        el.classList.remove('pantalla-con-menu');
+    }
+    document.addEventListener('click', function (ev) {
+        var m = menu();
+        if (!m || !m.contains(ev.target) || !activo()) return;
+        var btn = ev.target.closest('button[onclick]');
+        if (!btn || !/^\s*abrir/.test(btn.getAttribute('onclick') || '')) return; // solo los botones que abren un módulo
+        var antes = candidatas().filter(visible);
+        var revisar = function () {
+            var nuevas = candidatas().filter(function (el) { return visible(el) && antes.indexOf(el) < 0; });
+            var cruce = document.getElementById('modalCruceIL');
+            if (!nuevas.length && !(cruce && visible(cruce) && /abrirModalCruceIL/.test(btn.getAttribute('onclick')))) return;
+            // Cruce IL se abre a pantalla completa (tapa el menú) y se cierra la pantalla que estaba abierta
+            var esCruce = /abrirModalCruceIL/.test(btn.getAttribute('onclick'));
+            if (!esCruce) { medir(); nuevas.forEach(function (el) { el.classList.add('pantalla-con-menu'); }); }
+            antes.filter(function (el) { return el.classList.contains('pantalla-con-menu'); }).forEach(cerrar);
+        };
+        setTimeout(revisar, 0); setTimeout(revisar, 400); // algunos módulos se abren después de leer datos
+    }, true);
+    // al cambiar el tamaño de la ventana o plegar el menú, se recalcula; en teléfono vuelven a pantalla completa
+    function ajustar() {
+        var abiertas = document.querySelectorAll('.pantalla-con-menu');
+        if (!abiertas.length) return;
+        if (!activo()) { abiertas.forEach(function (el) { el.classList.remove('pantalla-con-menu'); }); return; }
+        medir();
+    }
+    window.addEventListener('resize', ajustar);
+    setInterval(function () {
+        // limpia la marca de las pantallas que ya se cerraron
+        document.querySelectorAll('.pantalla-con-menu').forEach(function (el) { if (!visible(el)) el.classList.remove('pantalla-con-menu'); });
+        ajustar();
+    }, 1500);
 })();
 </script>
 </body>

@@ -7,7 +7,7 @@
 
     <!-- PWA / Instalación como aplicación -->
     <meta name="theme-color" content="#0284c7">
-    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="@lepus22211-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="REVERSA">
@@ -3446,6 +3446,7 @@
             <button class="btn-header btn-search-admin" id="btnConsultarAdmin" onclick="abrirModalConsulta();">🔍 Consultar Registros</button>
             <button class="btn-header" id="btnTrazabilidad" onclick="abrirModalTrazabilidad();">🧭 Trazabilidad de Ruta</button>
             <button class="btn-header" id="btnCuadre" onclick="abrirModalCuadre();">📑 Tracking</button>
+            <button class="btn-header" id="btnConsultaImd" onclick="abrirModalImd();">🗂️ Consulta de IMD</button>
             <button class="btn-header" id="btnCruceIL" onclick="abrirModalCruceIL();">🔀 Cruce de Datos IL</button>
             <button class="btn-header" id="btnNoDespachado" onclick="abrirModalNoDespachado();">📋 Observaciones en ruta</button>
             <button class="btn-header" id="btnCargosManuales" onclick="abrirModalCargosManuales();" title="Abrir panel de Cargos Manuales">📥 Cargos Manuales</button>
@@ -3642,6 +3643,7 @@
             <button class="btn-header btn-search-admin" id="btnConsultarAdminDesk" onclick="abrirModalConsulta();" style="display:flex; padding: 8px 12px; font-size: 12px;">🔍 Consultar Registros</button>
             <button class="btn-header" id="btnTrazabilidadDesk" onclick="abrirModalTrazabilidad();" style="display:flex; padding: 8px 12px; font-size: 12px;">🧭 Trazabilidad de Ruta</button>
             <button class="btn-header" id="btnCuadreDesk" onclick="abrirModalCuadre();" style="display:flex; padding: 8px 12px; font-size: 12px;">📑 Tracking</button>
+            <button class="btn-header" id="btnConsultaImdDesk" onclick="abrirModalImd();" style="display:flex; padding: 8px 12px; font-size: 12px;">🗂️ Consulta de IMD</button>
             <button class="btn-header" id="btnLiberarZonasDesk" onclick="abrirModalLiberarZonasCS();" style="display:none; padding: 8px 12px; font-size: 12px;">🔓 Liberar Zonas (PL)</button>
             <button class="btn-header" id="btnLiquidacionDesk" onclick="abrirModalLiquidacionLQ();" style="display:none; padding: 8px 12px; font-size: 12px;">💸 Liquidación</button>
             <button class="btn-header" id="btnCruceILDesk" onclick="abrirModalCruceIL();" style="display:flex; padding: 8px 12px; font-size: 12px;">🔀 Cruce de Datos IL</button>
@@ -5395,54 +5397,205 @@
     </div>
 </div>
 
+<!-- ===== CONSULTA DE IMD: actas guardadas desde la app IMD (imd_manual/_archivo) para buscarlas y reimprimirlas ===== -->
+<style>
+    #modalImd .modal-content { padding: 0; background: var(--bg); overflow: hidden; }
+    #modalImd .imd-body { padding: 16px 20px 32px; overflow: auto; flex: 1; }
+    #modalImd .imd-wrap { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; width: max-content; min-width: 100%; }
+    #modalImd table.imd-t { width: 100%; border-collapse: collapse; font-size: 12.5px; color: var(--text-main); }
+    #modalImd .imd-t thead th { position: sticky; top: 0; z-index: 2; background: var(--bg); text-align: left; padding: 9px 10px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); white-space: nowrap; }
+    #modalImd .imd-t tbody td { padding: 8px 10px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: middle; line-height: 1.3; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+    #modalImd .imd-t thead th:last-child, #modalImd .imd-t tbody td:last-child { border-right: 0; }
+    #modalImd .imd-t tbody tr:hover td { background: rgba(148,163,184,0.07); }
+    #modalImd .imd-folio { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; }
+    #modalImd .imd-mas { color: var(--primary); font-weight: 700; cursor: pointer; user-select: none; }
+    #modalImd .imd-todos { display: none; }
+    #modalImd td.imd-abierto { white-space: normal; max-width: 520px; }
+    #modalImd td.imd-abierto .imd-vis { display: none; }
+    #modalImd td.imd-abierto .imd-todos { display: inline; }
+    #modalImd .imd-acc { display: flex; gap: 6px; }
+    #modalImd .imd-btn { border: 1px solid var(--border); background: var(--card-bg); color: var(--text-main); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    #modalImd .imd-btn.prim { background: #3f8862; border-color: #3f8862; color: #fff; }
+    #modalImd .imd-btn.del { color: #b2453f; }
+    #modalImd .imd-estado { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-top: 8px; }
+    #modalImd .traza-header { padding: 16px 20px 14px; box-shadow: none; border-bottom: 1px solid var(--border); }
+    #modalImd .traza-header-top h4 { font-size: 18px; font-weight: 700; color: var(--text-main); letter-spacing: -0.01em; }
+    #modalImd .traza-back-btn { background: var(--card-bg); border: 1px solid var(--border); color: var(--text-main); font-weight: 600; font-size: 12.5px; padding: 7px 14px; border-radius: 8px; }
+    #modalImd .imd-search { display: block; width: 100%; max-width: 520px; margin: 12px 0 0; padding: 9px 12px; font-size: 13.5px; font-weight: 500; text-align: left; text-transform: none; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text-main); }
+    #modalImd .imd-search:focus { border-color: #3f8862; outline: none; box-shadow: 0 0 0 3px rgba(63,136,98,0.12); }
+    #modalImd .imd-filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--text-muted); }
+    #modalImd .imd-filtros input[type=date] { height: 34px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--card-bg); color: var(--text-main); font-size: 13px; font-family: inherit; }
+    @media (max-width: 768px) {
+        #modalImd .modal-content { overflow-y: auto; }
+        #modalImd .imd-body { overflow: visible; flex: none; padding: 10px; }
+        #modalImd .imd-wrap { width: auto; background: transparent; border: 0; }
+        #modalImd table.imd-t, #modalImd .imd-t tbody { display: block; }
+        #modalImd .imd-t thead { display: none; }
+        #modalImd .imd-t tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; margin-bottom: 10px; background: var(--card-bg); border: 1px solid var(--border); border-left: 4px solid #3f8862; border-radius: 10px; padding: 6px 12px; }
+        #modalImd .imd-t tbody td { display: block; padding: 6px 0; border-bottom: 1px dashed var(--border); border-right: 0; white-space: normal; max-width: none; }
+        #modalImd .imd-t tbody td.imd-wide { grid-column: 1 / -1; }
+        #modalImd .imd-t td::before { content: attr(data-label); display: block; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: var(--text-muted); text-transform: uppercase; }
+    }
+</style>
+<div id="modalImd" class="modal" style="z-index: 8200;">
+    <div class="modal-content">
+        <div class="traza-header">
+            <div class="traza-header-top">
+                <h4>Consulta de IMD <span class="cq-sub">Actas guardadas</span></h4>
+                <button class="traza-back-btn" onclick="cerrarModalImd()">← Volver al Panel</button>
+            </div>
+            <input type="text" id="inpBusquedaImd" class="imd-search" oninput="renderizarImd()" autocomplete="off" placeholder="Buscar por folio, guía, placa, transportista, responsable… (varios con coma)">
+            <div class="imd-filtros">
+                <span>Desde</span><input type="date" id="imdDesde" onchange="renderizarImd()">
+                <span>Hasta</span><input type="date" id="imdHasta" onchange="renderizarImd()">
+                <button class="imd-btn" onclick="limpiarFiltrosImd()">Limpiar</button>
+                <button class="imd-btn" onclick="cargarIndiceImd()">↻ Actualizar</button>
+            </div>
+            <div class="imd-estado" id="imdEstado"></div>
+        </div>
+        <div class="imd-body">
+            <div class="imd-wrap">
+            <table class="imd-t">
+                <thead><tr>
+                    <th>Fecha</th><th>Guardado</th><th>Responsable</th><th>Transportista</th><th>Guía</th><th>Placa</th><th>Folios</th><th>Prod.</th><th>Fotos</th><th>Acciones</th>
+                </tr></thead>
+                <tbody id="imdTbody"></tbody>
+            </table>
+            </div>
+            <div class="traza-empty" id="imdFoot" style="margin-top:10px;"></div>
+        </div>
+    </div>
+</div>
+
 <!-- ===== TRACKING: todos los folios de la Base de Ruta, con etiquetado, escaneo de ruta y último inventario ===== -->
 <style>
     #modalCuadre .modal-content { padding: 0; background: var(--bg); overflow: hidden; }
-    #modalCuadre .cuadre-body { padding: 14px 16px 30px; overflow: auto; flex: 1; }
-    #modalCuadre table.cuadre-t { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-    #modalCuadre .cuadre-t th { position: sticky; top: 0; background: var(--card-bg); text-align: left; padding: 9px 10px; font-size: 10.5px; font-weight: 900; text-transform: uppercase; color: var(--text-muted); border-bottom: 2px solid var(--border); white-space: nowrap; }
-    #modalCuadre .cuadre-t td { padding: 8px 10px; border-top: 1px solid var(--border); vertical-align: top; }
-    #modalCuadre .cuadre-t td.mono { font-family: monospace; font-weight: 800; }
-    #modalCuadre .cuadre-cf { display: block; width: 100%; margin-top: 5px; padding: 4px 6px; font-size: 11px; font-weight: 600; text-transform: none; color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; box-sizing: border-box; }
+    #modalCuadre .cuadre-body { padding: 16px 20px 32px; overflow: auto; flex: 1; }
+    #modalCuadre .cq-wrap { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; overflow: visible; width: max-content; min-width: 100%; }
+    #modalCuadre table.cuadre-t { width: 100%; table-layout: auto; border-collapse: collapse; font-size: 12.5px; color: var(--text-main); }
+    #modalCuadre .cuadre-t .cq-desc { max-width: 230px; } #modalCuadre .cuadre-t .cq-user { max-width: 130px; } #modalCuadre .cuadre-t .cq-ubic { max-width: 150px; }
+    #modalCuadre .cuadre-t .cuadre-cf { display: block; min-width: 84px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+    #modalCuadre .cq-btn-colfiltros { display: none !important; }
+    #modalCuadre .cuadre-t thead th { position: sticky; top: 0; z-index: 2; background: var(--bg); text-align: left; padding: 8px 10px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: top; white-space: nowrap; }
+    #modalCuadre .cuadre-t tbody td { padding: 7px 10px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: middle; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #modalCuadre .cuadre-t thead th:last-child, #modalCuadre .cuadre-t tbody td:last-child { border-right: 0; }
+    #modalCuadre .cuadre-t tbody tr:last-child td { border-bottom: 0; }
+    #modalCuadre .cuadre-t tbody tr:hover td { background: rgba(148,163,184,0.07); }
+    #modalCuadre .cuadre-t tbody td:first-child { box-shadow: inset 3px 0 0 var(--cq-c, transparent); }
+    #modalCuadre .cuadre-t tr.cq-OK { --cq-c: #3f8862; } #modalCuadre .cuadre-t tr.cq-OTRA { --cq-c: #b2453f; }
+    #modalCuadre .cuadre-t tr.cq-SIN_ETQ, #modalCuadre .cuadre-t tr.cq-SIN_RUT { --cq-c: #c28a2b; } #modalCuadre .cuadre-t tr.cq-NADA { --cq-c: #94a3b8; }
+    #modalCuadre .cq-folio { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; letter-spacing: .01em; display: inline; }
+    #modalCuadre .cuadre-prod { display: block; font-size: 12.5px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #modalCuadre .cq-main { display: inline; font-weight: 600; }
+    #modalCuadre .cq-main.ok { color: #2f7a53; } #modalCuadre .cq-main.pend { color: var(--text-muted); font-weight: 500; }
+    #modalCuadre .cq-main.bad { color: #b2453f; }
+    #modalCuadre .cuadre-meta { display: inline; font-size: 12.5px; color: var(--text-main); font-weight: 400; white-space: nowrap; }
+    #modalCuadre .cuadre-meta.warn { color: #b2453f; font-weight: 600; white-space: nowrap; }
+    #modalCuadre .cuadre-mas summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--primary); margin-top: 4px; }
+    #modalCuadre .cuadre-cf { display: none; width: 100%; margin-top: 6px; padding: 5px 8px; font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--text-main); background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; box-sizing: border-box; }
+    #modalCuadre .cuadre-t.show-cf .cuadre-cf { display: block; }
     #modalCuadre .cuadre-cf:focus { outline: none; border-color: #3f8862; }
-    #modalCuadre .cuadre-mas summary { cursor: pointer; font-size: 10px; font-weight: 700; color: var(--primary); margin-top: 3px; }
-    #modalCuadre .cuadre-meta { display: block; font-size: 10px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+    #modalCuadre .cq-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.3; }
+    #modalCuadre .cq-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+    #modalCuadre .cq-badge.OK { background: rgba(63,136,98,0.12); color: #2f7a53; }
+    #modalCuadre .cq-badge.SIN_ETQ, #modalCuadre .cq-badge.SIN_RUT { background: rgba(194,138,43,0.14); color: #a8731c; }
+    #modalCuadre .cq-badge.NADA { background: rgba(148,163,184,0.18); color: var(--text-muted); }
+    #modalCuadre .cq-badge.OTRA { background: rgba(178,69,63,0.12); color: #b2453f; }
+    #modalCuadre .cq-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 12px; }
+    #modalCuadre .cq-card { text-align: left; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; cursor: pointer; color: var(--text-main); font-family: inherit; box-shadow: inset 0 -3px 0 var(--cq-c, #94a3b8); }
+    #modalCuadre .cq-card b { display: block; font-size: 20px; line-height: 1.15; font-weight: 700; }
+    #modalCuadre .cq-card span { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-top: 1px; }
+    #modalCuadre .cq-card.activo { border-color: var(--cq-c, #3f8862); background: rgba(148,163,184,0.1); }
+    #modalCuadre .cq-ayuda { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-top: 10px; line-height: 1.55; }
+    #modalCuadre .cq-ayuda b { color: var(--text-main); font-weight: 600; }
+    /* Encabezado limpio */
+    #modalCuadre .traza-header { padding: 16px 20px 14px; box-shadow: none; border-bottom: 1px solid var(--border); }
+    #modalCuadre .traza-header-top h4 { font-size: 18px; font-weight: 700; color: var(--text-main); letter-spacing: -0.01em; }
+    #modalCuadre .cq-sub { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-left: 8px; letter-spacing: 0; }
+    #modalCuadre .traza-back-btn { background: var(--card-bg); border: 1px solid var(--border); color: var(--text-main); font-weight: 600; font-size: 12.5px; padding: 7px 14px; border-radius: 8px; }
+    #modalCuadre .cq-search { display: block; width: 100%; max-width: 420px; margin: 12px 0 0; padding: 9px 12px; font-size: 13.5px; font-weight: 500; text-align: left; text-transform: none; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+    #modalCuadre .cq-search:focus { border-color: #3f8862; box-shadow: 0 0 0 3px rgba(63,136,98,0.12); }
+    #modalCuadre .traza-filtros { margin-top: 10px; gap: 8px; }
+    #modalCuadre .traza-filtros .custom-filter-btn { height: 34px; padding: 0 12px; font-size: 13px; font-weight: 500; color: var(--text-main); background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: none; }
+    #modalCuadre .traza-filtros .custom-filter-btn:hover { border-color: #3f8862; }
+    #modalCuadre .traza-filtros .cq-btn-clear { color: var(--text-muted); background: transparent; border-color: transparent; }
+    #modalCuadre .traza-filtros .cq-btn-clear:hover { color: #b2453f; border-color: transparent; }
+    @media (max-width: 760px) {
+        #modalCuadre .modal-content { overflow-y: auto; }
+        #modalCuadre .cuadre-body { overflow: visible; flex: none; }
+        #modalCuadre .traza-header { position: static; padding: 14px; }
+        #modalCuadre .cq-search { max-width: none; }
+        #modalCuadre .cq-ayuda { display: none; }
+        #modalCuadre .cq-cards { grid-template-columns: repeat(2, 1fr); }
+        #modalCuadre .cuadre-body { padding: 10px; }
+        #modalCuadre .cq-wrap { background: transparent; border: 0; border-radius: 0; overflow: visible; }
+        #modalCuadre table.cuadre-t, #modalCuadre .cuadre-t tbody, #modalCuadre .cuadre-t colgroup { display: block; }
+        #modalCuadre .cuadre-t colgroup, #modalCuadre .cuadre-t thead { display: none; }
+        #modalCuadre .cq-wrap { width: auto; }
+        #modalCuadre .cuadre-t tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; margin-bottom: 10px; background: var(--card-bg); border: 1px solid var(--border); border-left: 4px solid var(--cq-c, #94a3b8); border-radius: 10px; padding: 6px 12px; }
+        #modalCuadre .cuadre-t tbody td { display: block; padding: 6px 0; border-bottom: 1px dashed var(--border); border-right: 0; box-shadow: none !important; white-space: normal; max-width: none !important; min-width: 0; }
+        #modalCuadre .cuadre-t tbody td.cq-wide { grid-column: 1 / -1; }
+        #modalCuadre .cuadre-t td::before { content: attr(data-label); display: block; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: var(--text-muted); text-transform: uppercase; }
+        #modalCuadre .cuadre-t td > div { min-width: 0; }
+        #modalCuadre .cuadre-meta { white-space: normal; }
+        #modalCuadre .cq-btn-colfiltros { display: none; }
+    }
 </style>
 <div id="modalCuadre" class="modal" style="z-index: 8100;">
     <div class="modal-content">
         <div class="traza-header">
             <div class="traza-header-top">
-                <h4>📑 Tracking</h4>
+                <h4>Tracking <span class="cq-sub">Base de Ruta</span></h4>
                 <button class="traza-back-btn" onclick="cerrarModalCuadre()">← Volver al Panel</button>
             </div>
-            <input type="text" id="inpBusquedaCuadre" class="traza-search" style="padding:6px 10px; font-size:12px; max-width:320px; text-align:left; margin-top:8px;" oninput="renderizarCuadre()" onkeyup="renderizarCuadre()" autocomplete="off" placeholder="Buscar folio, ruta o día...">
+            <input type="text" id="inpBusquedaCuadre" class="traza-search cq-search"  oninput="renderizarCuadre()" onkeyup="renderizarCuadre()" autocomplete="off" placeholder="Buscar folio, ruta o día (puedes pegar varios)">
             <div class="traza-filtros">
                 <div class="custom-filter-wrapper">
-                    <button class="custom-filter-btn" id="filtroCuadreDiaBtn" onclick="toggleDateDropdown('filtroCuadreDiaMenu', event)">📅 Día (Todos) ▼</button>
+                    <button class="custom-filter-btn" id="filtroCuadreDiaBtn" onclick="toggleDateDropdown('filtroCuadreDiaMenu', event)">Día (Todos) ▼</button>
                     <div class="custom-filter-menu" id="filtroCuadreDiaMenu"></div>
                 </div>
                 <div class="custom-filter-wrapper">
-                    <button class="custom-filter-btn" id="filtroCuadreRutaBtn" onclick="toggleDateDropdown('filtroCuadreRutaMenu', event)">🚚 Ruta (Todas) ▼</button>
+                    <button class="custom-filter-btn" id="filtroCuadreRutaBtn" onclick="toggleDateDropdown('filtroCuadreRutaMenu', event)">Ruta (Todas) ▼</button>
                     <div class="custom-filter-menu" id="filtroCuadreRutaMenu"></div>
                 </div>
                 <div class="custom-filter-wrapper">
-                    <button class="custom-filter-btn" id="filtroCuadreEtiqBtn" onclick="toggleDateDropdown('filtroCuadreEtiqMenu', event)">🏷️ Etiquetado (Todos) ▼</button>
+                    <button class="custom-filter-btn" id="filtroCuadreEtiqBtn" onclick="toggleDateDropdown('filtroCuadreEtiqMenu', event)">Etiquetado (Todos) ▼</button>
                     <div class="custom-filter-menu" id="filtroCuadreEtiqMenu"></div>
                 </div>
                 <div class="custom-filter-wrapper">
-                    <button class="custom-filter-btn" id="filtroCuadreEscBtn" onclick="toggleDateDropdown('filtroCuadreEscMenu', event)">📡 Escaneo de ruta (Todos) ▼</button>
+                    <button class="custom-filter-btn" id="filtroCuadreEscBtn" onclick="toggleDateDropdown('filtroCuadreEscMenu', event)">Escaneo de ruta (Todos) ▼</button>
                     <div class="custom-filter-menu" id="filtroCuadreEscMenu"></div>
                 </div>
-                <button class="custom-filter-btn" style="background:rgba(239,68,68,0.1); color:#b2453f; border-color:rgba(239,68,68,0.3);" onclick="limpiarFiltrosCuadre()">🧹 Limpiar</button>
-                <button class="custom-filter-btn" onclick="descargarCuadre()">⬇️ Excel</button>
-                <div class="traza-pills" id="resumenCuadre"></div>
+                <button class="custom-filter-btn cq-btn-clear" onclick="limpiarFiltrosCuadre()">Limpiar</button>
+                <button class="custom-filter-btn" onclick="descargarCuadre()">Excel</button>
+                <button class="custom-filter-btn cq-btn-colfiltros" id="btnCqColFiltros" onclick="toggleFiltrosColumnaCuadre()">Filtros por columna</button>
             </div>
+            <div class="cq-cards" id="resumenCuadre"></div>
+            <div class="cq-ayuda"><b>Cómo leerlo:</b> cada fila es un folio de la Base de Ruta. <b>Etiquetado</b> indica si ya se imprimió su etiqueta; <b>Escaneo en ruta</b>, si ya se validó en su ruta; <b>Último inventario</b>, su escaneo de inventario más reciente. Toca una tarjeta para ver solo esos folios.</div>
         </div>
         <div class="cuadre-body">
-            <table class="cuadre-t">
-                <thead><tr><th>Folio<input type="text" class="cuadre-cf" id="cqf_folio" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th><th>Día<input type="text" class="cuadre-cf" id="cqf_dia" placeholder="Ej: V" autocomplete="off" oninput="renderizarCuadre()"></th><th>Ruta<input type="text" class="cuadre-cf" id="cqf_ruta" placeholder="Ej: 204" autocomplete="off" oninput="renderizarCuadre()"></th><th>Sec.<input type="text" class="cuadre-cf" id="cqf_sec" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th><th>🏷️ Etiquetado<input type="text" class="cuadre-cf" id="cqf_etq" placeholder="Sí / No / usuario" autocomplete="off" oninput="renderizarCuadre()"></th><th>📡 Escaneo de ruta<input type="text" class="cuadre-cf" id="cqf_rut" placeholder="Sí / No / usuario, zona..." autocomplete="off" oninput="renderizarCuadre()"></th><th>📦 Último inventario<input type="text" class="cuadre-cf" id="cqf_inv" placeholder="Fecha, usuario, PL..." autocomplete="off" oninput="renderizarCuadre()"></th><th>🛍️ Producto<input type="text" class="cuadre-cf" id="cqf_prod" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th></tr></thead>
+            <div class="cq-wrap">
+            <table class="cuadre-t" id="tablaCuadre">
+                <thead><tr>
+                    <th title="Número de folio">Folio<input type="text" class="cuadre-cf" id="cqf_folio" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="Descripción del producto">Descripción<input type="text" class="cuadre-cf" id="cqf_prod" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="Resumen: qué le falta a este folio">Estado<input type="text" class="cuadre-cf" id="cqf_estado" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="Ruta programada">Ruta<input type="text" class="cuadre-cf" id="cqf_ruta" placeholder="Ej: 204" autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="Día programado">Día<input type="text" class="cuadre-cf" id="cqf_dia" placeholder="Ej: V" autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="Secuencia (parada)">Secuencia<input type="text" class="cuadre-cf" id="cqf_sec" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="¿Se imprimió la etiqueta de este folio?">Etiquetado<input type="text" class="cuadre-cf" id="cqf_etq" placeholder="Sí / No" autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="Fecha y hora del etiquetado">Etiq. fecha<input type="text" class="cuadre-cf" id="cqf_etqf" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="Usuario que etiquetó">Etiq. usuario<input type="text" class="cuadre-cf" id="cqf_etqu" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="¿Se escaneó este folio en su ruta?">Escaneo en ruta<input type="text" class="cuadre-cf" id="cqf_rut" placeholder="Sí / No / ruta" autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="Fecha y hora del escaneo en ruta">Esc. fecha<input type="text" class="cuadre-cf" id="cqf_escf" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="Usuario que escaneó en ruta">Esc. usuario<input type="text" class="cuadre-cf" id="cqf_escu" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="Último escaneo de inventario del folio">Inv. fecha<input type="text" class="cuadre-cf" id="cqf_inv" placeholder="Fecha / Sin" autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="Usuario del último inventario">Inv. usuario<input type="text" class="cuadre-cf" id="cqf_invu" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th>
+                    <th title="Ubicación y zona del último inventario">Inv. ubicación<input type="text" class="cuadre-cf" id="cqf_invub" placeholder="Filtrar..." autocomplete="off" oninput="renderizarCuadre()"></th>
+                </tr></thead>
                 <tbody id="cuadreTbody"></tbody>
             </table>
+            </div>
             <div class="traza-empty" id="cuadreFoot" style="margin-top:10px;"></div>
         </div>
     </div>
@@ -14222,6 +14375,27 @@
     // No usa CD VES.
     // =====================================================================
     let cuadreFilas = [];
+    let cuadreResumenSel = ''; // '', 'ETQ', 'RUT', 'OTRA', 'OK' (tarjetas-resumen que filtran)
+    const CUADRE_ESTADOS = {
+        OK: 'Completo', NADA: 'Sin etiquetar ni escanear', SIN_ETQ: 'Falta etiquetar',
+        SIN_RUT: 'Falta escaneo en ruta', OTRA: 'Escaneado en otra ruta'
+    };
+    function cuadreEstadoDe(x) {
+        if (x.rut.length && cuadreOtraRuta(x, x.rut[0])) return 'OTRA';
+        if (!x.etq && !x.rut.length) return 'NADA';
+        if (!x.etq) return 'SIN_ETQ';
+        if (!x.rut.length) return 'SIN_RUT';
+        return 'OK';
+    }
+    function cuadreResumenCoincide(x, k) {
+        return k === 'ETQ' ? !x.etq : k === 'RUT' ? !x.rut.length : k === 'OTRA' ? x.estado === 'OTRA' : k === 'OK' ? x.estado === 'OK' : true;
+    }
+    function cuadreSetResumen(k) { cuadreResumenSel = (cuadreResumenSel === k) ? '' : k; renderizarCuadre(); }
+    function toggleFiltrosColumnaCuadre() {
+        const t = document.getElementById('tablaCuadre'); if (!t) return;
+        t.classList.toggle('show-cf');
+        const b = document.getElementById('btnCqColFiltros'); if (b) b.textContent = t.classList.contains('show-cf') ? 'Ocultar filtros por columna' : 'Filtros por columna';
+    }
 
     function cuadreNorm(g) { return String(g == null ? '' : g).trim().toUpperCase().replace(/^RET/, '').replace(/DEV$/, '').replace(/[^A-Z0-9]/g, ''); }
     function cuadreEsEtiq(s) { return s.modo === 'IMPRESION_COLD' || (s.cat && String(s.cat).startsWith('IMPRESO')); }
@@ -14269,6 +14443,7 @@
             vistos.add(k);
             let prod = ''; try { const d = gpoDe({ guia: b.seguimiento }); if (d && d.it) prod = d.it.map(i => i[1] || i[0]).filter(Boolean).join(' | '); } catch (e) {}
             out.push({ folio: b.seguimiento, prod, dia: String(b.dia || '').toUpperCase(), ruta: String(b.ruta || '').toUpperCase(), sec: String(b.secuencia || ''), etq: etq[k] || null, inv: inv[k] || null, rut: rut[k] || [] });
+            const fx = out[out.length - 1]; fx.estado = cuadreEstadoDe(fx);
         });
         out.sort((a, b) => a.ruta.localeCompare(b.ruta) || String(a.sec).localeCompare(String(b.sec), undefined, { numeric: true }) || a.folio.localeCompare(b.folio));
         return { filas: out, ci };
@@ -14277,18 +14452,19 @@
     function poblarFiltrosCuadre() {
         const dias = new Set(), rutas = new Set();
         baseDatosRutaNube.forEach(i => { if (i.dia) dias.add(String(i.dia).toUpperCase()); if (i.ruta) rutas.add(String(i.ruta).toUpperCase()); });
-        poblarMenuMultiSelect('filtroCuadreDiaMenu', 'filtroCuadreDiaBtn', dias, '📅 Día', renderizarCuadre);
-        poblarMenuMultiSelect('filtroCuadreRutaMenu', 'filtroCuadreRutaBtn', rutas, '🚚 Ruta', renderizarCuadre);
-        poblarMenuMultiSelect('filtroCuadreEtiqMenu', 'filtroCuadreEtiqBtn', ['SÍ', 'NO'], '🏷️ Etiquetado', renderizarCuadre);
-        poblarMenuMultiSelect('filtroCuadreEscMenu', 'filtroCuadreEscBtn', ['SÍ', 'NO', 'OTRA RUTA'], '📡 Escaneo de ruta', renderizarCuadre);
+        poblarMenuMultiSelect('filtroCuadreDiaMenu', 'filtroCuadreDiaBtn', dias, 'Día', renderizarCuadre);
+        poblarMenuMultiSelect('filtroCuadreRutaMenu', 'filtroCuadreRutaBtn', rutas, 'Ruta', renderizarCuadre);
+        poblarMenuMultiSelect('filtroCuadreEtiqMenu', 'filtroCuadreEtiqBtn', ['SÍ', 'NO'], 'Etiquetado', renderizarCuadre);
+        poblarMenuMultiSelect('filtroCuadreEscMenu', 'filtroCuadreEscBtn', ['SÍ', 'NO', 'OTRA RUTA'], 'Escaneo de ruta', renderizarCuadre);
     }
     function limpiarFiltrosCuadre() {
-        [['filtroCuadreDiaMenu', 'filtroCuadreDiaBtn', '📅 Día'], ['filtroCuadreRutaMenu', 'filtroCuadreRutaBtn', '🚚 Ruta'], ['filtroCuadreEtiqMenu', 'filtroCuadreEtiqBtn', '🏷️ Etiquetado'], ['filtroCuadreEscMenu', 'filtroCuadreEscBtn', '📡 Escaneo de ruta']].forEach(([m, b, t]) => {
+        [['filtroCuadreDiaMenu', 'filtroCuadreDiaBtn', 'Día'], ['filtroCuadreRutaMenu', 'filtroCuadreRutaBtn', 'Ruta'], ['filtroCuadreEtiqMenu', 'filtroCuadreEtiqBtn', 'Etiquetado'], ['filtroCuadreEscMenu', 'filtroCuadreEscBtn', 'Escaneo de ruta']].forEach(([m, b, t]) => {
             document.querySelectorAll(`#${m} input[type="checkbox"]`).forEach(c => c.checked = false);
             actualizarEtiquetaMultiSelect(m, b, t);
         });
         document.getElementById('inpBusquedaCuadre').value = '';
         document.querySelectorAll('#modalCuadre .cuadre-cf').forEach(i => i.value = '');
+        cuadreResumenSel = '';
         renderizarCuadre();
     }
 
@@ -14319,53 +14495,223 @@
         if (cSec.length) f = f.filter(x => cSec.some(t => nq(x.sec).includes(t)));
         if (cEtq.length) f = f.filter(x => cEtq.some(t => t === 'SI' ? !!x.etq : t === 'NO' ? !x.etq : (x.etq && nq((x.etq.hora || '') + ' ' + (x.etq.usuario || '')).includes(t))));
         if (cInv.length) f = f.filter(x => cInv.some(t => (t === 'SIN' || t === 'NO') ? !x.inv : t === 'SI' ? !!x.inv : (x.inv && nq((x.inv.hora || '') + ' ' + (x.inv.usuario || '') + ' ' + (x.inv.ubic || '') + ' ' + (x.inv.zona || '')).includes(t))));
+        const cEst = cf('cqf_estado', /[,;]+/), cEtqF = cf('cqf_etqf', /[,;]+/), cEtqU = cf('cqf_etqu', /[,;]+/), cEscF = cf('cqf_escf', /[,;]+/), cEscU = cf('cqf_escu', /[,;]+/), cInvU = cf('cqf_invu', /[,;]+/), cInvUb = cf('cqf_invub', /[,;]+/);
+        if (cEst.length) f = f.filter(x => cEst.some(t => nq(CUADRE_ESTADOS[x.estado]).includes(t)));
+        if (cEtqF.length) f = f.filter(x => cEtqF.some(t => x.etq && nq(x.etq.hora).includes(t)));
+        if (cEtqU.length) f = f.filter(x => cEtqU.some(t => x.etq && nq(x.etq.usuario).includes(t)));
+        if (cEscF.length) f = f.filter(x => cEscF.some(t => x.rut.length && nq(x.rut[0].hora).includes(t)));
+        if (cEscU.length) f = f.filter(x => cEscU.some(t => x.rut.length && nq(x.rut[0].usuario).includes(t)));
+        if (cInvU.length) f = f.filter(x => cInvU.some(t => x.inv && nq(x.inv.usuario).includes(t)));
+        if (cInvUb.length) f = f.filter(x => cInvUb.some(t => x.inv && nq((x.inv.ubic || '') + ' ' + (x.inv.zona || '')).includes(t)));
         if (fDia.length) f = f.filter(x => fDia.includes(x.dia));
         if (fRuta.length) f = f.filter(x => fRuta.includes(x.ruta));
         if (fEtq.length) f = f.filter(x => fEtq.includes(x.etq ? 'SÍ' : 'NO'));
         const cRut = cf('cqf_rut', /[,;]+/), fEsc = leerJornadasSeleccionadas('filtroCuadreEscMenu');
         if (cRut.length) f = f.filter(x => cRut.some(t => (t === 'SIN' || t === 'NO') ? !x.rut.length : t === 'SI' ? !!x.rut.length : x.rut.some(s => nq((s.hora || '') + ' ' + (s.usuario || '') + ' ' + cuadreTxtRuta(s)).includes(t))));
         if (fEsc.length) f = f.filter(x => (fEsc.includes('SÍ') && x.rut.length) || (fEsc.includes('NO') && !x.rut.length) || (fEsc.includes('OTRA RUTA') && x.rut.length && cuadreOtraRuta(x, x.rut[0])));
-        return { filas: f, ci: r.ci };
+        const base = f;
+        if (cuadreResumenSel) f = f.filter(x => cuadreResumenCoincide(x, cuadreResumenSel));
+        return { filas: f, base, ci: r.ci };
     }
 
     function renderizarCuadre() {
         const esc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const { filas, ci } = cuadreFiltradas();
+        const { filas, base } = cuadreFiltradas();
         cuadreFilas = filas;
-        const conEtq = filas.filter(x => x.etq).length, conInv = filas.filter(x => x.inv).length, conRut = filas.filter(x => x.rut.length).length;
-        const metaRuta = (s) => `${esc(s.hora || '-')} · ${esc(s.usuario || '-')}${s._resp ? ' · 📦 respaldo' : ''}`;
+        const cuenta = (k) => base.filter(x => cuadreResumenCoincide(x, k)).length;
+        const metaRuta = (s) => `<span class="cuadre-meta">${esc(s.hora || '-')}</span><span class="cuadre-meta">${esc(s.usuario || '-')}${s._resp ? ' · respaldo' : ''}</span>`;
         const celdaRuta = (x) => {
-            if (!x.rut.length) return '<span class="traza-pend">⏳ Sin escaneo</span>';
-            const u = x.rut[0], resto = x.rut.slice(1);
-            return `<span class="traza-ok">✅ ${esc(cuadreTxtRuta(u))}</span>${cuadreOtraRuta(x, u) ? '<span class="cuadre-meta" style="color:var(--danger); font-weight:800;">⚠ Escaneado en otra ruta</span>' : ''}<span class="cuadre-meta">${metaRuta(u)}</span>` +
-                (resto.length ? `<details class="cuadre-mas"><summary>+${resto.length} escaneo(s) anterior(es)</summary>${resto.map(s => `<span class="cuadre-meta"><b>${esc(cuadreTxtRuta(s))}</b> — ${metaRuta(s)}</span>`).join('')}</details>` : '');
+            if (!x.rut.length) return '<span class="cq-main pend">Sin escanear</span>';
+            const u = x.rut[0], resto = x.rut.slice(1), otra = cuadreOtraRuta(x, u);
+            return `<span class="cq-main ${otra ? 'bad' : 'ok'}">${esc(cuadreTxtRuta(u))}</span>${otra ? `<span class="cuadre-meta warn">Le tocaba la ruta ${esc(x.ruta || '')}</span>` : ''}${metaRuta(u)}` +
+                (resto.length ? `<details class="cuadre-mas"><summary>+${resto.length} anterior(es)</summary>${resto.map(s => `<span class="cuadre-meta"><b>${esc(cuadreTxtRuta(s))}</b></span>${metaRuta(s)}`).join('')}</details>` : '');
         };
-        document.getElementById('resumenCuadre').innerHTML = `
-            <span class="traza-pill total">${filas.length} en Base de Ruta</span>
-            <span class="traza-pill ok">${conEtq} etiquetados</span>
-            <span class="traza-pill warn">${filas.length - conEtq} sin etiquetar</span>
-            <span class="traza-pill ok">${conRut} escaneados en ruta</span>
-            <span class="traza-pill warn">${filas.length - conRut} sin escaneo de ruta</span>
-            <span class="traza-pill total">${conInv} con inventario</span>
-            ${trazaRespaldosEstado === 'cargando' ? '<span class="traza-pill total">🔄 cargando respaldos...</span>' : ''}`;
+        const card = (k, n, txt, color) => `<button type="button" class="cq-card${cuadreResumenSel === k ? ' activo' : ''}" style="--cq-c:${color}" onclick="cuadreSetResumen('${k}')"><b>${n}</b><span>${txt}</span></button>`;
+        document.getElementById('resumenCuadre').innerHTML =
+            card('', base.length, 'Folios en total', '#94a3b8') +
+            card('OK', cuenta('OK'), 'Completos', '#3f8862') +
+            card('ETQ', cuenta('ETQ'), 'Sin etiquetar', '#b9852f') +
+            card('RUT', cuenta('RUT'), 'Sin escaneo en ruta', '#b9852f') +
+            card('OTRA', cuenta('OTRA'), 'Escaneados en otra ruta', '#b2453f') +
+            (trazaRespaldosEstado === 'cargando' ? '<span class="cq-ayuda" style="align-self:center">Cargando respaldos…</span>' : '');
         const foot = document.getElementById('cuadreFoot');
         const tb = document.getElementById('cuadreTbody');
         if (!baseDatosRutaNube.length) { tb.innerHTML = ''; foot.textContent = 'No hay registros en la Base de Ruta.'; return; }
         if (!filas.length) { tb.innerHTML = ''; foot.textContent = document.getElementById('inpBusquedaCuadre').value.trim() ? 'Sin resultados: ese folio no está en la Base de Ruta o no pasa los filtros elegidos.' : 'Ningún folio de la Base de Ruta pasa estos filtros.'; return; }
-        tb.innerHTML = filas.slice(0, 500).map(x => `<tr>
-            <td class="mono">${esc(x.folio)}</td><td>${esc(x.dia || 'S/P')}</td><td>${esc(x.ruta || 'SIN PROG.')}</td><td>${esc(x.sec)}</td>
-            <td>${x.etq ? `<span class="traza-ok">✅ Sí</span><span class="cuadre-meta">${esc(x.etq.hora || '-')} · ${esc(x.etq.usuario || '-')}</span>` : '<span class="traza-pend">⏳ No</span>'}</td>
-            <td>${celdaRuta(x)}</td>
-            <td>${x.inv ? `<b>${esc(x.inv.hora || '-')}</b><span class="cuadre-meta">${esc(x.inv.usuario || '-')}${x.inv.ubic ? ' · ' + esc(x.inv.ubic) : ''}${x.inv.zona && x.inv.zona !== '-' ? ' · ' + esc(x.inv.zona) : ''}</span>` : '<span class="traza-pend">Sin inventario</span>'}</td>
-            <td>${x.prod ? esc(x.prod) : '<span class="cuadre-meta">—</span>'}</td>
-        </tr>`).join('');
+        const dash = '<span class="cq-main pend">-</span>';
+        const txtRutaEsc = (x) => { const u = x.rut[0], otra = cuadreOtraRuta(x, u); const ant = x.rut.slice(1); const tip = ant.map(s => cuadreTxtRuta(s) + ' · ' + (s.hora || '-') + ' · ' + (s.usuario || '-')).join('\n');
+            return `<span class="cq-main ${otra ? 'bad' : 'ok'}">${esc(cuadreTxtRuta(u))}</span>${otra ? `<span class="cuadre-meta warn"> · le tocaba ${esc(x.ruta || '')}</span>` : ''}${ant.length ? `<span class="cuadre-meta" title="${esc(tip)}" style="color:var(--primary);cursor:help"> · +${ant.length} anterior(es)</span>` : ''}`; };
+        const invUbic = (v) => [v.ubic || '', (v.zona && v.zona !== '-') ? v.zona : ''].filter(Boolean).join(' · ');
+        tb.innerHTML = filas.slice(0, 500).map(x => { const u = x.rut[0], iv = x.inv, et = x.etq; const ub = iv ? invUbic(iv) : ''; return `<tr class="cq-${x.estado}">
+            <td data-label="Folio" class="cq-wide"><div><span class="cq-folio">${esc(x.folio)}</span></div></td>
+            <td data-label="Descripción" class="cq-desc cq-wide"><div>${x.prod ? `<span class="cuadre-prod" title="${esc(x.prod)}">${esc(x.prod)}</span>` : dash}</div></td>
+            <td data-label="Estado"><div><span class="cq-badge ${x.estado}">${CUADRE_ESTADOS[x.estado]}</span></div></td>
+            <td data-label="Ruta"><div><span class="cq-main">${esc(x.ruta || 'Sin programar')}</span></div></td>
+            <td data-label="Día"><div><span class="cuadre-meta">${esc(x.dia || 'S/P')}</span></div></td>
+            <td data-label="Secuencia"><div><span class="cuadre-meta">${esc(x.sec || '-')}</span></div></td>
+            <td data-label="Etiquetado"><div>${et ? '<span class="cq-main ok">Etiquetado</span>' : '<span class="cq-main pend">Sin etiquetar</span>'}</div></td>
+            <td data-label="Etiq. fecha"><div><span class="cuadre-meta">${et ? esc(et.hora || '-') : '-'}</span></div></td>
+            <td data-label="Etiq. usuario" class="cq-user"><div><span class="cuadre-meta">${et ? esc(et.usuario || '-') : '-'}</span></div></td>
+            <td data-label="Escaneo en ruta"><div>${u ? txtRutaEsc(x) : '<span class="cq-main pend">Sin escanear</span>'}</div></td>
+            <td data-label="Esc. fecha"><div><span class="cuadre-meta">${u ? esc(u.hora || '-') : '-'}</span></div></td>
+            <td data-label="Esc. usuario" class="cq-user"><div><span class="cuadre-meta">${u ? esc(u.usuario || '-') + (u._resp ? ' · respaldo' : '') : '-'}</span></div></td>
+            <td data-label="Inv. fecha"><div>${iv ? `<span class="cq-main">${esc(iv.hora || '-')}</span>` : '<span class="cq-main pend">Sin inventario</span>'}</div></td>
+            <td data-label="Inv. usuario" class="cq-user"><div><span class="cuadre-meta">${iv ? esc(iv.usuario || '-') : '-'}</span></div></td>
+            <td data-label="Inv. ubicación" class="cq-ubic"><div><span class="cuadre-meta" title="${esc(ub)}">${ub ? esc(ub) : '-'}</span></div></td>
+        </tr>`; }).join('');
         foot.textContent = filas.length > 500 ? `Mostrando 500 de ${filas.length} — filtra por día o ruta para acotar. El Excel incluye todos.` : '';
+    }
+
+    // ===== CONSULTA DE IMD =====
+    // Las actas las guarda la app IMD en imd_manual/_archivo (indice = datos para buscar, hojas = HTML para imprimir, plantilla = estilos y logo)
+    let imdIndice = [], imdPlantilla = null;
+    const IMD_RAIZ = 'imd_manual/_archivo';
+    function imdEsc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+    function imdNorm(v) { return String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(); }
+    function imdLista(v) { return Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []); }
+    function imdFechaIso(m) { return m.fecha || (m.ts ? new Date(m.ts).toISOString().slice(0, 10) : ''); }
+    function imdFechaTxt(iso) { const p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : (iso || '-'); }
+    function abrirModalImd() {
+        if (!esAdmin()) {
+            let du = Object.values(usuariosPermitidos).find(u => u.nombre.toLowerCase() === usuarioActivo.toLowerCase());
+            if (!du || !du.permisos || !(du.permisos.trazabilidad || du.permisos.consultar)) return;
+        }
+        document.getElementById('inpBusquedaImd').value = '';
+        document.getElementById('imdDesde').value = '';
+        document.getElementById('imdHasta').value = '';
+        document.getElementById('modalImd').style.display = 'flex';
+        cargarIndiceImd();
+    }
+    function cerrarModalImd() { document.getElementById('modalImd').style.display = 'none'; }
+    function limpiarFiltrosImd() {
+        document.getElementById('inpBusquedaImd').value = '';
+        document.getElementById('imdDesde').value = '';
+        document.getElementById('imdHasta').value = '';
+        renderizarImd();
+    }
+    function cargarIndiceImd() {
+        const st = document.getElementById('imdEstado');
+        st.textContent = 'Cargando actas guardadas…';
+        rtdb.ref(IMD_RAIZ + '/indice').orderByKey().limitToLast(1000).once('value').then(snap => {
+            const v = snap.val() || {};
+            imdIndice = Object.keys(v).map(k => Object.assign({ id: k }, v[k])).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            st.textContent = imdIndice.length ? '' : 'Todavía no hay actas guardadas. Se guardan al imprimir o con el botón “Guardar” de la app IMD.';
+            renderizarImd();
+        }).catch(e => { st.textContent = 'No se pudo leer el archivo de IMD: ' + (e.code || e.message); });
+    }
+    function imdFiltradas() {
+        const q = document.getElementById('inpBusquedaImd').value.trim();
+        const d1 = document.getElementById('imdDesde').value, d2 = document.getElementById('imdHasta').value;
+        const grupos = q.split(/[,;\n]+/).map(g => imdNorm(g).split(/\s+/).filter(Boolean)).filter(g => g.length);
+        return imdIndice.filter(m => {
+            const f = imdFechaIso(m);
+            if (d1 && f < d1) return false;
+            if (d2 && f > d2) return false;
+            if (!grupos.length) return true;
+            const hay = imdNorm([f, imdFechaTxt(f), m.responsable, m.cargo, m.trans, m.guia, m.placa, m.cod, m.local, m.tipo, m.accion, m.sync, m.sello, imdLista(m.folios).join(' '), imdLista(m.skus).join(' ')].join(' '));
+            return grupos.some(g => g.every(t => hay.includes(t)));
+        });
+    }
+    function renderizarImd() {
+        const filas = imdFiltradas();
+        const tb = document.getElementById('imdTbody'), foot = document.getElementById('imdFoot');
+        if (!filas.length) { tb.innerHTML = ''; foot.textContent = imdIndice.length ? 'Ninguna acta coincide con la búsqueda o las fechas elegidas.' : ''; return; }
+        const toks = imdNorm(document.getElementById('inpBusquedaImd').value).split(/[\s,;\n]+/).filter(Boolean);
+        const coincide = f => toks.length > 0 && toks.some(t => imdNorm(f).includes(t));
+        const fmtFol = f => coincide(f) ? `<b style="color:#2f7a53">${imdEsc(f)}</b>` : imdEsc(f);
+        tb.innerHTML = filas.slice(0, 500).map(m => {
+            const fol0 = imdLista(m.folios), fol = fol0.filter(coincide).concat(fol0.filter(f => !coincide(f)));
+            const vis = fol.slice(0, 3).map(fmtFol).join(', ');
+            const masN = Math.max(fol.length - 3, 0), todos = fol.map(fmtFol).join(', ');
+            const gd = m.ts ? new Date(m.ts).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+            return `<tr>
+                <td data-label="Fecha">${imdEsc(imdFechaTxt(imdFechaIso(m)))}</td>
+                <td data-label="Guardado">${imdEsc(gd)}</td>
+                <td data-label="Responsable" title="${imdEsc(m.responsable)}">${imdEsc(m.responsable || '-')}</td>
+                <td data-label="Transportista" title="${imdEsc(m.trans)}">${imdEsc(m.trans || '-')}</td>
+                <td data-label="Guía">${imdEsc(m.guia || '-')}</td>
+                <td data-label="Placa">${imdEsc(m.placa || '-')}</td>
+                <td data-label="Folios" class="imd-wide"><span class="imd-vis imd-folio">${vis || '-'}</span><span class="imd-todos imd-folio">${todos}</span>${masN ? ` <span class="imd-mas" title="Ver todos los folios" onclick="this.closest('td').classList.toggle('imd-abierto')">+${masN} ▾</span>` : ''}</td>
+                <td data-label="Prod.">${imdEsc(m.nProds != null ? m.nProds : fol.length)}</td>
+                <td data-label="Fotos">${imdEsc(m.nFotos != null ? m.nFotos : 0)}</td>
+                <td data-label="Acciones" class="imd-wide"><div class="imd-acc"><button class="imd-btn prim" onclick="imdReimprimir('${imdEsc(m.id)}')">🖨️ Reimprimir</button><button class="imd-btn del" title="Eliminar del archivo (pide clave)" onclick="imdEliminar('${imdEsc(m.id)}')">🗑</button></div></td>
+            </tr>`;
+        }).join('');
+        foot.textContent = filas.length > 500 ? `Mostrando 500 de ${filas.length} — usa la búsqueda o las fechas para acotar.` : '';
+    }
+    async function imdReimprimir(id) {
+        const w = window.open('', '_blank');
+        if (!w) { alert('El navegador bloqueó la ventana emergente. Permítela para poder reimprimir.'); return; }
+        w.document.write('<p style="font:14px sans-serif;padding:20px">Cargando acta…</p>');
+        try {
+            const [hs, pl] = await Promise.all([
+                rtdb.ref(IMD_RAIZ + '/hojas/' + id).once('value'),
+                imdPlantilla ? Promise.resolve(null) : rtdb.ref(IMD_RAIZ + '/plantilla').once('value')
+            ]);
+            if (pl) imdPlantilla = pl.val();
+            const hoja = hs.val();
+            if (!hoja || !hoja.html) throw new Error('Esta acta ya no existe en el archivo.');
+            if (!imdPlantilla || !imdPlantilla.css) throw new Error('Falta la plantilla de impresión. Abre la app IMD y vuelve a guardar el acta.');
+            const m = imdIndice.find(x => x.id === id) || {};
+            const html = String(hoja.html).split('{{LOGO}}').join(imdPlantilla.logo || '');
+            const titulo = 'IMD ' + imdFechaTxt(imdFechaIso(m)) + (m.guia ? ' · Guía ' + m.guia : '');
+            const doc = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>' + imdEsc(titulo) + '</title>' +
+                '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">' +
+                '<style>' + imdPlantilla.css + '</style>' +
+                '<style>html,body{height:auto!important;overflow:auto!important;display:block!important;background:#fff!important;margin:0!important}.print-sheet{display:block!important;width:auto!important}.sheet,.evidence-print-sheet{margin:12px auto!important}' +
+                '.imd-bar{position:sticky;top:0;z-index:99999;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:#1f2937;color:#fff;font:600 13px Inter,sans-serif}' +
+                '.imd-bar button{border:0;border-radius:8px;padding:8px 16px;font:700 13px Inter,sans-serif;cursor:pointer}@media print{.imd-bar{display:none!important}.sheet,.evidence-print-sheet{margin:0!important}}</style></head><body>' +
+                '<div class="imd-bar"><span>' + imdEsc(titulo) + '</span><span><button style="background:#f97316;color:#fff" onclick="window.print()">🖨️ Imprimir</button> <button style="background:#374151;color:#fff" onclick="window.close()">✕ Cerrar</button></span></div>' +
+                '<div class="print-sheet" id="printArea">' + html + '</div></body></html>';
+            w.document.open(); w.document.write(doc); w.document.close();
+        } catch (e) {
+            w.document.body.innerHTML = '<p style="font:14px sans-serif;padding:20px;color:#b2453f">No se pudo abrir el acta: ' + imdEsc(e.message || e) + '</p>';
+        }
+    }
+    // Clave para eliminar un acta del archivo de IMD: la misma para cualquier usuario, sin importar quién esté conectado
+    const IMD_CLAVE_ELIMINAR = "@lepus2211";
+    function imdClaveValida(pass) { return pass === IMD_CLAVE_ELIMINAR; }
+    function imdPedirClave() {
+        return new Promise(resolve => {
+            const ov = document.createElement('div');
+            ov.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+            ov.innerHTML = `<div style="background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-radius:14px;padding:18px;width:100%;max-width:340px;box-shadow:0 20px 40px rgba(0,0,0,.3)">
+                <div style="font-weight:700;font-size:15px;margin-bottom:4px">Confirmar eliminación</div>
+                <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px">Escribe la clave para eliminar el acta.</div>
+                <input type="password" id="imdClaveInp" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text-main);font-size:14px">
+                <div id="imdClaveErr" style="color:#b2453f;font-size:12px;margin-top:6px;display:none">Contraseña incorrecta.</div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+                    <button type="button" id="imdClaveNo" style="border:1px solid var(--border);background:var(--card-bg);color:var(--text-main);border-radius:8px;padding:7px 14px;font-weight:600;cursor:pointer">Cancelar</button>
+                    <button type="button" id="imdClaveOk" style="border:0;background:#b2453f;color:#fff;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer">Eliminar</button>
+                </div></div>`;
+            document.body.appendChild(ov);
+            const inp = ov.querySelector('#imdClaveInp'), err = ov.querySelector('#imdClaveErr');
+            const cerrar = ok => { ov.remove(); resolve(ok); };
+            const probar = () => {
+                if (imdClaveValida(inp.value.trim())) cerrar(true);
+                else { err.style.display = 'block'; inp.value = ''; inp.focus(); }
+            };
+            ov.querySelector('#imdClaveNo').onclick = () => cerrar(false);
+            ov.querySelector('#imdClaveOk').onclick = probar;
+            inp.addEventListener('keydown', e => { if (e.key === 'Enter') probar(); else if (e.key === 'Escape') cerrar(false); });
+            setTimeout(() => inp.focus(), 50);
+        });
+    }
+    async function imdEliminar(id) {
+        const m = imdIndice.find(x => x.id === id) || {};
+        if (!confirm('¿Eliminar esta acta del archivo de IMD?' + (m.guia ? '\nGuía: ' + m.guia : '') + '\nNo se puede deshacer.')) return;
+        if (!(await imdPedirClave())) return;
+        const up = {}; up['indice/' + id] = null; up['hojas/' + id] = null;
+        rtdb.ref(IMD_RAIZ).update(up).then(() => {
+            imdIndice = imdIndice.filter(x => x.id !== id);
+            renderizarImd();
+        }).catch(e => alert('No se pudo eliminar: ' + (e.code || e.message)));
     }
 
     function descargarCuadre() {
         if (!cuadreFilas.length) { alert('No hay folios para descargar con estos filtros.'); return; }
         const datos = cuadreFilas.map(x => ({
-            'Folio': x.folio, 'Día': x.dia, 'Ruta': x.ruta, 'Sec.': x.sec,
+            'Folio': x.folio, 'Estado': CUADRE_ESTADOS[x.estado], 'Día': x.dia, 'Ruta': x.ruta, 'Sec.': x.sec,
             'Etiquetado': x.etq ? 'SÍ' : 'NO', 'Etiquetado (hora)': x.etq ? (x.etq.hora || '') : '', 'Etiquetado (usuario)': x.etq ? (x.etq.usuario || '') : '',
             'Escaneado en ruta': x.rut.length ? 'SÍ' : 'NO', 'Escaneo ruta (hora)': x.rut.length ? (x.rut[0].hora || '') : '', 'Escaneo ruta (usuario)': x.rut.length ? (x.rut[0].usuario || '') : '', 'Escaneo ruta (ruta)': x.rut.length ? cuadreRutaDe(x.rut[0]) : '', 'Escaneo ruta (zona)': x.rut.length ? (x.rut[0].zona || '') : '', 'Cantidad de escaneos de ruta': x.rut.length,
             'Último inventario': x.inv ? (x.inv.hora || '') : '', 'Inventario (usuario)': x.inv ? (x.inv.usuario || '') : '', 'Inventario (ubicación)': x.inv ? (x.inv.ubic || '') : '', 'Producto': x.prod || ''
@@ -14382,6 +14728,7 @@
         }
         document.getElementById('inpBusquedaCuadre').value = '';
         document.querySelectorAll('#modalCuadre .cuadre-cf').forEach(i => i.value = '');
+        cuadreResumenSel = '';
         document.getElementById('modalCuadre').style.display = 'flex';
         poblarFiltrosCuadre();
         window.__cuadreAlCambiar = () => { const m = document.getElementById('modalCuadre'); if (m && m.style.display === 'flex') renderizarCuadre(); };
@@ -23992,7 +24339,7 @@
         btnVerBaseRutaAdminDesk:'camion', btnVistaGlobalDesk:'globo', btnUsuariosOnlineDesk:'usuarios',
         btnConsultarAdminDesk:'buscar', btnTrazabilidadDesk:'ruta', btnLiberarZonasDesk:'candado',
         btnLiquidacionDesk:'billete',
-        btnCruceILDesk:'cruce', btnNoDespachadoDesk:'notas', btnCargosManualesDesk:'descarga', btnVistaReprosDesk:'sync', btnVistaSenderDesk:'sender', btnVistaCDVESDesk:'camion', btnCuadreDesk:'tracking',
+        btnCruceILDesk:'cruce', btnNoDespachadoDesk:'notas', btnCargosManualesDesk:'descarga', btnVistaReprosDesk:'sync', btnVistaSenderDesk:'sender', btnVistaCDVESDesk:'camion', btnCuadreDesk:'tracking', btnConsultaImdDesk:'carpeta',
         btnConfigImpresoraDesk:'impresora', btnEtiquetasLibresDesk:'qr', btnAdminPanelDesk:'ajustes',
         btnGrupoPanelesDesk:'barras', btnDashboardInicioMenuDesk:'tablero', btnVerDetalleHoraMenuDesk:'reloj',
         btnProductividadPausasMenuDesk:'actividad', btnDashboardGeneralMenuDesk:'capas',

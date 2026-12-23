@@ -11734,11 +11734,13 @@
     function abrirEdicionMasiva() {
         if (!puedeBorrarHistorial()) return alert('Solo usuarios con permiso pueden editar el historial.');
         const vivas = new Set(scans.map(x => x.key));
-        const claves = Array.from(seleccionConsultaSet).filter(k => vivas.has(k));
-        if (!claves.length) return alert('Selecciona al menos un registro.');
+        let claves = Array.from(seleccionConsultaSet).filter(k => vivas.has(k));
+        const porFiltro = !claves.length;   // sin casillas marcadas: se cambia todo lo filtrado
+        if (porFiltro) claves = hcListaVisible.map(x => x.key).filter(k => k && vivas.has(k));
+        if (!claves.length) return alert('No hay registros para cambiar.');
         edModo = 'masivo'; edClaves = claves;
         EL_ED('edTitulo').textContent = '✏️ EDICIÓN MASIVA';
-        EL_ED('edResumen').innerHTML = '<b>' + claves.length + '</b> registro(s) seleccionado(s)';
+        EL_ED('edResumen').innerHTML = '<b>' + claves.length + '</b> registro(s) ' + (porFiltro ? 'filtrado(s): ' + escConsulta(hcDescribirFiltro()) : 'seleccionado(s)');
         EL_ED('edNota').textContent = 'Solo se cambian los campos con la casilla marcada (se marca sola al escribir o elegir). En Fila, marcar la casilla y dejarla vacía quita la fila.';
         edConfigurarCasillas(true);
         EL_ED('edUbic').value = ''; EL_ED('edZona').value = ''; EL_ED('edFila').value = '';
@@ -11790,7 +11792,8 @@
         }
 
         const resumen = Object.keys(cambios).map(k => k + ' → ' + (cambios[k] === null ? '(vacío)' : (cambios[k] === '' ? '(vacío)' : cambios[k]))).join('\n');
-        if (edModo === 'masivo' && !confirm('¿Aplicar estos cambios a ' + claves.length + ' registro(s)?\n\n' + resumen)) return;
+        const aviso = claves.length === scans.length ? '⚠️ Vas a cambiar TODO el historial.\n\n' : '';
+        if (edModo === 'masivo' && !confirm(aviso + '¿Aplicar estos cambios a ' + claves.length + ' registro(s)?\n\n' + resumen)) return;
 
         const marca = { editadoPor: usuarioActivo, editadoHora: obtenerFechaYHoraActual() };
         const multi = {};
@@ -11838,9 +11841,19 @@
         }
         const btnEd = document.getElementById('hcBtnEditarSel');
         if (btnEd) {
-            btnEd.style.display = n > 0 ? 'block' : 'none';
-            btnEd.textContent = `✏️ EDITAR SELECCIONADOS (${n})`;
+            const marcados = seleccionConsultaSet.size;
+            const total = marcados || visibles.length;
+            btnEd.style.display = total > 0 ? 'block' : 'none';
+            btnEd.textContent = `✏️ CAMBIAR UBICACIÓN / ZONA / CATEGORÍA (${total} ${marcados ? 'seleccionados' : 'filtrados'})`;
         }
+    }
+    function hcDescribirFiltro() {
+        const partes = [];
+        const chip = document.querySelector('#hcChipsHist .hc-chip.on');
+        if (chip && filtroHistorialActivo !== 'todos') partes.push(chip.textContent.trim());
+        const q = (document.getElementById('inpBuscarHistorialEsc')?.value || '').trim();
+        if (q) partes.push('búsqueda "' + q + '"');
+        return partes.join(' + ') || 'sin filtro';
     }
     function hcSeleccionarTodos(marcar) {
         hcListaVisible.forEach(x => { if (!x.key) return; if (marcar) seleccionConsultaSet.add(x.key); else seleccionConsultaSet.delete(x.key); });

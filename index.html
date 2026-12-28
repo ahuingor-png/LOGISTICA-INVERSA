@@ -3025,6 +3025,29 @@
     #ndReglas input, #ndComp input { font-size: 16px !important; }
 }
 </style>
+<style>
+  .hb-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+  #hcBarraSel,.hb-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .hb-barra{margin-left:auto}
+  .hb-toolbar .hb-btn{box-sizing:border-box;height:34px;line-height:32px;padding:0 12px!important;margin:0;font-size:12.5px!important;font-weight:600;text-transform:none;white-space:nowrap;text-align:center;border-radius:6px;border:1px solid var(--border);background:var(--card,transparent);color:var(--text-main);cursor:pointer}
+  .hb-btn svg{width:15px;height:15px;margin-right:6px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .hb-toolbar .hb-btn:hover{background:rgba(127,127,127,.12)}
+  .hb-toolbar .hb-pri,.hb-toolbar .hb-pri:hover{background:#1f4e79;border-color:#1f4e79;color:#fff}
+  .hb-toolbar .hb-pri:hover{filter:brightness(1.12)}
+  .hb-toolbar .hb-dng{color:var(--danger)}
+  .hb-barra .hb-dng{border-color:transparent;background:transparent}
+  .hb-sep{width:1px;height:20px;background:var(--border)}
+  .hb-check{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 4px;font-size:12.5px;font-weight:600;color:var(--text-main);white-space:nowrap;cursor:pointer}
+  .hb-check input{width:15px;height:15px;margin:0;accent-color:#1f4e79}
+  .hb-toolbar .hb-acc{color:#1f4e79}
+  [data-theme="dark"] .hb-toolbar .hb-acc{color:#93c5fd}
+  @media (max-width:640px){
+    #hcBarraSel,.hb-barra{width:100%;margin:0}
+    .hb-barra .hb-btn{flex:1 1 40%}
+    .hb-sep{display:none}
+  }
+  .hr-row,.hr-consulta .hr-row{cursor:default!important}
+</style>
 </head>
 <body>
 
@@ -3450,13 +3473,6 @@
             <button class="btn-header" id="btnRespaldosNubeMenu" style="display:none;" onclick="abrirModalRespaldosNube();">☁️ Respaldos en la Nube</button>
             <button class="btn-header btn-admin-panel" id="btnAdminPanel" onclick="abrirModalAdmin();">⚙️ Panel de Control</button>
             <div class="custom-filter-wrapper">
-                <button class="btn-header btn-db-view" id="btnGrupoPanelesMovil" onclick="toggleDateDropdown('menuPanelesMovil', event)">📊 Paneles ▾</button>
-                <div class="custom-filter-menu" id="menuPanelesMovil">
-                    <button class="btn-header btn-db-view" id="btnDashboardInicioMenu" onclick="abrirModalDashboardInicio();">♻️ Dashboard de Inicio</button>
-                    <button class="btn-header btn-db-view" id="btnVerDetalleHoraMenu" onclick="abrirModalEscaneosPorHora();">🕐 Ver detalle por hora</button>
-                    <button class="btn-header btn-db-view" id="btnProductividadPausasMenu" onclick="abrirModalProductividadPausas();">⏱️ Productividad y pausas</button>
-                    <button class="btn-header btn-db-view" id="btnDashboardGeneralMenu" onclick="abrirModalDashboardGeneral();" style="display:none;">🗂️ Dashboard General</button>
-                </div>
             </div>
 
             <div class="custom-filter-wrapper">
@@ -3638,7 +3654,6 @@
             <button class="btn-header" id="btnCuadreDesk" onclick="abrirModalCuadre();" style="display:flex; padding: 8px 12px; font-size: 12px;">📑 Tracking</button>
             <button class="btn-header" id="btnConsultaImdDesk" onclick="abrirModalImd();" style="display:flex; padding: 8px 12px; font-size: 12px;">🗂️ Consulta de IMD</button>
             <button class="btn-header" id="btnLiberarZonasDesk" onclick="abrirModalLiberarZonasCS();" style="display:none; padding: 8px 12px; font-size: 12px;">🔓 Liberar Zonas (PL)</button>
-            <button class="btn-header" id="btnLiquidacionDesk" onclick="abrirModalLiquidacionLQ();" style="display:none; padding: 8px 12px; font-size: 12px;">💸 Liquidación</button>
             <button class="btn-header" id="btnCruceILDesk" onclick="abrirModalCruceIL();" style="display:flex; padding: 8px 12px; font-size: 12px;">🔀 Cruce de Datos IL</button>
             <button class="btn-header" id="btnNoDespachadoDesk" onclick="abrirModalNoDespachado();" style="display:flex; padding: 8px 12px; font-size: 12px;">📋 Observaciones en ruta</button>
             <button class="btn-header" id="btnCargosManualesDesk" onclick="abrirModalCargosManuales();" style="display:flex; padding: 8px 12px; font-size: 12px;" title="Abrir panel de Cargos Manuales">📥 Cargos Manuales</button>
@@ -3654,13 +3669,6 @@
             <div class="admin-group-label" role="button" tabindex="0" onclick="toggleSeccionAdmin(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSeccionAdmin(this);}"><span>Paneles</span><span class="admin-chev">▸</span></div>
             <div class="admin-seccion-body">
             <button class="btn-header btn-admin-panel" id="btnAdminPanelDesk" onclick="abrirModalAdmin();" style="display:flex; padding: 8px 12px; font-size: 12px;">⚙️ Panel de Control</button>
-            <button class="btn-header btn-db-view" id="btnGrupoPanelesDesk" onclick="toggleGrupoAdmin('grupoPanelesDesk', this)" style="display:flex; padding: 8px 12px; font-size: 12px; justify-content: space-between; align-items:center;">📊 Paneles y Reportes <span class="flecha-grupo">▾</span></button>
-            <div id="grupoPanelesDesk" class="admin-grupo-desplegable">
-                <button class="btn-header btn-db-view" id="btnDashboardInicioMenuDesk" onclick="abrirModalDashboardInicio();" style="display:flex; padding: 8px 12px; font-size: 12px;">♻️ Dashboard de Inicio</button>
-                <button class="btn-header btn-db-view" id="btnVerDetalleHoraMenuDesk" onclick="abrirModalEscaneosPorHora();" style="display:flex; padding: 8px 12px; font-size: 12px;">🕐 Ver detalle por hora</button>
-                <button class="btn-header btn-db-view" id="btnProductividadPausasMenuDesk" onclick="abrirModalProductividadPausas();" style="display:flex; padding: 8px 12px; font-size: 12px;">⏱️ Productividad y pausas</button>
-                <button class="btn-header btn-db-view" id="btnDashboardGeneralMenuDesk" onclick="abrirModalDashboardGeneral();" style="display:none; padding: 8px 12px; font-size: 12px; background:#111827; color:#fff;">🗂️ Dashboard General</button>
-            </div>
 
             </div>
             <div class="admin-group-label" role="button" tabindex="0" onclick="toggleSeccionAdmin(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSeccionAdmin(this);}"><span>Administración de datos</span><span class="admin-chev">▸</span></div>
@@ -5753,16 +5761,6 @@
         <div id="gpoListaCargas"></div>
     </div>
 </div>
-<div id="modalGpoDetalle" class="modal gpo-ov" onclick="if(event.target===this) gpoCerrarDetalle()">
-    <div class="gpo-box">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h4 id="gpoDetTitulo">Detalle TMS</h4>
-            <button onclick="gpoCerrarDetalle()" class="gpo-btn" style="padding:4px 10px;">&times;</button>
-        </div>
-        <div id="gpoDetCuerpo"></div>
-    </div>
-</div>
-
 <div id="modalRegistros" class="modal">
     <div class="modal-content">
         <div class="table-header">
@@ -5782,19 +5780,22 @@
                     <button type="button" class="hc-chip" data-f="liq" onclick="setFiltroHistorial('liq')">💸 Liquidación</button>
                 </div>
             </div>
-            <div style="display: flex; gap: 6px; margin-top:4px;">
-                <button class="btn-header" style="background:var(--success); color:white; flex:1; justify-content:center; display:inline-block;" onclick="abrirModalExportarExcel()">📥 Descargar Excel</button>
-                <button class="btn-header" id="btnCargarGpoHist" style="background:rgba(14,165,233,0.12); color:#0284c7; display:inline-block;" onclick="gpoAbrirCarga()">📥 Cargar TMS</button>
-                <button class="btn-header" id="btnLimpiarHistorial" style="background:rgba(239,68,68,0.1); color:var(--danger); display: inline-block;" onclick="abrirModalLimpiarTodo()">Limpiar Todo</button>
-                <button class="btn-header" id="btnConsultarEspacioRapido" style="display:none; background:rgba(0,0,0,0.05);" onclick="consultarEspacioNubeRapido()">🔍 Espacio</button>
-            </div>
-            <div id="hcBarraSel" style="display:none; align-items:center; gap:8px; margin-top:6px;">
-                <label style="display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:var(--text-main); background:var(--bg); padding:7px 10px; border-radius:6px; border:1px solid var(--border); cursor:pointer; white-space:nowrap;">
-                    <input type="checkbox" id="hcChkTodos" onchange="hcSeleccionarTodos(this.checked)" style="width:14px; height:14px;">
-                    <span>Seleccionar todos los visibles</span>
-                </label>
-                <button id="hcBtnEditarSel" onclick="abrirEdicionMasiva()" style="display:none; flex:1; background:rgba(14,165,233,0.13); border:1px solid #0ea5e9; color:#0284c7; padding:8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">✏️ EDITAR SELECCIONADOS (0)</button>
-                <button id="hcBtnEliminarSel" onclick="hcEliminarSeleccionados()" style="display:none; flex:1; background:rgba(239,68,68,0.15); border:1px solid var(--danger); color:var(--danger); padding:8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🗑️ ELIMINAR SELECCIONADOS (0)</button>
+            <div class="hb-toolbar">
+                <div id="hcBarraSel" style="display:none;">
+                    <label class="hb-check">
+                        <input type="checkbox" id="hcChkTodos" onchange="hcSeleccionarTodos(this.checked)">
+                        <span>Seleccionar todo</span>
+                    </label>
+                    <button id="hcBtnEditarSel" class="hb-btn hb-acc" onclick="abrirEdicionMasiva()" title="Cambiar ubicación, zona o categoría" style="display:none;">Editar seleccionados (0)</button>
+                    <button id="hcBtnEliminarSel" class="hb-btn hb-dng" onclick="hcEliminarSeleccionados()" style="display:none;">Eliminar seleccionados (0)</button>
+                </div>
+                <div class="hb-barra">
+                    <button class="btn-header hb-btn" id="btnCargarGpoHist" style="display:inline-block;" onclick="gpoAbrirCarga()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 21h16"/></svg>Cargar TMS</button>
+                    <button class="btn-header hb-btn" id="btnConsultarEspacioRapido" style="display:none;" onclick="consultarEspacioNubeRapido()">Ver espacio</button>
+                    <button class="btn-header hb-btn hb-pri" style="display:inline-block;" onclick="abrirModalExportarExcel()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Descargar Excel</button>
+                    <span class="hb-sep"></span>
+                    <button class="btn-header hb-btn hb-dng" id="btnLimpiarHistorial" style="display:inline-block;" onclick="abrirModalLimpiarTodo()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7"/></svg>Limpiar todo</button>
+                </div>
             </div>
         </div>
         <div class="history-list hc-lista" id="contenedorTarjetas"></div>
@@ -11837,14 +11838,14 @@
         const btn = document.getElementById('hcBtnEliminarSel');
         if (btn) {
             btn.style.display = n > 0 ? 'block' : 'none';
-            btn.textContent = `🗑️ ELIMINAR SELECCIONADOS (${n})`;
+            btn.textContent = `Eliminar seleccionados (${n})`;
         }
         const btnEd = document.getElementById('hcBtnEditarSel');
         if (btnEd) {
             const marcados = seleccionConsultaSet.size;
             const total = marcados || visibles.length;
             btnEd.style.display = total > 0 ? 'block' : 'none';
-            btnEd.textContent = `✏️ CAMBIAR UBICACIÓN / ZONA / CATEGORÍA (${total} ${marcados ? 'seleccionados' : 'filtrados'})`;
+            btnEd.textContent = `Editar en bloque (${total} ${marcados ? 'seleccionados' : 'filtrados'})`;
         }
     }
     function hcDescribirFiltro() {
@@ -14689,33 +14690,6 @@
             + cel('hr-gv', gpoValorFmt(d.v));
     }
 
-    // ----- detalle al presionar una fila -----
-    function gpoClickFila(ev, row) {
-        if (ev.target.closest('button, input, a, select, .hr-acc, .hr-chk')) return;
-        gpoAbrirDetalle(row.getAttribute('data-g'));
-    }
-    function gpoAbrirDetalle(guia) {
-        const e = escConsulta;
-        const d = gpoDe({ guia });
-        let s = (scans || []).find(x => String(x.guia) === String(guia));
-        if (!s && typeof registrosFiltradosConsultaGlobal !== 'undefined') s = registrosFiltradosConsultaGlobal.find(x => String(x.guia) === String(guia));
-        document.getElementById('gpoDetTitulo').textContent = 'Guía ' + guia;
-        let h = '';
-        if (d) {
-            h += `<dl class="gpo-grid"><dt>Rastreo TMS</dt><dd>${e(d.r || guia)}</dd><dt>Estado TMS</dt><dd>${e(d.e || '—')}</dd><dt>Seller</dt><dd>${e(d.s || '—')}</dd><dt>Valor declarado</dt><dd>${e(gpoValorFmt(d.v) || '—')}</dd></dl>`;
-            h += `<table class="gpo-tbl"><thead><tr><th>SKU</th><th>Nombre del producto</th></tr></thead><tbody>${(d.it || []).map(x => `<tr><td>${e(x[0])}</td><td>${e(x[1])}</td></tr>`).join('') || '<tr><td colspan="2">—</td></tr>'}</tbody></table>`;
-            h += `<div class="gpo-sub" style="margin-top:8px;">${gpoMatch[gpoKey(guia)] ? '✔ Coincidencia conservada.' : 'Dato de una carga vigente (se conservará al eliminar la carga si la guía sigue en el historial).'}</div>`;
-        } else {
-            h += `<div class="gpo-sin">Esta guía no tiene coincidencia en los Excel TMS/GPO cargados.</div>`;
-        }
-        if (s) {
-            h += `<div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:var(--text-muted); margin-top:10px;">Escaneo</div><dl class="gpo-grid"><dt>Ruta / Día</dt><dd>${e(s.ruta || '—')} / ${e(s.dia || '—')}</dd><dt>Ubicación / Zona</dt><dd>${e(s.ubic || '—')} / ${e(s.zona || '—')}</dd><dt>Categoría</dt><dd>${e(s.cat || '—')}</dd><dt>Fecha / Usuario</dt><dd>${e(s.hora || '—')} · ${e(s.usuario || '—')}</dd></dl>`;
-        }
-        document.getElementById('gpoDetCuerpo').innerHTML = h;
-        document.getElementById('modalGpoDetalle').style.display = 'flex';
-    }
-    function gpoCerrarDetalle() { document.getElementById('modalGpoDetalle').style.display = 'none'; }
-
     // ----- sincronización con la nube -----
     function gpoRefrescarVistas() {
         try { actualizarListaTarjetas(); } catch (e) {}
@@ -14974,7 +14948,7 @@
                 const e = escConsulta;
                 const celdaC = (cls, et, v) => `<div class="hr-c hr-d ${cls} ${vac(v) ? 'vacio' : ''}" title="${vac(v) ? '' : e(v)}"><span class="hr-lbl">${et}</span>${vac(v) ? '—' : e(v)}</div>`;
                 return `
-                <div class="hr-row ${claseForzado}" data-g="${escConsulta(s.guia)}" onclick="gpoClickFila(event,this)">
+                <div class="hr-row ${claseForzado}" data-g="${escConsulta(s.guia)}">
                     <div class="hr-c hr-chk ${checkboxSeleccion ? 'on' : ''}">${checkboxSeleccion}</div>
                     <div class="hr-c hr-guia hr-guia2"><span class="hr-folio">${e(s.guia)}</span><span class="hr-orig" title="${e(origTxt)}"><i class="${dotCls}"></i>${e(origTxt)}</span></div>
                     <div class="hr-c hr-d hr-modc"><span class="hr-lbl">Módulo</span><span class="hr-tag t-mod ${claseModuloConsulta(moduloFila)}" title="Módulo de origen">${e(moduloFila)}</span>${tagLiq}</div>
@@ -14992,7 +14966,7 @@
             }
 
             return `
-                <div class="hr-row ${claseForzado}" data-g="${escConsulta(s.guia)}" onclick="gpoClickFila(event,this)">
+                <div class="hr-row ${claseForzado}" data-g="${escConsulta(s.guia)}">
                     <div class="hr-c hr-chk ${checkboxSeleccion ? 'on' : ''}">${checkboxSeleccion}</div>
                     <div class="hr-c hr-guia ${esConsulta ? 'wrapt' : ''}"><span class="hr-folio">${s.guia}</span>${tagOrigen}${tagModulo}${tagLiq}</div>
                     <div class="hr-c hr-sec num"><span class="hr-lbl" style="display:none"></span>${s.sec || "S/S"}</div>

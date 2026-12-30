@@ -3054,6 +3054,19 @@
   }
   .hr-row,.hr-consulta .hr-row{cursor:default!important}
 </style>
+<style>
+        /* Lista de avance por ruta en celular: dos líneas, sin desbordarse */
+        @media (max-width: 600px) {
+            .av-ruta-fila { grid-template-columns: minmax(0,1fr) 40px 44px auto !important; column-gap: 6px !important; row-gap: 5px !important; }
+            .av-ruta-fila > :nth-child(1) { grid-area: 1 / 1; }
+            .av-ruta-fila > :nth-child(2) { grid-area: 2 / 1 / 3 / 4; align-self: center; }
+            .av-ruta-fila > :nth-child(3) { grid-area: 1 / 2; }
+            .av-ruta-fila > :nth-child(4) { grid-area: 1 / 3; }
+            .av-ruta-fila > :nth-child(5) { grid-area: 2 / 4; white-space: nowrap; }
+            .av-ruta-fila > :nth-child(6) { grid-area: 1 / 4; min-width: 62px; white-space: nowrap; }
+            .av-ruta-fila > :nth-child(n+7) { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; }
+        }
+    </style>
 </head>
 <body>
 
@@ -22491,7 +22504,7 @@
                     // 0% = sin iniciar (gris); no se pinta rojo para no alarmar con todo en cero
                     const color = d.pct >= 100 ? '#16a34a' : (d.pct >= 50 ? '#b9852f' : (d.pct > 0 ? '#b2453f' : '#94a3b8'));
                     return `
-                    <div title="${d.desp ? ndEsc('Despachada: ' + d.desp.hora + ' · ' + d.desp.por + ' · ' + (d.desp.obs || 'Sin observación')) + '&#10;' : ''}Escaneado ${d.escaneado} de ${d.programado}${d.comentadas.length ? '&#10;' + d.comentadas.slice(0, 12).map(c => ndEsc(c.guia + ': ' + c.com + (c.por ? ' — ' + c.por : ''))).join('&#10;') : ''}" style="display:grid; grid-template-columns:minmax(90px,150px) 1fr 40px 52px 52px 105px; gap:8px; align-items:center; padding:6px 10px; background:${d.desp ? 'rgba(22,163,74,.10)' : 'var(--card-bg)'}; border:1px solid ${d.desp ? '#16a34a' : 'var(--border)'}; border-radius:8px; font-size:12px;">
+                    <div title="${d.desp ? ndEsc('Despachada: ' + d.desp.hora + ' · ' + d.desp.por + ' · ' + (d.desp.obs || 'Sin observación')) + '&#10;' : ''}Escaneado ${d.escaneado} de ${d.programado}${d.comentadas.length ? '&#10;' + d.comentadas.slice(0, 12).map(c => ndEsc(c.guia + ': ' + c.com + (c.por ? ' — ' + c.por : ''))).join('&#10;') : ''}" class="av-ruta-fila" style="display:grid; grid-template-columns:minmax(90px,150px) 1fr 40px 52px 52px 105px; gap:8px; align-items:center; padding:6px 10px; background:${d.desp ? 'rgba(22,163,74,.10)' : 'var(--card-bg)'}; border:1px solid ${d.desp ? '#16a34a' : 'var(--border)'}; border-radius:8px; font-size:12px;">
                         <span style="font-weight:800; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🚚 ${d.ruta} <span style="font-weight:600; color:var(--text-muted); font-size:11px;">· ${d.dia}</span></span>
                         <div style="height:6px; background:var(--bg); border-radius:4px; overflow:hidden; display:flex;"><div style="height:100%; width:${d.pctEsc}%; background:${color};"></div><div style="height:100%; width:${Math.max(0, d.pct - d.pctEsc)}%; background:#e8c27a;"></div></div>
                         <span style="font-weight:900; color:${color}; text-align:right;">${pctTxt}%</span>

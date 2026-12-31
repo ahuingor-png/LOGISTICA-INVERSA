@@ -3910,7 +3910,9 @@
                 <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                     <button onclick="document.getElementById('ndFile').click()" style="background:var(--primary); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">⬆ Subir Excel</button>
                     <span style="font-size:10px; font-weight:700; color:var(--text-muted);">o arrastra el archivo / pega con Ctrl+V</span>
-                    <button onclick="ndExportar()" style="background:var(--success); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">⬇ Exportar filtrado</button>
+                    <button onclick="ndDescargarImagen()" style="background:#3d5a80; color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🖼 Descargar imagen</button>
+                    <button id="ndBtnVista" onclick="ndToggleVista()" style="background:#0b2042; color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📊 Métricas y dashboard</button>
+                    <button onclick="ndExportar()" style="background:var(--success); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">⬇ Excel</button>
                     <button onclick="document.getElementById('ndFileTMSRas').click()" title="Archivo TMS 1: cruza con la columna NUM_RASTREO y llena TMS Guía (con ESTADO_TMS)" style="background:var(--warning); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">⬆ TMS por NUM_RASTREO</button><button onclick="document.getElementById('ndFileTMSGuia').click()" title="Archivo TMS 2: cruza con la columna Guía TMS y llena TMS OC (con ESTADO_TMS)" style="background:var(--warning); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">⬆ TMS por Guía TMS</button>
                     <button onclick="ndTogglePanelCargas()" style="background:var(--bg); border:1px solid var(--border); color:var(--text-main); padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🗂 Cargas</button>
                     <button onclick="ndCompletarNube()" title="Se ejecuta solo al abrir y al subir un Excel. Vuelve a llenar Secuencia, Ruta, Pasillo, Ubicaciones y Bultos vacíos desde Cruce de Datos IL" style="background:var(--bg); border:1px solid var(--border); color:var(--text-main); padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🔗 Actualizar desde Cruce IL</button>
@@ -17118,7 +17120,6 @@
                 const activo = Array.isArray(ND.filtros[c.key]);
                 return '<th style="position:sticky; top:0; z-index:3; background:var(--border); color:var(--text-main); border:' + borde + '; padding:5px 6px; font-size:10px; text-align:left; text-transform:uppercase; letter-spacing:.3px; overflow:hidden;">' +
                     '<div style="display:flex; align-items:center; gap:4px;"><span title="' + ndEsc(c.label) + '" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + ndEsc(c.label) + '</span>' +
-                    (ND_COLS_EDIT.includes(c.n) ? '<button onclick="event.stopPropagation(); ndAbrirEditor(\'' + c.n + '\')" title="Editar esta columna (masivo o fila por fila) en las filas filtradas" style="flex:none; border:1px solid var(--primary); background:var(--primary); color:#fff; height:20px; border-radius:4px; font-size:10px; cursor:pointer; padding:0 5px;">✏</button>' : '') +
                     (c.n === 'numrastreo' || c.n === 'guiatms' ? '<button onclick="ndCopiarColumna(' + i + ')" title="Copiar esta columna con una coma al final de cada valor (una fila por línea)" style="flex:none; border:1px solid var(--border); background:var(--card-bg); color:var(--text-main); height:20px; border-radius:4px; font-size:10px; cursor:pointer; padding:0 4px;">📋</button>' : '') + '<button onclick="ndAbrirFiltro(event,' + i + ')" title="Filtrar" style="flex:none; border:1px solid ' + (activo ? 'var(--primary)' : 'var(--border)') + '; background:' + (activo ? 'var(--primary)' : 'var(--card-bg)') + '; color:' + (activo ? '#fff' : 'var(--text-main)') + '; width:20px; height:20px; border-radius:4px; font-size:9px; cursor:pointer; padding:0;">' + (activo ? '⧩' : '▼') + '</button>' +
                     '<button onclick="ndOcultarCol(' + i + ')" title="Ocultar esta columna" style="flex:none; border:1px solid var(--border); background:var(--card-bg); color:var(--text-muted); width:20px; height:20px; border-radius:4px; font-size:9px; cursor:pointer; padding:0;">✕</button></div>' +
                     '<span onmousedown="ndIniciarResize(event,' + i + ')" style="position:absolute; top:0; right:0; bottom:0; width:6px; cursor:col-resize;"></span></th>';
@@ -17545,7 +17546,7 @@
         const t = document.getElementById('ndTablaWrap'), s = document.getElementById('ndStatsWrap'), b = document.getElementById('ndBtnVista');
         if (t) t.style.display = st ? 'none' : '';
         if (s) s.style.display = st ? 'block' : 'none';
-        if (b) b.textContent = st ? '📋 Ver tabla' : '📊 Estadísticas';
+        if (b) b.textContent = st ? '📋 Ver tabla' : '📊 Métricas y dashboard';
         if (!st) ndDestruirCharts();
     }
     function ndDestruirCharts() { Object.values(ND.charts).forEach(c => { try { c.destroy(); } catch (e) {} }); ND.charts = {}; }
@@ -17585,19 +17586,172 @@
         '⚠️': '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>'
     };
 
+    // Cuadros como la tabla dinámica de Excel: despachado por flujo y no despachado por responsable y motivo
+    function ndCruceResumen(filas) {
+        const cE = ndColPorNombre('estadodecarga');
+        if (!cE) return { html: '', flujo: null };
+        const txt = (f, c) => (c ? ndVal(f, c.key).trim() : '') || '(sin dato)';
+        const estado = f => ndNorm(ndVal(f, cE.key));
+        const desp = filas.filter(f => estado(f).startsWith('despach'));
+        const pend = filas.filter(f => estado(f).startsWith('nodespach'));
+        const td = 'padding:3px 8px; border-bottom:1px solid var(--border);';
+        const num = td + ' text-align:right; font-variant-numeric:tabular-nums;';
+        const tablas = [];
+        const limpio = v => String(v).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+        const tabla = (titulo, cab, filasT, total) => {
+            tablas.push({ titulo, cab, filas: filasT.map(r => r.map(limpio)).concat([['Total general'].concat(Array(cab.length - 2).fill(''), ndFmt(total))]) });
+            const fila = (celdas, est) => '<tr style="' + est + '">' + celdas.map((v, i) => '<td style="' + (i === celdas.length - 1 ? num : td) + '">' + v + '</td>').join('') + '</tr>';
+            return '<div style="background:var(--card-bg); border:1px solid var(--border); border-radius:8px; padding:10px; overflow:auto; max-height:320px;">' +
+                '<div style="font-size:12px; font-weight:800; color:var(--text-main); margin-bottom:6px;">' + titulo + '</div>' +
+                '<table style="width:100%; border-collapse:collapse; font-size:11px; color:var(--text-main);">' +
+                fila(cab, 'background:#3d5a80; color:#fff; font-weight:800;') +
+                (filasT.length ? filasT.map(r => fila(r, '')).join('') : '<tr><td style="' + td + '" colspan="' + cab.length + '">Sin registros</td></tr>') +
+                fila(['Total general'].concat(Array(cab.length - 2).fill(''), ndFmt(total)), 'font-weight:900;') + '</table></div>';
+        };
+        const agrupar = (lista, cols) => {
+            const m = new Map();
+            lista.forEach(f => { const k = JSON.stringify(cols.map(c => txt(f, c))); m.set(k, (m.get(k) || 0) + 1); });
+            return Array.from(m.entries()).map(e => ({ k: JSON.parse(e[0]), n: e[1] }));
+        };
+        let html = '', flujo = null;
+        const cT = ndColPorNombre('tipodevolucion');
+        if (cT) {
+            const g = agrupar(desp, [cT]).sort((a, b) => b.n - a.n);
+            html += tabla('Despachado por flujo', ['Tipo de devolución', 'Guías'], g.map(x => [ndEsc(x.k[0]), ndFmt(x.n)]), desp.length);
+            if (g.length) flujo = { labels: g.map(x => x.k[0]), claves: g.map(x => x.k[0]), valores: g.map(x => x.n) };
+        }
+        const cols = [ndColumnasActivas().find(c => c.n.startsWith('volverarutear')), ndColPorNombre('responsable'), ndColPorNombre('motivonocarga')];
+        const g = agrupar(pend, cols).sort((a, b) => a.k[0].localeCompare(b.k[0], 'es') || a.k[1].localeCompare(b.k[1], 'es') || b.n - a.n);
+        let v0 = null, v1 = null;
+        const det = g.map(x => {
+            const nuevo0 = x.k[0] !== v0, nuevo1 = nuevo0 || x.k[1] !== v1;
+            v0 = x.k[0]; v1 = x.k[1];
+            return [nuevo0 ? '<b>' + ndEsc(x.k[0]) + '</b>' : '', nuevo1 ? ndEsc(x.k[1]) : '', ndEsc(x.k[2]), ndFmt(x.n)];
+        });
+        html += tabla('No despachado por responsable y motivo', ['Volver a rutear', 'Responsable', 'Motivo no carga', 'Guías'], det, pend.length);
+        return { html, flujo, tablas };
+    }
+
+    // Gráfico de flujo dibujado en un lienzo propio (sirve para la imagen y para el Excel)
+    function ndDibujarFlujo(x, flujo, ox, oy) {
+        const colores = ['#3d5a80', '#3f8862', '#b9852f', '#b2453f', '#6a5acd', '#0f766e', '#64748b'];
+        const total = flujo.valores.reduce((a, b) => a + b, 0) || 1;
+        x.fillStyle = '#1e293b'; x.font = 'bold 15px Arial'; x.fillText('Total devoluciones por flujo (despachados)', ox, oy + 16);
+        let ang = -Math.PI / 2;
+        const cx = ox + 100, cy = oy + 135;
+        flujo.valores.forEach((v, i) => {
+            const fin = ang + v / total * Math.PI * 2;
+            x.beginPath(); x.arc(cx, cy, 95, ang, fin); x.arc(cx, cy, 52, fin, ang, true); x.closePath();
+            x.fillStyle = colores[i % colores.length]; x.fill(); ang = fin;
+        });
+        x.fillStyle = '#1e293b'; x.textAlign = 'center'; x.font = 'bold 22px Arial'; x.fillText(ndFmt(total), cx, cy + 8); x.textAlign = 'left';
+        x.font = '12px Arial';
+        flujo.labels.forEach((l, i) => {
+            const y = oy + 60 + i * 22;
+            x.fillStyle = colores[i % colores.length]; x.fillRect(ox + 215, y - 10, 11, 11);
+            x.fillStyle = '#1e293b'; x.fillText(l + ' · ' + ndFmt(flujo.valores[i]) + ' (' + Math.round(flujo.valores[i] * 100 / total) + '%)', ox + 232, y, 270);
+        });
+    }
+    function ndLienzo(ancho, alto) {
+        const cv = document.createElement('canvas'); cv.width = ancho * 2; cv.height = alto * 2;
+        const x = cv.getContext('2d'); x.scale(2, 2); x.fillStyle = '#fff'; x.fillRect(0, 0, ancho, alto);
+        return { cv, x };
+    }
+    // Imagen del resumen igual a la vista: dos cuadros y la dona con su leyenda
+    function ndLienzoResumen(r) {
+        const filasMax = Math.max(...r.tablas.map(t => t.filas.length));
+        const nLey = r.flujo ? r.flujo.labels.length : 0;
+        const alto = Math.max(300, 90 + filasMax * 23, 90 + nLey * 24);
+        const ancho = 10 + 520 * 2 + (r.flujo ? 520 : 0);
+        const { cv, x } = ndLienzo(ancho, alto);
+        x.fillStyle = '#f8fafc'; x.fillRect(0, 0, ancho, alto);
+        const texto = (t, px, py, fuente, color, max, al) => { x.font = fuente + ' Arial'; x.fillStyle = color || '#1e293b'; x.textAlign = al || 'left'; x.fillText(t, px, py, max); x.textAlign = 'left'; };
+        const tarjeta = (px, w, h) => { x.fillStyle = '#fff'; x.fillRect(px, 10, w, h); x.strokeStyle = '#e2e8f0'; x.strokeRect(px + .5, 10.5, w, h); };
+        r.tablas.forEach((t, k) => {
+            const ox = 10 + k * 520, w = t.cab.length === 2 ? [420, 70] : [110, 130, 200, 50];
+            tarjeta(ox, 510, 58 + t.filas.length * 23);
+            texto(t.titulo, ox + 10, 34, 'bold 14px');
+            [t.cab].concat(t.filas).forEach((fila, i) => {
+                const y = 44 + i * 23, fin = i === t.filas.length;
+                if (!i) { x.fillStyle = '#3d5a80'; x.fillRect(ox + 10, y, 490, 23); }
+                let px = ox + 10;
+                fila.forEach((v, j) => {
+                    const der = j === fila.length - 1;
+                    texto(v, der ? px + w[j] - 8 : px + 8, y + 16, (!i || fin || (k === 1 && j === 0) ? 'bold ' : '') + '12px', i ? '#1e293b' : '#fff', w[j] - 12, der ? 'right' : 'left');
+                    px += w[j];
+                });
+                x.fillStyle = '#e2e8f0'; x.fillRect(ox + 10, y + 22, 490, 1);
+            });
+        });
+        if (r.flujo) {
+            const ox = 1050, total = r.flujo.valores.reduce((a, b) => a + b, 0) || 1;
+            tarjeta(ox, 500, alto - 20);
+            texto('Total devoluciones por flujo', ox + 14, 34, 'bold 14px');
+            texto('Solo despachados', ox + 14, 52, '12px', '#64748b');
+            const cx = ox + 125, cy = 172;
+            let ang = -Math.PI / 2;
+            r.flujo.valores.forEach((v, i) => {
+                const fin = ang + v / total * Math.PI * 2, medio = (ang + fin) / 2;
+                x.beginPath(); x.arc(cx, cy, 108, ang, fin); x.arc(cx, cy, 60, fin, ang, true); x.closePath();
+                x.fillStyle = ND_PALETA[i % ND_PALETA.length]; x.fill();
+                x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); x.lineWidth = 1;
+                if (v * 100 / total >= 5) texto(Math.round(v * 100 / total) + '%', cx + Math.cos(medio) * 84, cy + Math.sin(medio) * 84 + 4, 'bold 12px', '#fff', 40, 'center');
+                ang = fin;
+                const y = 100 + i * 24;
+                x.fillStyle = ND_PALETA[i % ND_PALETA.length]; x.fillRect(ox + 255, y - 10, 8, 12);
+                texto(r.flujo.labels[i] + ' · ' + ndFmt(v) + ' (' + Math.round(v * 100 / total) + '%)', ox + 270, y, '12px', '#475569', 222);
+            });
+            texto(ndFmt(total), cx, cy + 2, 'bold 26px', '#1e293b', 110, 'center');
+            texto('registros', cx, cy + 22, 'bold 12px', '#64748b', 100, 'center');
+        }
+        return cv;
+    }
+    function ndDescargarImagen() {
+        const r = ndCruceResumen(ndFilasFiltradas());
+        if (!r.tablas) return alert('No hay datos para la imagen.');
+        const a = document.createElement('a');
+        a.href = ndLienzoResumen(r).toDataURL('image/png');
+        a.download = 'Resumen_por_flujo_' + new Date().toLocaleDateString('es-PE').replace(/\//g, '-') + '.png';
+        a.click();
+    }
+
+    // Hoja "Resumen" del Excel: los mismos cuadros en celdas y el gráfico como imagen
+    function ndHojaResumen(wb, filas) {
+        const r = ndCruceResumen(filas);
+        if (!r.tablas) return;
+        const ws = wb.addWorksheet('Resumen', { views: [{ showGridLines: false }] });
+        [26, 12, 4, 18, 24, 32, 10, 4].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+        r.tablas.forEach(t => {
+            const col = t.cab.length === 2 ? 1 : 4;
+            _xl(ws.getCell(1, col), { v: t.titulo, b: true });
+            [t.cab].concat(t.filas).forEach((fila, i) => fila.forEach((v, j) => {
+                const num = i && j === fila.length - 1;
+                _xl(ws.getCell(i + 2, col + j), { v: num ? Number(String(v).replace(/\D/g, '')) : v, b: !i || i === t.filas.length, fc: i ? 'FF1E293B' : 'FFFFFFFF', bg: i ? 'FFFFFFFF' : 'FF3D5A80' });
+            }));
+        });
+        // Solo el gráfico (las tablas ya están en celdas): se recorta del resumen
+        if (r.flujo) {
+            const todo = ndLienzoResumen(r);
+            const cv = document.createElement('canvas'); cv.width = 1010; cv.height = todo.height;
+            cv.getContext('2d').drawImage(todo, 2090, 0, 1010, todo.height, 0, 0, 1010, todo.height);
+            const fila = Math.max(...r.tablas.map(t => t.filas.length)) + 4;
+            ws.addImage(wb.addImage({ base64: cv.toDataURL('image/png'), extension: 'png' }), { tl: { col: 0, row: fila }, ext: { width: 505, height: cv.height / 2 } });
+        }
+    }
+
     function ndKpi(titulo, valor, color, icono, sub) {
         if (Array.isArray(ND._kp)) ND._kp.push({ t: titulo, v: valor, s: sub || '' });
         const svg = ND_KPI_ICONOS[icono];
         const ico = svg
             ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg>'
             : (icono || '');
-        return '<div style="background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:14px 16px 12px; display:flex; flex-direction:column; gap:6px; min-width:0; position:relative; overflow:hidden; box-shadow:0 1px 2px rgba(15,23,42,.05);">' +
+        return '<div style="background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:8px 10px; display:flex; flex-direction:column; gap:2px; min-width:0; position:relative; overflow:hidden; box-shadow:0 1px 2px rgba(15,23,42,.05);">' +
             '<span aria-hidden="true" style="position:absolute; left:0; top:0; bottom:0; width:3px; background:' + color + ';"></span>' +
             '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">' +
-            '<div style="font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="' + String(titulo).replace(/"/g, '&quot;') + '">' + titulo + '</div>' +
-            '<div style="flex:none; width:32px; height:32px; border-radius:8px; background:' + color + '1f; color:' + color + '; color:color-mix(in srgb, ' + color + ' 70%, var(--text-main)); display:flex; align-items:center; justify-content:center; font-size:15px;">' + ico + '</div></div>' +
-            '<div style="font-size:30px; font-weight:800; line-height:1.1; color:var(--text-main); font-variant-numeric:tabular-nums; letter-spacing:-.5px;">' + valor + '</div>' +
-            '<div style="min-height:16px; font-size:11.5px; font-weight:600; color:' + (sub ? color + '; color:color-mix(in srgb, ' + color + ' 70%, var(--text-main))' : 'transparent') + '; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (sub || '&nbsp;') + '</div></div>';
+            '<div style="font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--text-muted);" title="' + String(titulo).replace(/"/g, '&quot;') + '">' + titulo + '</div>' +
+            '<div style="flex:none; width:22px; height:22px; border-radius:6px; background:' + color + '1f; color:' + color + '; color:color-mix(in srgb, ' + color + ' 70%, var(--text-main)); display:flex; align-items:center; justify-content:center; font-size:15px;">' + ico + '</div></div>' +
+            '<div style="font-size:20px; font-weight:800; line-height:1.15; color:var(--text-main); font-variant-numeric:tabular-nums; letter-spacing:-.5px;">' + valor + '</div>' +
+            '<div style="min-height:16px; font-size:11.5px; font-weight:600; color:' + (sub ? color + '; color:color-mix(in srgb, ' + color + ' 70%, var(--text-main))' : 'transparent') + ';">' + (sub || '&nbsp;') + '</div></div>';
     }
 
     function ndTarjetaGrafico(id, titulo, extra, alto, nota) {
@@ -17605,7 +17759,7 @@
             '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;">' +
             '<div><div style="font-size:13px; font-weight:800; color:var(--text-main);">' + titulo + '</div>' +
             (nota ? '<div style="font-size:11px; color:var(--text-muted); margin-top:2px;">' + nota + '</div>' : '') + '</div>' + (extra || '') + '</div>' +
-            '<div style="position:relative; height:' + (alto || 250) + 'px;"><canvas id="' + id + '"></canvas></div></div>';
+            '<div style="position:relative; height:' + Math.min(alto || 200, 220) + 'px;"><canvas id="' + id + '"></canvas></div></div>';
     }
 
     function ndAltoGrafico(d, tipo) {
@@ -17759,7 +17913,7 @@
             '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;"><div><div style="font-size:15px; font-weight:900; color:var(--text-main);">Resumen para reunión</div><div style="font-size:11px; color:var(--text-muted);">Generado con los registros filtrados (' + ndFmt(filas.length) + ').</div></div>' +
             '<div style="display:flex; gap:6px; flex-wrap:wrap;"><button onclick="ndInforme()" style="' + btn + ' background:var(--primary);">🖨 Informe / PDF</button><button onclick="ndCopiarResumen()" style="' + btn + ' background:var(--success);">📲 Copiar para WhatsApp</button></div></div>' +
             '</div>' +
-            (tarj ? '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap:12px; margin-bottom:12px;">' + tarj + '</div>' : '') +
+            (tarj ? '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap:8px; margin-bottom:12px;">' + tarj + '</div>' : '') +
             '';
         return { html, charts };
     }
@@ -17849,17 +18003,6 @@
         if (typeof Chart === 'undefined') { wrap.innerHTML = aviso('No se pudo cargar la librería de gráficos (Chart.js). Revisa tu conexión a internet.'); return; }
 
         ND._kp = []; ND._graf = [];
-        // KPIs (sobre las filas filtradas)
-        const distintos = c => { if (!c) return null; const s = new Set(); filas.forEach(f => { const v = ndVal(f, c.key).trim(); if (v) s.add(v); }); return s.size; };
-        const cGuia = ndColPorNombre('numrastreo') || ndColPorNombre('guiatms');
-        const cRuta = ndColPorNombre('nruta'), cTrans = ndColPorNombre('transportista'), cBultos = ndColPorNombre('bultos'), cResp = ndColPorNombre('responsable');
-        const totalNube = Object.keys(ND.filas).length;
-        let kpis = ndKpi('Registros', ndFmt(filas.length), '#3d5a80', '📋', filas.length === totalNube ? 'Todos los datos' : 'de ' + ndFmt(totalNube) + ' en la nube');
-        if (cGuia) kpis += ndKpi('Guías únicas', ndFmt(distintos(cGuia)), '#0f766e', '📦');
-        if (cRuta) kpis += ndKpi('Rutas', ndFmt(distintos(cRuta)), '#6a5acd', '🛣️');
-        if (cTrans) kpis += ndKpi('Transportistas', ndFmt(distintos(cTrans)), '#b9852f', '🚚');
-        if (cBultos) kpis += ndKpi('Bultos', ndFmt(Math.round(filas.reduce((a, f) => a + (parseFloat(ndVal(f, cBultos.key).replace(',', '.')) || 0), 0))), '#3f8862', '🧰');
-        if (cResp) { const sin = filas.filter(f => !ndVal(f, cResp.key).trim()).length; kpis += ndKpi('Sin responsable', ndFmt(sin), sin ? '#b2453f' : '#3f8862', sin ? '⚠️' : '✅', Math.round(sin * 100 / filas.length) + '% de los registros'); }
 
         // Tarjetas de gráficos (cada gráfico usa las filas con todos los filtros MENOS el de su propia columna)
         const trabajos = [];
@@ -17870,6 +18013,8 @@
             const filasC = ndFilasFiltradas(c.key);
             const d = ndDatosGrafico(filasC, c.key, s.top, s.orden);
             const dist = ndConteo(filasC, c.key).length;
+            if (dist <= 1 && !ND.filtros[c.key]) return; // un gráfico de un solo valor no aporta
+            if (s.n === 'tipodevolucion' && ndColPorNombre('estadodecarga')) return; // ya sale arriba como cuadro y gráfico
             tarjetas += ndTarjetaGrafico(id, s.t, '', ndAltoGrafico(d, s.tipo), ndFmt(filasC.length) + ' registros · ' + dist + (dist === 1 ? ' valor distinto' : ' valores distintos'));
             trabajos.push({ id, c, s, d });
             if (s.n !== 'transportista' && s.n !== 'motivonocarga') ND._graf.push({ t: s.t, n: filasC.length, v: d.valores, l: d.claves.map((k, q) => k === null ? 'Otros' : (k === '' ? '(vacío)' : k)), pct: true });
@@ -17894,15 +18039,24 @@
             dLibre = ndDatosGrafico(ndFilasFiltradas(keyLibre), keyLibre, 15);
             { const cl = todas.find(c => c.key === keyLibre); ND._graf.push({ t: 'Gráfico libre: ' + (cl ? cl.label : ''), n: ndFilasFiltradas(keyLibre).length, v: dLibre.valores, l: dLibre.claves.map(k => k === null ? 'Otros' : (k === '' ? '(vacío)' : k)), pct: true }); }
             const opts = todas.map(c => '<option value="' + ndEsc(c.key) + '"' + (c.key === keyLibre ? ' selected' : '') + '>' + ndEsc(c.label) + '</option>').join('');
-            tarjetas += ndTarjetaGrafico('ndChLibre', '🔧 Gráfico libre', '<select onchange="ND.statsCustom=this.value; ndRenderTabla();" style="max-width:55%; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg); color:var(--text-main); font-size:11px;">' + opts + '</select>', ndAltoGrafico(dLibre, 'barh'), 'Elige la columna que quieres analizar');
+            tarjetas += ndTarjetaGrafico('ndChLibre', 'Comparar otra columna', '<select onchange="ND.statsCustom=this.value; ndRenderTabla();" style="max-width:55%; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg); color:var(--text-main); font-size:11px;">' + opts + '</select>', ndAltoGrafico(dLibre, 'barh'), 'Elige la columna que quieres analizar');
         }
 
+        const cruce = ndCruceResumen(filas);
+        const tarjFlujo = cruce.flujo ? ndTarjetaGrafico('ndChFlujo', 'Total devoluciones por flujo', '', 200, 'Solo despachados') : '';
         const reu = ndBloqueReunion(filas);
         wrap.innerHTML =
-            '<div id="ndKpis" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap:10px; margin-bottom:12px;">' + kpis + '</div>' + reu.html +
+            '<div id="ndKpis">' + '</div>' +
+            '<div style="text-align:right; margin-bottom:6px;">' + (cruce.html ? '<button onclick="ndDescargarImagen()" style="background:var(--primary); color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">🖼 Descargar imagen</button>' : '') + '</div>' +
+            '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap:8px; margin-bottom:8px; align-items:start;">' + cruce.html + tarjFlujo + '</div>' + reu.html +
             '<div style="padding:0 2px 10px; font-size:11px; font-weight:600; color:var(--text-muted);">💡 Toca una barra o porción para filtrar por ese valor (toca otra vez para quitarlo). Las estadísticas respetan la búsqueda y los filtros activos.</div>' +
-            '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap:12px; padding-bottom:12px;">' + tarjetas + '</div>';
+            '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap:8px; padding-bottom:12px;">' + tarjetas + '</div>';
 
+        if (cruce.flujo) {
+            ndCrearChart('ndChFlujo', cruce.flujo, 'doughnut', null);
+            const ch = ND.charts.ndChFlujo;
+            if (ch) { ch.options.plugins.legend.position = 'right'; ch.options.plugins.legend.labels.font = { size: 10 }; ch.options.plugins.legend.labels.boxWidth = 8; ch.options.cutout = '55%'; ch.update(); }
+        }
         reu.charts.forEach(j => ndCrearPareto(j.id, j.d));
         trabajos.forEach(j => ndCrearChart(j.id, j.d, j.s.tipo, j.c.key));
         if (dDia) ndCrearChart('ndChDia', dDia, 'bar', null);
@@ -17911,15 +18065,99 @@
     }
 
     // ---------- Exportar ----------
-    function ndExportar() {
+    // Métricas y gráficos de las filas filtradas (las usa el Excel)
+    function ndMetricas(filas) {
+        const col = n => ndColPorNombre(n);
+        const unicos = c => new Set(filas.map(f => ndVal(f, c.key).trim()).filter(Boolean)).size;
+        const kpis = [['Registros', filas.length]];
+        const cGuia = col('numrastreo') || col('guiatms');
+        if (cGuia) kpis.push(['Guías únicas', unicos(cGuia)]);
+        if (col('nruta')) kpis.push(['Rutas', unicos(col('nruta'))]);
+        if (col('transportista')) kpis.push(['Transportistas', unicos(col('transportista'))]);
+        if (col('bultos')) kpis.push(['Bultos', Math.round(filas.reduce((a, f) => a + (parseFloat(ndVal(f, col('bultos').key).replace(',', '.')) || 0), 0))]);
+        if (col('responsable')) kpis.push(['Sin responsable', filas.filter(f => !ndVal(f, col('responsable').key).trim()).length]);
+        const graficos = [];
+        ND_STATS.forEach(s => {
+            const c = col(s.n); if (!c) return;
+            const d = ndDatosGrafico(filas, c.key, s.top, s.orden);
+            graficos.push({
+                titulo: s.t,
+                modo: s.tipo === 'doughnut' ? 'pie' : (s.tipo === 'barh' ? 'hor' : 'ver'),
+                items: d.claves.map((k, i) => [k === null ? 'Otros' : (k === '' ? '(vacío)' : k), d.valores[i]]),
+                todos: ndConteo(filas, c.key).map(p => [p[0] === '' ? '(vacío)' : p[0], p[1]])
+            });
+        });
+        return { kpis, graficos };
+    }
+
+    function ndHojaDashboard(wb, m, total) {
+        const ws = wb.addWorksheet('Dashboard', { views: [{ showGridLines: false }], pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+        const NAVY = 'FF0B2042', BG = 'FFEEF2F8', WHITE = 'FFFFFFFF';
+        for (let c = 1; c <= 17; c++) ws.getColumn(c).width = c === 9 ? 3 : 10.7;
+        ws.mergeCells('A1:Q2'); _xl(ws.getCell('A1'), { v: 'Observaciones en ruta', b: true, sz: 22, fc: WHITE, bg: NAVY, indent: 1 });
+        ws.mergeCells('A3:Q3'); _xl(ws.getCell('A3'), { v: 'Generado el ' + new Date().toLocaleString('es-PE') + ' · ' + total + ' registros filtrados', fc: WHITE, bg: NAVY, indent: 1 });
+        // KPIs: hasta 6 tarjetas
+        const pos = [[1, 2], [4, 5], [7, 8], [10, 11], [13, 14], [16, 17]];
+        m.kpis.forEach((k, i) => {
+            const [a, b] = pos[i];
+            ws.mergeCells(5, a, 5, b); _xl(ws.getCell(5, a), { v: k[0], sz: 10, fc: NAVY, bg: BG, h: 'center' });
+            ws.mergeCells(6, a, 6, b); _xl(ws.getCell(6, a), { v: k[1], b: true, sz: 24, fc: NAVY, bg: BG, h: 'center' });
+        });
+        ws.getRow(6).height = 36;
+        // Gráficos en dos columnas
+        let fila = 8;
+        for (let i = 0; i < m.graficos.length; i += 2) {
+            const par = m.graficos.slice(i, i + 2);
+            const alto = Math.max(...par.map(g => g.modo === 'hor' ? Math.max(260, 40 + g.items.length * 30) : 260));
+            par.forEach((g, j) => {
+                const c0 = j ? 10 : 1;
+                ws.mergeCells(fila, c0, fila, c0 + 7); _xl(ws.getCell(fila, c0), { v: g.titulo, b: true, sz: 12, fc: WHITE, bg: NAVY, h: 'center' });
+                const url = _rptImagenRef(g, 600, alto, g.modo);
+                if (url) ws.addImage(wb.addImage({ base64: url, extension: 'png' }), { tl: { col: c0 - 1, row: fila }, ext: { width: 600, height: alto }, editAs: 'oneCell' });
+            });
+            fila += Math.ceil(alto / 20) + 2;
+        }
+    }
+
+    function ndHojaMetricas(wb, m, total) {
+        const ws = wb.addWorksheet('Métricas');
+        ws.getColumn(1).width = 46; ws.getColumn(2).width = 14; ws.getColumn(3).width = 14;
+        const cab = (a, b, c) => { const r = ws.addRow(c === undefined ? [a, b] : [a, b, c]); r.eachCell(x => _xl(x, { v: x.value, b: true, fc: 'FFFFFFFF', bg: 'FF0B2042', borde: true })); };
+        cab('Indicador', 'Valor');
+        m.kpis.forEach(k => ws.addRow(k));
+        m.graficos.forEach(g => {
+            ws.addRow([]);
+            cab(g.titulo, 'Registros', '%');
+            g.todos.forEach(([v, n]) => { ws.addRow([v, n, total ? n / total : 0]).getCell(3).numFmt = '0.0%'; });
+        });
+    }
+
+    async function ndExportar() {
         const filtradas = ndFilasFiltradas();
         if (!filtradas.length) { alert('No hay filas para exportar.'); return; }
         const cols = ndColumnasVisibles();
         if (!cols.length) { alert('Todas las columnas están ocultas. Muestra al menos una para exportar.'); return; }
         const datos = filtradas.map(f => { const o = {}; cols.forEach(c => { o[c.label] = c.key === '_archivo' ? (f._archivo || '') : (f[c.key] || ''); }); return o; });
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(datos), 'Observaciones en ruta');
-        XLSX.writeFile(wb, 'NO_DESPACHADO_filtrado.xlsx');
+        const nombre = 'Observaciones_en_ruta_' + new Date().toLocaleDateString('es-PE').replace(/\//g, '-') + '.xlsx';
+        const m = ndMetricas(filtradas);
+        try {
+            const EJ = await _cargarExcelJS();
+            const wb = new EJ.Workbook();
+            ndHojaDashboard(wb, m, filtradas.length);
+            const ws = wb.addWorksheet('Observaciones en ruta', { views: [{ state: 'frozen', ySplit: 1 }] });
+            ws.columns = cols.map(c => ({ header: c.label, width: 20 }));
+            datos.forEach(o => ws.addRow(cols.map(c => o[c.label])));
+            ws.getRow(1).eachCell(x => _xl(x, { v: x.value, b: true, fc: 'FFFFFFFF', bg: 'FF0B2042' }));
+            ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: cols.length } };
+            ndHojaResumen(wb, filtradas);
+            _xlDescargar(await wb.xlsx.writeBuffer(), nombre);
+        } catch (err) {
+            console.error(err);
+            alert('No se pudo generar la hoja Resumen (' + (err && err.message || err) + '). Se descargará solo con los datos.');
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(datos), 'Observaciones en ruta');
+            XLSX.writeFile(wb, nombre);
+        }
     }
 
     // ---------- Historial de cargas ----------
